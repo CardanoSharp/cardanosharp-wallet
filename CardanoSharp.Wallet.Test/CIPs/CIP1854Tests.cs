@@ -75,7 +75,7 @@ public class CIP1854Tests
         //Generate Address
         var actualAddress = AddressUtility.GetEnterpriseScriptAddress(policyScript, NetworkType.Testnet);
         var expectedAddress = new Address(expectedBechAddress);
-        Assert.Equal(actualAddress.ToString(), expectedAddress.ToString());
+        Assert.Equal(expectedAddress.ToString(), actualAddress.ToString());
     }
     
     //this is the same as a MultiSig wallet using enterprise addresses 
@@ -185,7 +185,7 @@ public class CIP1854Tests
         //Generate Address
         var actualAddress = AddressUtility.GetScriptWithScriptDelegationAddress(paymentPolicyScript, stakePolicyScript, NetworkType.Testnet);
         var expectedAddress = new Address(expectedBechAddress);
-        Assert.Equal(actualAddress.ToString(), expectedAddress.ToString());
+        Assert.Equal(expectedAddress.ToString(), actualAddress.ToString());
     }
     
     [Fact]
