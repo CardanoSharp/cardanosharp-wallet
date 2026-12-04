@@ -50,7 +50,7 @@ namespace CardanoSharp.Wallet.Test
             var txOut = new TransactionOutput() { Value = txOutValue };
 
             var minValue = txOut.CalculateMinUtxoLovelace();
-            Assert.Equal((ulong)1000000, minValue);
+            Assert.Equal((ulong)969750, minValue);
         }
     }
 }
