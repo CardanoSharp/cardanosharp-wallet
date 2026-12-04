@@ -38,7 +38,7 @@ namespace CardanoSharp.Wallet.Models.Transactions.TransactionWitness.PlutusScrip
                 cborArray.Add(Alternative);
                 cborArray.Add(Value.GetCBOR());
                 cbor = cborArray;
-                cbor.WithTag(GENERAL_FORM_TAG);
+                cbor = cbor.WithTag(GENERAL_FORM_TAG);
             }
 
             return cbor;

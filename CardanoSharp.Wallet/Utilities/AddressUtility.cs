@@ -52,11 +52,15 @@ namespace CardanoSharp.Wallet.Utilities
             addressType switch
             {
                 AddressType.Base => "addr",
+                AddressType.BaseWithScriptDelegation => "addr",
+                AddressType.BaseWithPtrDelegation => "addr",
                 AddressType.Script => "addr",
                 AddressType.Enterprise => "addr",
                 AddressType.EnterpriseScript => "addr",
                 AddressType.Stake => "stake",
+                AddressType.ScriptStake => "stake",
                 AddressType.ScriptWithScriptDelegation => "addr",
+                AddressType.ScriptWithPtrDelegation => "addr",
                 _ => throw new Exception("Unknown address type")
             };
 

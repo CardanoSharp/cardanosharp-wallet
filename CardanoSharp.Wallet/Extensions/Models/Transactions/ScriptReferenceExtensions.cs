@@ -69,15 +69,13 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             var scriptKey = decodedScriptReferenceCbor[0].DecodeValueToUInt32();
             if (scriptKey == 0)
             {
-                // Is this correct for native script?
-                NativeScript nativeScript = (NativeScript)
-                    decodedScriptReferenceCbor[1].DecodeValueByCborType();
+                NativeScript nativeScript = decodedScriptReferenceCbor[1].GetNativeScript();
                 scriptReference.NativeScript = nativeScript;
             }
             else if (scriptKey == 1)
             {
                 byte[] plutusV1ScriptBytes = (
-                    (string)scriptReferenceCbor[1].DecodeValueByCborType()
+                    (string)decodedScriptReferenceCbor[1].DecodeValueByCborType()
                 ).HexToByteArray();
                 PlutusV1Script plutusV1Script = new PlutusV1Script { script = plutusV1ScriptBytes };
                 scriptReference.PlutusV1Script = plutusV1Script;

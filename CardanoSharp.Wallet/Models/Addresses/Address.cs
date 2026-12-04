@@ -77,7 +77,7 @@ namespace CardanoSharp.Wallet.Models.Addresses
                 0x02 => AddressType.BaseWithScriptDelegation,
                 0x03 => AddressType.ScriptWithScriptDelegation,
                 0x04 => AddressType.BaseWithPtrDelegation,
-                0x05 => AddressType.BaseWithPtrDelegation,
+                0x05 => AddressType.ScriptWithPtrDelegation,
                 0x06 => AddressType.Enterprise,
                 0x07 => AddressType.EnterpriseScript,
                 0x0e => AddressType.Stake,

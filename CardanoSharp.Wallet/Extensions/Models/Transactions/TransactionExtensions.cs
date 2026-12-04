@@ -172,19 +172,24 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             double? priceStep = null
         )
         {
-            if (numberOfVKeyWitnessesToMock > 0)
-                transaction.TransactionWitnessSet.VKeyWitnesses.CreateMocks(
-                    numberOfVKeyWitnessesToMock
-                );
+            var originalWitnessSet = transaction.TransactionWitnessSet;
+            transaction.TransactionWitnessSet ??= new TransactionWitnessSet();
+            try
+            {
+                if (numberOfVKeyWitnessesToMock > 0)
+                    transaction.TransactionWitnessSet.VKeyWitnesses.CreateMocks(
+                        numberOfVKeyWitnessesToMock
+                    );
 
-            var fee = CalculateFee(transaction, a, b, priceMem, priceStep);
-            transaction.TransactionBody.Fee = fee;
-
-            // Be careful when using this function if you have set mock witnesses earlier in the transaction building
-            if (transaction.TransactionWitnessSet is not null)
+                var fee = CalculateFee(transaction, a, b, priceMem, priceStep);
+                transaction.TransactionBody.Fee = fee;
+                return fee;
+            }
+            finally
+            {
                 transaction.TransactionWitnessSet.RemoveMocks();
-
-            return fee;
+                transaction.TransactionWitnessSet = originalWitnessSet;
+            }
         }
 
         // This function sets ExUnits from the Ogmios / Blockfrost evaluation functions

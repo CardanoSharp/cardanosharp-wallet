@@ -11,7 +11,6 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
 {
     public static partial class TransactionOutputExtensions
     {
-        private static ulong adaOnlyMinUTxO = 1000000;
         private static string dummyAddress =
             "addr_test1qpu5vlrf4xkxv2qpwngf6cjhtw542ayty80v8dyr49rf5ewvxwdrt70qlcpeeagscasafhffqsxy36t90ldv06wqrk2qum8x5w";
 
@@ -164,38 +163,34 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             ulong coinsPerUtxOByte = 4310 // coinsPerUtxoByte in protocol params
         )
         {
-            if (
-                (output.Value.MultiAsset == null || output.Value.MultiAsset.Count <= 0)
-                && output.DatumOption != null
-                && output.ScriptReference != null
-            )
-                return adaOnlyMinUTxO;
-
-            // Set a dummy coin value if coin is 0
-            bool setDummyCoin = false;
-            if (output.Value.Coin == 0)
-            {
-                setDummyCoin = true;
-                output.Value.Coin = adaOnlyMinUTxO;
-            }
-
             // Set a dummy address if this function is called with Address == null
             if (output.Address == null)
                 output.Address = new Address(dummyAddress).GetBytes();
 
-            byte[] serializedOutput = output.Serialize();
-            ulong outputLength = (ulong)serializedOutput.Length;
-            ulong minUTxO = coinsPerUtxOByte * (160 + outputLength);
-            if (minUTxO < adaOnlyMinUTxO)
-                minUTxO = adaOnlyMinUTxO;
-
-            if (setDummyCoin)
+            // Ported from CSL MinOutputAdaCalculator::calculate_ada: the coin's own size counts,
+            // so raise it to the required amount and measure again until it settles.
+            ulong originalCoin = output.Value.Coin;
+            try
             {
-                output.Value.Coin = 0;
-            }
+                for (int i = 0; i < 3; i++)
+                {
+                    ulong requiredCoin = SizeCost(output, coinsPerUtxOByte);
+                    if (output.Value.Coin >= requiredCoin)
+                        return requiredCoin;
+                    output.Value.Coin = requiredCoin;
+                }
 
-            return minUTxO;
+                output.Value.Coin = ulong.MaxValue;
+                return SizeCost(output, coinsPerUtxOByte);
+            }
+            finally
+            {
+                output.Value.Coin = originalCoin;
+            }
         }
+
+        private static ulong SizeCost(TransactionOutput output, ulong coinsPerUtxOByte) =>
+            coinsPerUtxOByte * (160 + (ulong)output.Serialize().Length);
 
         //maxOutputBytesSize is a Protocol Parameter and may change in the future
         public static bool IsValid(this TransactionOutput output, ulong maxOutputBytesSize = 5000)
