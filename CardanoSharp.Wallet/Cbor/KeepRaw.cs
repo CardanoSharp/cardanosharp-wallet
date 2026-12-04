@@ -1,0 +1,74 @@
+using System;
+using System.Formats.Cbor;
+using CardanoSharp.Wallet.Models.Ledger;
+
+namespace CardanoSharp.Wallet.Cbor
+{
+    public sealed class KeepRaw<T>
+    {
+        private readonly Bytes? original;
+        private readonly ICborCodec<T> codec;
+        public T Value { get; }
+        public bool HasOriginalBytes => original.HasValue;
+
+        public KeepRaw(T value, ICborCodec<T> codec) : this(value, codec, null) { }
+
+        internal KeepRaw(T value, ICborCodec<T> codec, Bytes? original)
+        {
+            Value = value;
+            this.codec = codec ?? throw new ArgumentNullException(nameof(codec));
+            this.original = original;
+        }
+
+        public byte[] ToBytes(ICborCodec<T>? codec = null)
+        {
+            var writer = new CborWriter(CborConformanceMode.Lax);
+            Write(writer, codec);
+            return writer.Encode();
+        }
+
+        internal void Write(CborWriter writer, ICborCodec<T>? customCodec = null)
+        {
+            if (original.HasValue) writer.WriteEncodedValue(original.Value.ToArray());
+            else (customCodec ?? codec).Write(writer, Value);
+        }
+
+        public static implicit operator T(KeepRaw<T> value) => value.Value;
+    }
+
+    internal static class CborEncoding
+    {
+        internal static KeepRaw<T> FromBytes<T>(byte[] bytes, ICborCodec<T> codec)
+        {
+            if (bytes == null) throw new ArgumentNullException(nameof(bytes));
+            try
+            {
+                var reader = new CborReader(bytes, CborConformanceMode.Lax);
+                var result = Read(reader, codec);
+                if (reader.BytesRemaining != 0) throw new FormatException("Trailing CBOR bytes.");
+                return result;
+            }
+            catch (CborContentException error)
+            {
+                throw new FormatException("Malformed CBOR.", error);
+            }
+            catch (InvalidOperationException error)
+            {
+                throw new FormatException("Unexpected CBOR type or shape.", error);
+            }
+            catch (OverflowException error)
+            {
+                throw new FormatException("CBOR integer is outside the field's range.", error);
+            }
+        }
+
+        internal static KeepRaw<T> Read<T>(CborReader reader, ICborCodec<T> codec)
+        {
+            var original = new Bytes(reader.ReadEncodedValue().ToArray());
+            var inner = new CborReader(original.ToArray(), CborConformanceMode.Lax);
+            var value = codec.Read(inner);
+            if (inner.BytesRemaining != 0) throw new FormatException("Codec did not consume one complete CBOR item.");
+            return new KeepRaw<T>(value, codec, original);
+        }
+    }
+}

@@ -1,0 +1,194 @@
+{
+    "id":  "CHAIN-H14",
+    "network":  {
+                    "name":  "mainnet",
+                    "networkMagic":  764824073,
+                    "genesisIdentity":  "mainnet; genesis digest not retained"
+                },
+    "era":  {
+                "name":  "Shelley",
+                "determination":  "epoch 235, slot 16233605, timestamp 2020-12-12; before Allegra hard fork at epoch 236; upstream filename is not an era assertion",
+                "protocolVersion":  null
+            },
+    "transactionId":  "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8",
+    "block":  {
+                  "hash":  "bb088364b5b1eb0d672a730f1a09d559bcbce8ba4b74f40b411e835fa163d1eb",
+                  "height":  5069169,
+                  "slot":  16233605,
+                  "transactionIndex":  5
+              },
+    "envelope":  {
+                     "path":  "chain-h14.tx.cbor",
+                     "sha256":  "e47649a59d2bdfe92c23e7387d0ea2a0db4e95d3e34a2774e790de93f8348d48",
+                     "byteLength":  1181
+                 },
+    "body":  {
+                 "path":  "chain-h14.body.cbor",
+                 "rangeInTransaction":  [
+                                            1,
+                                            369
+                                        ],
+                 "rangeInDecodedUpstreamBlock":  [
+                                                     1882,
+                                                     2250
+                                                 ],
+                 "blake2b256":  "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8"
+             },
+    "upstream":  {
+                     "repository":  "https://github.com/txpipe/pallas",
+                     "commit":  "2b111ca808d259510856d180272a7641d60e9cd2",
+                     "path":  "test_data/alonzo16.block",
+                     "sourceSha256":  "7da29f2579469d95e7c1906e345a1df205e79d45bb413024998d0801b06ee282",
+                     "license":  "Apache-2.0"
+                 },
+    "retrieval":  {
+                      "date":  "2026-12-02",
+                      "endpoints":  [
+                                        "https://api.koios.rest/api/v1/tx_cbor",
+                                        "https://api.koios.rest/api/v1/tx_info"
+                                    ],
+                      "request":  {
+                                      "_tx_hashes":  [
+                                                         "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8"
+                                                     ]
+                                  },
+                      "retainedResponse":  "chain-h14.koios.json",
+                      "transformations":  [
+                                              "select response for transaction ID",
+                                              "hex decode transaction",
+                                              "consume envelope array header and capture first encoded item",
+                                              "compare to pinned block slice without re-encoding"
+                                          ]
+                  },
+    "expected":  {
+                     "bodyFields":  [
+                                        [
+                                            0,
+                                            [
+                                                [
+                                                    "232af0dafbd6e7453254e89b2b0e4ab3559c36092a03479f1c1d6bc708bbc2a5",
+                                                    0
+                                                ]
+                                            ]
+                                        ],
+                                        [
+                                            1,
+                                            [
+                                                [
+                                                    "016445bb08465c26cf435a4274b8dadff753b3b9a87f4aa8f88479431d4eb646b86f18f6f4266684f37fbcf4027c650747dc45278ab0bf8c8e",
+                                                    4291423
+                                                ]
+                                            ]
+                                        ],
+                                        [
+                                            2,
+                                            208577
+                                        ],
+                                        [
+                                            3,
+                                            16238487
+                                        ],
+                                        [
+                                            6,
+                                            [
+                                                [
+                                                    [
+                                                        "162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819b",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "ad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950c",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "b9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        "f7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757",
+                                                        [
+                                                            [
+                                                                14,
+                                                                [
+                                                                    3,
+                                                                    0
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ],
+                                                235
+                                            ]
+                                        ]
+                                    ]
+                 },
+    "evidence":  {
+                     "sourceInspection":  "pinned Pallas source and block inspected",
+                     "upstreamSuite":  "not executed",
+                     "provenance":  "prior Koios inclusion and body agreement; retained response and envelope digest verified offline",
+                     "v6":  "01a verified 2026-12-04: all populated fields, original bytes/hash, fee edit, executed CSL controls, immutable storage and malformed input checks; 19 foundation cases and 431 full-suite cases passed",
+                     "cliFee":  "pending; this slice does not calculate fees",
+                     "signing":  "pending ticket 37",
+                     "acceptance":  "blocked; genesis digest, protocol-version determination and applicable oracle context remain gaps"
+                 }
+}

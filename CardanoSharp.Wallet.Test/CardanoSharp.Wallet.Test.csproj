@@ -23,4 +23,8 @@
     <ProjectReference Include="..\CardanoSharp.Wallet\CardanoSharp.Wallet.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Fixtures\Foundation\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
