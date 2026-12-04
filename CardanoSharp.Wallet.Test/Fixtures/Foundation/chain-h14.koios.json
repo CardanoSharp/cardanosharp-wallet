@@ -1,0 +1,57 @@
+{
+  "tx_cbor": {
+    "tx_hash": "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8",
+    "block_hash": "bb088364b5b1eb0d672a730f1a09d559bcbce8ba4b74f40b411e835fa163d1eb",
+    "block_height": 5069169,
+    "epoch_no": 235,
+    "absolute_slot": 16233605,
+    "tx_timestamp": 1607799896,
+    "cbor": "83a50081825820232af0dafbd6e7453254e89b2b0e4ab3559c36092a03479f1c1d6bc708bbc2a5000181825839016445bb08465c26cf435a4274b8dadff753b3b9a87f4aa8f88479431d4eb646b86f18f6f4266684f37fbcf4027c650747dc45278ab0bf8c8e1a00417b5f021a00032ec1031a00f7c7970682a7581c162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82a10e820300581c2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6a10e820300581c268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819ba10e820300581c60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1a10e820300581cad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950ca10e820300581cb9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497a10e820300581cf7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757a10e82030018eba1008882582061261a95b7613ee6bf2067dad77b70349729b0c50d57bc1cf30de0db4a1e73a85840913cf1b572ea7edb9a53cbcdda3c8aa16afc79c0a7b983ba6ae64e4f19e88386a4c170ad011bf17d341ccfaa3a3737ca3437015946e56babdad16386471491048258209180d818e69cd997e34663c418a648c076f2e19cd4194e486e159d8580bc6cda58400dd5ab6376287006c505cfc705f4b4e03dad76c799beced32ecd57f0ff0f93073eb7056f5a6490c1fca9dd460ae581279d8b2ea6d9494845be3709eff3f9410682582089c29f8c4af27b7accbe589747820134ebbaa1caf3ce949270a3d0c7dcfd541b584058361e253d342952c6ec8232160dba855071274ec834b5410346f6d86c38936ce3f0abb9500e89b8478fe5c216b1597587719a3eed9c7ba11d83c56a2363bb04825820f14f712dc600d793052d4842d50cefa4e65884ea6cf83707079eb8ce302efc85584027e814e107a931c58f05d3dfc66507c70f6323ace4c42e7ab3339663b060c5fdf2c72cf6138155468aae085f78caabb03e26fcd2c9a04a36a4243e398f598c0a8258208b53207629f9a30e4b2015044f337c01735abe67243c19470c9dae8c7b732798584060111ea423f336d35649bac09e6581f32aefa5b4734e3b53d8e10ac83e89b7c7922ce1c42774e95b17e1a68498b99919dc6e458ff33adc4b24d732d7022b15088258205fddeedade2714d6db2f9e1104743d2d8d818ecddc306e176108db14caadd4415840576109b71f8916e7c5edbe7e51e588df5d56963524e54f47e160425373ad5b993c2e7a75520768997f9e0b6574f2fda62f2d36ea3fd2cb2ea343cf0e5b48280f825820cbc6b506e94fbefe442eecee376f3b3ebaf89415ef5cd2efb666e06ddae483935840d1780342d0a7e7a817ceed3eaa5165b09a7228991db8f6b2349045cbdc003530900844ed7341c1f57b8931268c8a838b6c8bd92d405673a7f83d8ebb67ffd103825820e8c03a03c0b2ddbea4195caf39f41e669f7d251ecf221fbb2f275c0a5d7e05d15840f1aad22dd02e410fb1bf95f6a5c0e11e97788545f5e151a1600165b5bbd61a1c4c619603e670f4b8a6b460fb89f61da76cd7b8ba0b6a3a39cdda90dc7932580ff6",
+    "valid_contract": true
+  },
+  "tx_info": {
+    "tx_hash": "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8",
+    "block_hash": "bb088364b5b1eb0d672a730f1a09d559bcbce8ba4b74f40b411e835fa163d1eb",
+    "block_height": 5069169,
+    "epoch_no": 235,
+    "epoch_slot": 76805,
+    "absolute_slot": 16233605,
+    "tx_timestamp": 1607799896,
+    "tx_block_index": 5,
+    "tx_size": 1181,
+    "total_output": "4291423",
+    "fee": "208577",
+    "treasury_donation": "0",
+    "deposit": "0",
+    "invalid_before": null,
+    "invalid_after": "16238487",
+    "collateral_inputs": [],
+    "collateral_output": null,
+    "reference_inputs": [],
+    "inputs": [],
+    "outputs": [
+      {
+        "value": "4291423",
+        "tx_hash": "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8",
+        "tx_index": 0,
+        "asset_list": [],
+        "datum_hash": null,
+        "stake_addr": "stake1u98tv34cduv0dapxv6z0xlau7sp8ceg8glwy2fu2kzlcersf0nuh3",
+        "inline_datum": null,
+        "payment_addr": {
+          "cred": "6445bb08465c26cf435a4274b8dadff753b3b9a87f4aa8f88479431d",
+          "bech32": "addr1q9jytwcggewzdn6rtfp8fwx6mlm48vae4pl5428cs3u5x82wkertsmcc7m6zve5y7dlmeaqz03jsw37ug5nc4v9l3j8q54uy5u"
+        },
+        "reference_script": null
+      }
+    ],
+    "withdrawals": [],
+    "assets_minted": [],
+    "metadata": null,
+    "certificates": [],
+    "native_scripts": [],
+    "plutus_contracts": [],
+    "voting_procedures": [],
+    "proposal_procedures": []
+  }
+}

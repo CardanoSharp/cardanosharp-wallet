@@ -1,0 +1,12 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "packageIntegrity": "sha512-OXayQwnQXhvgEbKSNKuQCpCTrg9LvFDbr+vHPnO/9tVrRhx/Bts+g+9d6TiI15/vAeJ0NkA3tuuiJpPTS5kD6w==",
+  "runDate": "2026-12-04T21:48:38.889Z",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "inputSha256": "2c21f5b5e88f92dc891f5deeac1b823b4212e09c99ffaf577a69b4dd5cb31baa",
+  "freshSha256": "fc1121d4670206ae8ed0676d94fbabd21881b2e7b8026f5715ccb0b14f6abb7e",
+  "rebuiltSha256": "191f7dcc5e9225317d1f6bfb5fd8f4a0f63377b4fd5c930c81c1b0b8557f453b",
+  "scope": "Executed CSL17 distributed WASM codec on CHAIN-H14 and reconstructed fee edit; upstream Rust test suite and CLI oracles not executed."
+}
