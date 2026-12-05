@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -6,10 +7,46 @@ using CardanoSharp.Wallet.Utilities;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
-    public sealed record TransactionInput(Bytes TransactionId, uint Index);
-    public sealed record TransactionOutput(Bytes Address, ulong Coin);
-    public sealed record ProtocolVersion(ulong Major, uint Minor);
-    public sealed record HistoricalProtocolParameterUpdate(ProtocolVersion ProtocolVersion);
+    public sealed record TransactionInput
+    {
+        public Bytes TransactionId { get; }
+        public uint Index { get; }
+        public TransactionInput(Bytes transactionId, uint index)
+        {
+            if (transactionId.Length != 32) throw new ArgumentException("Transaction ID must contain 32 bytes.", nameof(transactionId));
+            TransactionId = transactionId;
+            Index = index;
+        }
+    }
+
+    public sealed record TransactionOutput
+    {
+        public Bytes Address { get; }
+        public ulong Coin { get; }
+        public TransactionOutput(Bytes address, ulong coin)
+        {
+            if (address.Length == 0) throw new ArgumentException("Address must contain bytes.", nameof(address));
+            Address = address;
+            Coin = coin;
+        }
+    }
+    public sealed record ProtocolVersion
+    {
+        public ulong Major { get; }
+        public uint Minor { get; }
+        public ProtocolVersion(ulong major, uint minor)
+        {
+            if (major > uint.MaxValue) throw new ArgumentOutOfRangeException(nameof(major));
+            Major = major;
+            Minor = minor;
+        }
+    }
+    public sealed record HistoricalProtocolParameterUpdate
+    {
+        public ProtocolVersion ProtocolVersion { get; }
+        public HistoricalProtocolParameterUpdate(ProtocolVersion protocolVersion) =>
+            ProtocolVersion = protocolVersion ?? throw new ArgumentNullException(nameof(protocolVersion));
+    }
 
     public sealed record HistoricalUpdate
     {
@@ -17,8 +54,27 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public ulong Epoch { get; }
         public HistoricalUpdate(IReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>> proposals, ulong epoch)
         {
+            if (proposals == null) throw new ArgumentNullException(nameof(proposals));
+            if (epoch > uint.MaxValue) throw new ArgumentOutOfRangeException(nameof(epoch));
+            if (proposals.Any(x => x.Key.Length != 28 || x.Value == null))
+                throw new ArgumentException("Proposals require 28-byte genesis keys and non-null updates.", nameof(proposals));
             Proposals = new ReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>>(proposals.ToDictionary(x => x.Key, x => x.Value));
             Epoch = epoch;
+        }
+
+        public bool Equals(HistoricalUpdate? other) => other != null && Epoch == other.Epoch &&
+            Proposals.Select(x => new KeyValuePair<Bytes, HistoricalProtocolParameterUpdate>(x.Key, x.Value.Value))
+                .SequenceEqual(other.Proposals.Select(x => new KeyValuePair<Bytes, HistoricalProtocolParameterUpdate>(x.Key, x.Value.Value)));
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var hash = Epoch.GetHashCode();
+                foreach (var proposal in Proposals)
+                    hash = (hash * 397 ^ proposal.Key.GetHashCode()) * 397 ^ proposal.Value.Value.GetHashCode();
+                return hash;
+            }
         }
     }
 
@@ -33,8 +89,12 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public TransactionBody(IEnumerable<KeepRaw<TransactionInput>> inputs, IEnumerable<KeepRaw<TransactionOutput>> outputs,
             ulong fee, ulong? ttl = null, KeepRaw<HistoricalUpdate>? update = null)
         {
+            if (inputs == null) throw new ArgumentNullException(nameof(inputs));
+            if (outputs == null) throw new ArgumentNullException(nameof(outputs));
             Inputs = new ReadOnlyCollection<KeepRaw<TransactionInput>>(inputs.ToArray());
             Outputs = new ReadOnlyCollection<KeepRaw<TransactionOutput>>(outputs.ToArray());
+            if (Inputs.Any(x => x == null)) throw new ArgumentException("Inputs must contain non-null values.", nameof(inputs));
+            if (Outputs.Any(x => x == null)) throw new ArgumentException("Outputs must contain non-null values.", nameof(outputs));
             Fee = fee;
             Ttl = ttl;
             Update = update;
@@ -47,6 +107,22 @@ namespace CardanoSharp.Wallet.Models.Ledger
             new KeepRaw<TransactionBody>(this, codec ?? TransactionBodyCodec.Instance).ToBytes();
 
         public TransactionBodyBuilder ToBuilder() => new TransactionBodyBuilder(this);
+
+        public bool Equals(TransactionBody? other) => other != null && Fee == other.Fee && Ttl == other.Ttl &&
+            Inputs.Select(x => x.Value).SequenceEqual(other.Inputs.Select(x => x.Value)) &&
+            Outputs.Select(x => x.Value).SequenceEqual(other.Outputs.Select(x => x.Value)) &&
+            Equals(Update?.Value, other.Update?.Value);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var hash = Fee.GetHashCode() * 397 ^ Ttl.GetHashCode();
+                foreach (var input in Inputs) hash = hash * 397 ^ input.Value.GetHashCode();
+                foreach (var output in Outputs) hash = hash * 397 ^ output.Value.GetHashCode();
+                return hash * 397 ^ (Update?.Value.GetHashCode() ?? 0);
+            }
+        }
     }
 
     public sealed class TransactionBodyBuilder

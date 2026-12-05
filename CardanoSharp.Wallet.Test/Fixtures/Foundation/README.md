@@ -21,8 +21,7 @@ node CardanoSharp.Wallet.Test/Fixtures/Foundation/regenerate-csl.cjs <absolute-p
 
 `csl-execution.json` records the package integrity, WASM digest, source pin, inputs
 and outputs. This executed codec comparison does not claim execution of CSL's Rust
-suite or the two named fixed-transaction tests. Those imports and Pallas's three
-generic KeepRaw tests belong to ticket 01b. The nonminimal-integer and indefinite
+suite. Ticket 01b's wrapper ports and execution scope are recorded below. The nonminimal-integer and indefinite
 output tests are locally derived mutations of CHAIN-H14, not new chain evidence.
 
 The ledger models occupy `CardanoSharp.Wallet.Models.Ledger` inside the existing
@@ -57,3 +56,50 @@ specified by ADRs 0001–0003, rather than new ledger encoding rules.
 No full-envelope codec, signing, fee oracle, generic transaction validation or
 Conway completeness is claimed. Feature acceptance remains blocked by the recorded
 evidence gaps. Tests perform no network access.
+
+## Ticket 01b wrapper conformance
+
+`ReferenceWrapperTests` ports the three exact Pallas array examples from
+`ReferenceSources/pallas-utils.rs`: retained `9f0102ff`, fresh `820102`, and replaced
+`83010203`. `KeepRaw<T>.Replace` adapts Rust's mutable dereference to immutable C#
+replacement. It retains the codec and drops the replaced item's original bytes.
+Custom codecs remain responsible for returning immutable values.
+
+The two CSL `fixed_tx.rs` cases retain their exact full envelopes and body literals.
+Their C# ports test only the original-body wrapper boundary through an explicit
+fee-projection codec, which skips deferred fields. They assert the original body,
+its independently executed CSL hash, and the extracted envelope boundary. The
+built-in body codec still rejects their unsupported keys. This earns no semantic
+coverage for withdrawals, mint, or collateral in ticket 03. Full envelope and
+witness assertions remain with ticket 04, and signatures remain with ticket 37.
+
+`regenerate-wrappers.cjs` executes CSL17 on both exact envelopes and bodies. It also
+constructs every CHAIN-H14 child from public CSL constructors and creates a nested
+protocol-version replacement. Its generated `wrapper-execution.json` records source
+and artifact SHA-256, source pins, WASM identity, body boundaries, hashes, and scope.
+The original source files are retained byte-for-byte. Local `.gitattributes` keeps
+Git from changing their line endings or the CBOR bytes. Existing CSL and Pallas
+notices above apply to these imports too. No upstream Rust suite was executed.
+
+```powershell
+node CardanoSharp.Wallet.Test/Fixtures/Foundation/regenerate-wrappers.cjs <absolute-CSL-17.0.0-package-directory>
+dotnet test CardanoSharp.Wallet.Test -c Release --filter FullyQualifiedName~ReferenceWrapperTests
+```
+
+Fresh proposal maps follow CSL insertion order. The wholly fresh control deliberately
+reverses CHAIN-H14's proposal order. Nested replacement reconstructs the map in its
+original order. CSL's mutable map `insert` moves a replaced key to the end; that
+operation is distinct from constructing a fresh immutable C# map with a chosen order.
+
+Decoded ledger models compare by value. Input and output sequences and proposal
+insertion order participate in equality, following CSL's `TransactionInputs` and
+`hashlink` 0.9.1 `LinkedHashMap` equality. Model equality unwraps children and ignores
+original bytes and codec identity. Equal models have equal .NET hash codes, while
+their original-body BLAKE2b hashes can differ. `KeepRaw<T>` itself retains reference
+identity; use `.Value` for model equality and `ToBytes()` for encoding identity.
+
+The constructors check transaction-ID and genesis-key widths, non-null children,
+nonempty addresses, and CSL's unsigned 32-bit protocol-version and epoch limits.
+Output address interpretation, multiasset values, output wire forms, and input-set
+rules remain with tickets 02/03/05. These checks establish the supported foundation
+shape, not complete transaction validation.

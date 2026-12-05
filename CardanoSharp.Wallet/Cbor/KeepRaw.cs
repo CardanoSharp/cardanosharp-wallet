@@ -13,8 +13,14 @@ namespace CardanoSharp.Wallet.Cbor
 
         public KeepRaw(T value, ICborCodec<T> codec) : this(value, codec, null) { }
 
+        public static KeepRaw<T> FromBytes(byte[] bytes, ICborCodec<T> codec) =>
+            CborEncoding.FromBytes(bytes, codec ?? throw new ArgumentNullException(nameof(codec)));
+
+        public KeepRaw<T> Replace(T value) => new KeepRaw<T>(value, codec);
+
         internal KeepRaw(T value, ICborCodec<T> codec, Bytes? original)
         {
+            if (value is null) throw new ArgumentNullException(nameof(value));
             Value = value;
             this.codec = codec ?? throw new ArgumentNullException(nameof(codec));
             this.original = original;
@@ -59,6 +65,10 @@ namespace CardanoSharp.Wallet.Cbor
             catch (OverflowException error)
             {
                 throw new FormatException("CBOR integer is outside the field's range.", error);
+            }
+            catch (ArgumentException error)
+            {
+                throw new FormatException("CBOR value violates a model constraint.", error);
             }
         }
 

@@ -1,0 +1,66 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "runDate": "2026-12-04T22:29:20.039Z",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "pallasCommit": "2b111ca808d259510856d180272a7641d60e9cd2",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "artifacts": {
+    "chain-h14.csl-nested-edit.body.cbor": "4c02697d3268536ea0aeee57fa2caac086da3948f58374bd815e2ebed59474f9",
+    "chain-h14.csl-wholly-fresh.body.cbor": "8b8a75579c4953bf063da3ac78447640146df96efc0bfebe9759aef18a79ac5b",
+    "round_trip_nonstandart_body.body.cbor": "585c2928c1c4d119d769dd8104d6ee2f15e1b773e3fa033c4305376a531e2055",
+    "round_trip_nonstandart_body.csl-fresh.body.cbor": "333d3d5b4c5e07dbcb49df274e24d64a936c49ff6fa43c9a23f9425213216e98",
+    "round_trip_nonstandart_body.tx.cbor": "c39e369d8805b1e8d0a58e97d5518621ac4eb2dc1d3cc5f3c6d4b21f31b156e0",
+    "simple_round_trip.body.cbor": "8a12f70e4995336ed956c598f7ed82290e9267730015c289061c313c062f3280",
+    "simple_round_trip.csl-fresh.body.cbor": "333d3d5b4c5e07dbcb49df274e24d64a936c49ff6fa43c9a23f9425213216e98",
+    "simple_round_trip.tx.cbor": "459d61a078674445c1de6c1a5028e08eaf1e508bda4a1249444bfa182ab723af"
+  },
+  "sources": {
+    "csl-lib.rs": "674c0990218ee227982a6b6d22c15040aedf3bbaa01502cd41a6d84fa7699c1c",
+    "fixed_tx.rs": "03f9edbdb39cb512348204860a33ed862c2ff48b5fedd9d3568ea6c32067e1a6",
+    "pallas-utils.rs": "79928a0ef95a3c1ea0241ece070e65714093c600ef9a8374d5df818df86dc14d",
+    "transaction_body.rs": "bf18bc13047926fd05d683b4790fea3be2f3dbbc7e833bba4d05eed597280567",
+    "tx_inputs.rs": "b5f939d7bc1ae749d14249533a10f79e6903f7bcfc2836bb770430b6f2e645a3"
+  },
+  "cases": [
+    {
+      "name": "simple_round_trip",
+      "classification": "upstream_constructed",
+      "bodyHash": "05465e6ac7abb9c11f9ebb57473a100c1810ec719367bf91d05e50c8d4b44e19",
+      "bodyOffset": 1,
+      "bodyLength": 132,
+      "fee": "177733",
+      "ttl": "60173795",
+      "fields": [
+        0,
+        13,
+        1,
+        2,
+        3,
+        5,
+        9
+      ],
+      "scope": "Original-body wrapper only in C#; typed keys 5/9/13 and full-envelope/signature semantics deferred to 03/04/37."
+    },
+    {
+      "name": "round_trip_nonstandart_body",
+      "classification": "upstream_constructed",
+      "bodyHash": "64a88db4bd6afafceda1e8cf684653fbd4ac80c46f39b0a25d615cb7d6a18082",
+      "bodyOffset": 1,
+      "bodyLength": 133,
+      "fee": "177733",
+      "ttl": "60173795",
+      "fields": [
+        0,
+        13,
+        1,
+        2,
+        3,
+        5,
+        9
+      ],
+      "scope": "Original-body wrapper only in C#; typed keys 5/9/13 and full-envelope/signature semantics deferred to 03/04/37."
+    }
+  ],
+  "scope": "Executed distributed CSL17 controls; exact source assertions adapted at original-body boundary. Rust upstream suites not executed. No new chain, fee-oracle or signing evidence."
+}

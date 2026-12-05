@@ -78,7 +78,7 @@ namespace CardanoSharp.Wallet.Cbor
             return result;
         }
 
-        private sealed class InputCodec : ICborCodec<TransactionInput>
+        internal sealed class InputCodec : ICborCodec<TransactionInput>
         {
             internal static InputCodec Instance { get; } = new InputCodec();
             public TransactionInput Read(CborReader reader)
@@ -98,7 +98,7 @@ namespace CardanoSharp.Wallet.Cbor
             }
         }
 
-        private sealed class OutputCodec : ICborCodec<TransactionOutput>
+        internal sealed class OutputCodec : ICborCodec<TransactionOutput>
         {
             internal static OutputCodec Instance { get; } = new OutputCodec();
             public TransactionOutput Read(CborReader reader)
@@ -118,7 +118,7 @@ namespace CardanoSharp.Wallet.Cbor
             }
         }
 
-        private sealed class UpdateCodec : ICborCodec<HistoricalUpdate>
+        internal sealed class UpdateCodec : ICborCodec<HistoricalUpdate>
         {
             internal static UpdateCodec Instance { get; } = new UpdateCodec();
             public HistoricalUpdate Read(CborReader reader)
@@ -152,7 +152,7 @@ namespace CardanoSharp.Wallet.Cbor
             }
         }
 
-        private sealed class ParameterCodec : ICborCodec<HistoricalProtocolParameterUpdate>
+        internal sealed class ParameterCodec : ICborCodec<HistoricalProtocolParameterUpdate>
         {
             internal static ParameterCodec Instance { get; } = new ParameterCodec();
             public HistoricalProtocolParameterUpdate Read(CborReader reader)
