@@ -22,21 +22,22 @@ namespace CardanoSharp.Wallet.Models.Ledger
     public sealed record TransactionOutput
     {
         public Bytes Address { get; }
-        public ulong Coin { get; }
-        public TransactionOutput(Bytes address, ulong coin)
+        public Value Amount { get; }
+        public ulong Coin => Amount.Coin;
+        public TransactionOutput(Bytes address, ulong coin) : this(address, new Value(coin)) { }
+        public TransactionOutput(Bytes address, Value amount)
         {
             if (address.Length == 0) throw new ArgumentException("Address must contain bytes.", nameof(address));
             Address = address;
-            Coin = coin;
+            Amount = amount ?? throw new ArgumentNullException(nameof(amount));
         }
     }
     public sealed record ProtocolVersion
     {
-        public ulong Major { get; }
+        public uint Major { get; }
         public uint Minor { get; }
-        public ProtocolVersion(ulong major, uint minor)
+        public ProtocolVersion(uint major, uint minor)
         {
-            if (major > uint.MaxValue) throw new ArgumentOutOfRangeException(nameof(major));
             Major = major;
             Minor = minor;
         }
@@ -51,11 +52,10 @@ namespace CardanoSharp.Wallet.Models.Ledger
     public sealed record HistoricalUpdate
     {
         public IReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>> Proposals { get; }
-        public ulong Epoch { get; }
-        public HistoricalUpdate(IReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>> proposals, ulong epoch)
+        public uint Epoch { get; }
+        public HistoricalUpdate(IReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>> proposals, uint epoch)
         {
             if (proposals == null) throw new ArgumentNullException(nameof(proposals));
-            if (epoch > uint.MaxValue) throw new ArgumentOutOfRangeException(nameof(epoch));
             if (proposals.Any(x => x.Key.Length != 28 || x.Value == null))
                 throw new ArgumentException("Proposals require 28-byte genesis keys and non-null updates.", nameof(proposals));
             Proposals = new ReadOnlyDictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>>(proposals.ToDictionary(x => x.Key, x => x.Value));

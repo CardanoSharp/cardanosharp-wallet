@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Update="Fixtures\Foundation\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures\Payments\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

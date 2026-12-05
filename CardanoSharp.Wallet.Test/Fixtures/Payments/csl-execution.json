@@ -1,0 +1,36 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "runDate": "2026-12-05T20:41:00.653Z",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "classification": "derived_synthetic",
+  "scope": "Distributed CSL17 executed controls for value ordering, boundaries, payment construction and amount edit. No Rust suite, new chain provenance, fee oracle or signing execution.",
+  "cases": {
+    "paymentHash": "6055537a9f4110f400978c8ce4bec30a6a37c392c3963785b6ce2f2856e8beb4",
+    "editedHash": "37ef47950cd22e16b8729ed88196bc0aaebcdb1480496590a8ec978d7916d53f",
+    "empty": {
+      "original": "8201a0",
+      "fresh": "01"
+    },
+    "empty-policy": {
+      "original": "8201a1581c11111111111111111111111111111111111111111111111111111111a0",
+      "fresh": "01"
+    },
+    "mixedEmptyAndZero": {
+      "original": "8201a2581c11111111111111111111111111111111111111111111111111111111a0581c22222222222222222222222222222222222222222222222222222222a14000",
+      "fresh": "8201a2581c11111111111111111111111111111111111111111111111111111111a0581c22222222222222222222222222222222222222222222222222222222a14000"
+    }
+  },
+  "artifacts": {
+    "multiasset.value.cbor": "67f1f7f81b534a12c8b8fb425329c7c7c39a21713d0b678f01a302562af39569",
+    "payment-edited.body.cbor": "7101611c395e5881322f56a5740f71b642ec245930b97e09ab398bdf46738d54",
+    "payment.body.cbor": "f3ea2fe09bc272e0ff94e93da3a742ff5c9466f94d8610577eb3f2fdffc492a4"
+  },
+  "sources": {
+    "fakes.rs": "d5b4af768d2f4ec49c88fc93c5bda02bd7dc934793785ec64e98c446ae955e94",
+    "general.rs": "6ffb802dc14acd0145265725badc7a8fbdc57c135cc8334233c9232c0fe4d493",
+    "serialization-general.rs": "9932bab371d640f3d99d904af0f35918d6b6c5c5febd7c2abba2600792e0ab18",
+    "utils.rs": "6bd82ff391aa28d1b01c68e2fc529c8c5ef91c7f0799c7052a655a3273fce83a"
+  }
+}

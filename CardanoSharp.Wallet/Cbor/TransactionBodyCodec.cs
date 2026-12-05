@@ -105,15 +105,15 @@ namespace CardanoSharp.Wallet.Cbor
             {
                 reader.ReadStartArray();
                 var address = new Bytes(reader.ReadByteString());
-                var coin = reader.ReadUInt64();
+                var amount = ValueCodec.Instance.Read(reader);
                 reader.ReadEndArray();
-                return new TransactionOutput(address, coin);
+                return new TransactionOutput(address, amount);
             }
             public void Write(CborWriter writer, TransactionOutput value)
             {
                 writer.WriteStartArray(2);
                 writer.WriteByteString(value.Address.ToArray());
-                writer.WriteUInt64(value.Coin);
+                ValueCodec.Instance.Write(writer, value.Amount);
                 writer.WriteEndArray();
             }
         }
@@ -133,7 +133,7 @@ namespace CardanoSharp.Wallet.Cbor
                     proposals.Add(genesis, CborEncoding.Read(reader, ParameterCodec.Instance));
                 }
                 reader.ReadEndMap();
-                var epoch = reader.ReadUInt64();
+                var epoch = checked((uint)reader.ReadUInt64());
                 reader.ReadEndArray();
                 return new HistoricalUpdate(proposals, epoch);
             }
@@ -160,7 +160,7 @@ namespace CardanoSharp.Wallet.Cbor
                 reader.ReadStartMap();
                 if (reader.ReadUInt64() != 14) throw new FormatException("Only historical protocol version is supported.");
                 reader.ReadStartArray();
-                var version = new ProtocolVersion(reader.ReadUInt64(), checked((uint)reader.ReadUInt64()));
+                var version = new ProtocolVersion(checked((uint)reader.ReadUInt64()), checked((uint)reader.ReadUInt64()));
                 reader.ReadEndArray();
                 reader.ReadEndMap();
                 return new HistoricalProtocolParameterUpdate(version);

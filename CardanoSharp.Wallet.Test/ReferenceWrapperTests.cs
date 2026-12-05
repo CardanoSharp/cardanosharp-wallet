@@ -74,7 +74,7 @@ public class ReferenceWrapperTests
     {
         Assert.Throws<ArgumentException>(() => new TransactionInput(new Bytes(new byte[31]), 0));
         Assert.Throws<ArgumentException>(() => new TransactionOutput(new Bytes(Array.Empty<byte>()), 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new HistoricalUpdate(new Dictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>>(), (ulong)uint.MaxValue + 1));
+        Assert.Throws<FormatException>(() => TransactionBody.FromBytes("a40080018002000682a01b0000000100000000".HexToByteArray()));
         Assert.Throws<ArgumentException>(() => new HistoricalUpdate(new Dictionary<Bytes, KeepRaw<HistoricalProtocolParameterUpdate>> {
             [new Bytes(new byte[27])] = new HistoricalProtocolParameterUpdate(new ProtocolVersion(3, 0)).ToRaw()
         }, 0));
@@ -172,7 +172,8 @@ public class ReferenceWrapperTests
     [Fact]
     public void ProtocolVersionMajorUsesCslUnsigned32BitWidth()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ProtocolVersion((ulong)uint.MaxValue + 1, 0));
+        Assert.Throws<FormatException>(() => TransactionBody.FromBytes(
+            "a40080018002000682a1581c00000000000000000000000000000000000000000000000000000000a10e821b00000001000000000000".HexToByteArray()));
         var maximum = new HistoricalProtocolParameterUpdate(new ProtocolVersion(uint.MaxValue, uint.MaxValue)).ToRaw();
         Assert.Equal("a10e821affffffff1affffffff", maximum.ToBytes().ToStringHex());
     }
