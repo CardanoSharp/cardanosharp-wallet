@@ -1,0 +1,59 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "runDate": "2026-12-06T02:09:18.582Z",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "scope": "Distributed CSL17 controls; exact indefinite/reject/legacy source inputs. Hash-map and nested edits are synthetic. No upstream Rust suite, chain binding, ledger or signing execution.",
+  "cases": {
+    "indefinite": {
+      "original": "bf00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00ff",
+      "fresh": "82581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc1a00493e00",
+      "bodyHash": "3cc0b57df6efe56323b33a03709fb74920f3314b1afb578a07573a90302aeb34",
+      "originalBodyHash": "23c33bee2e180eccf28296a8a6b0cfa5bb95eec1c7ebcf01a96f387b3f363973",
+      "editedBodyHash": "0482924f452c21987459edaf63410ad58f2f10a970cad6fa351152e807f408c0"
+    },
+    "definite": {
+      "original": "a200581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00",
+      "fresh": "82581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc1a00493e00",
+      "bodyHash": "3cc0b57df6efe56323b33a03709fb74920f3314b1afb578a07573a90302aeb34",
+      "originalBodyHash": "2345817b66c554b9ff9ed8520e211044b483a797846c44e18fc9977ab7a08c02",
+      "editedBodyHash": "0482924f452c21987459edaf63410ad58f2f10a970cad6fa351152e807f408c0"
+    },
+    "hash": {
+      "original": "bf02820058202222222222222222222222222222222222222222222222222222222222222222011a00493e0000581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dcff",
+      "fresh": "83581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc1a00493e0058202222222222222222222222222222222222222222222222222222222222222222",
+      "bodyHash": "5f1f9c60ec45c88ea17c1dc218795cfeabdfc8d2366aab9dd32ac494b5bacdf6",
+      "originalBodyHash": "a33e8f68576831cf8f8607e86c8450ca5cb2bed6116385566c626c6031b420b0",
+      "editedBodyHash": "25d209247d2768c2c952f9035f65cebdad75ed62c515c0eff51530965a1a2f57"
+    },
+    "legacy-0": {
+      "address": "0079467c69a9ac66280174d09d62575ba955748b21dec3b483a9469a65cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d94",
+      "coin": "1000000",
+      "datumHash": null
+    },
+    "legacy-1": {
+      "address": "001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d94",
+      "coin": "1000000",
+      "datumHash": "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+    }
+  },
+  "rejects": {
+    "missingBreak": "bf00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00",
+    "missingAmount": "bf00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dcff",
+    "duplicateAddress": "bf00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00ff",
+    "unknownKey": "bf00581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00091a00000001ff"
+  },
+  "artifacts": {
+    "definite-edited.body.cbor": "5fb0fc61b974e3acc507643d568b13f540ae8fd686518647646cbf127e4576e9",
+    "definite.body.cbor": "9274c8de66efb5ef40ec4c17122fe8f1bfb8cb68368b2a137f74851d9be42cb6",
+    "hash-edited.body.cbor": "cdd9f4c093b2198789efdf331213295ce2349ba7e1e91d04b242c3a58df9a3b8",
+    "hash.body.cbor": "31643672b8790d601db9ed1aea7d2e9be8874cb866e9c6eadaf0c2bdfce6e355",
+    "indefinite-edited.body.cbor": "5fb0fc61b974e3acc507643d568b13f540ae8fd686518647646cbf127e4576e9",
+    "indefinite.body.cbor": "d9033a951a1f20db02b9482066d1fe384654108b49046d0cd0a5d5fbd1b01d5a",
+    "legacy_output_roundtrip-0.output.cbor": "85b66e7c7c5251167a76aa5ca114aec8aa039eb4a2a8487054e84388529a324b",
+    "legacy_output_roundtrip-1.output.cbor": "28f1863156d7d1342f24fbf748a320b340456871353a3836cafdb9badbc8393e",
+    "tx_output_deser_lagacy.outputs.cbor": "558b877413f067288d20c52f649c8eace734b970d7c3319bf215d85033e87aa4"
+  },
+  "generatorSha256": "e067a81fb0a8c27285ea757e77132c36955ac55e49a1775268357e16e2b4c4ba"
+}
