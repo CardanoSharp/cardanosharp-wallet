@@ -23,13 +23,17 @@ namespace CardanoSharp.Wallet.Models.Ledger
     {
         public Bytes Address { get; }
         public Value Amount { get; }
+        public Bytes? DatumHash { get; }
         public ulong Coin => Amount.Coin;
         public TransactionOutput(Bytes address, ulong coin) : this(address, new Value(coin)) { }
-        public TransactionOutput(Bytes address, Value amount)
+        public TransactionOutput(Bytes address, Value amount, Bytes? datumHash = null)
         {
             if (address.Length == 0) throw new ArgumentException("Address must contain bytes.", nameof(address));
+            if (datumHash.HasValue && datumHash.Value.Length != 32)
+                throw new ArgumentException("Datum hash must contain 32 bytes.", nameof(datumHash));
             Address = address;
             Amount = amount ?? throw new ArgumentNullException(nameof(amount));
+            DatumHash = datumHash;
         }
     }
     public sealed record ProtocolVersion

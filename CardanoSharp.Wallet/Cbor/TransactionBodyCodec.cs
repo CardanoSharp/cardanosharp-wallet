@@ -103,17 +103,47 @@ namespace CardanoSharp.Wallet.Cbor
             internal static OutputCodec Instance { get; } = new OutputCodec();
             public TransactionOutput Read(CborReader reader)
             {
+                if (reader.PeekState() == CborReaderState.StartMap)
+                {
+                    reader.ReadStartMap();
+                    var keys = new HashSet<ulong>();
+                    Bytes? mapAddress = null;
+                    Value? mapAmount = null;
+                    Bytes? datumHash = null;
+                    while (reader.PeekState() != CborReaderState.EndMap)
+                    {
+                        var key = reader.ReadUInt64();
+                        if (!keys.Add(key)) throw new FormatException("Duplicate transaction output field.");
+                        switch (key)
+                        {
+                            case 0: mapAddress = new Bytes(reader.ReadByteString()); break;
+                            case 1: mapAmount = ValueCodec.Instance.Read(reader); break;
+                            case 2:
+                                reader.ReadStartArray();
+                                if (reader.ReadUInt64() != 0) throw new FormatException("Inline datum requires the Plutus data codec.");
+                                datumHash = ReadBytes(reader, 32);
+                                reader.ReadEndArray();
+                                break;
+                            default: throw new FormatException("Unsupported transaction output field: " + key);
+                        }
+                    }
+                    reader.ReadEndMap();
+                    if (mapAddress == null || mapAmount == null) throw new FormatException("Missing required transaction output field.");
+                    return new TransactionOutput(mapAddress.Value, mapAmount, datumHash);
+                }
                 reader.ReadStartArray();
                 var address = new Bytes(reader.ReadByteString());
                 var amount = ValueCodec.Instance.Read(reader);
+                var hash = reader.PeekState() == CborReaderState.EndArray ? (Bytes?)null : ReadBytes(reader, 32);
                 reader.ReadEndArray();
-                return new TransactionOutput(address, amount);
+                return new TransactionOutput(address, amount, hash);
             }
             public void Write(CborWriter writer, TransactionOutput value)
             {
-                writer.WriteStartArray(2);
+                writer.WriteStartArray(value.DatumHash.HasValue ? 3 : 2);
                 writer.WriteByteString(value.Address.ToArray());
                 ValueCodec.Instance.Write(writer, value.Amount);
+                if (value.DatumHash.HasValue) writer.WriteByteString(value.DatumHash.Value.ToArray());
                 writer.WriteEndArray();
             }
         }
