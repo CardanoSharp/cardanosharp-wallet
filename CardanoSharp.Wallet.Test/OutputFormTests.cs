@@ -124,9 +124,8 @@ public class OutputFormTests
     [InlineData("a300581d" + AddressHex + "0101028200581f" + "22222222222222222222222222222222222222222222222222222222222222")]
     [InlineData("9f581d" + AddressHex + "015820" + "2222222222222222222222222222222222222222222222222222222222222222")]
     [InlineData("84581d" + AddressHex + "015820" + "2222222222222222222222222222222222222222222222222222222222222222" + "00")]
-    [InlineData("a300581d" + AddressHex + "0101028201d8184100")]
     [InlineData("a300581d" + AddressHex + "010103d8184100")]
-    public void MalformedOrDeferredOutputFieldsFailExplicitly(string hex)
+    public void MalformedOutputFieldsFailExplicitly(string hex)
     {
         Assert.Throws<FormatException>(() => Import(hex));
     }
