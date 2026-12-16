@@ -78,18 +78,19 @@ with `Sign`. It now derives the key from the seed.
   v6. In the generator, CSL also reproduces vectors 1-2 by derivation, and the
   native-script hashes and legacy/`_vkh` bech32 strings of all four. CSL has no
   BIP-39 word list, so it does not derive vectors 3-4.
-- `prop_decode_cip129`: all six credential and both action samples. The
+- `prop_decode_cip129`: all six credential and both action samples (the
+  action samples decode; v6 writes them back with a two-byte index). The
   property-based `prop_roundtrip_cip129` is ported as round trips over the CIP-105
   identifiers and the index boundaries 0, 255, 256 and 65535; no generator of
   arbitrary credentials was ported.
 
 Governance action index width: CIP-129's examples write the index as one byte.
 cardano-api reads 1 or 2 bytes as a `Word16` and writes 2 bytes big-endian
-(`cardano-keys-Serialise-Raw.hs`, `word16BE`), so it would write index 17 as
-`0011`. v6 writes one byte up to 255 and two bytes from 256, which matches the
-CIP-129 examples byte for byte, and reads both widths. Empty and 3-byte
-indexes are rejected, as cardano-api rejects them. This rests on source
-inspection; no cardano-api code was executed.
+(`cardano-keys-Serialise-Raw.hs`, `word16BE`). v6 follows cardano-api: it
+always writes two bytes, so index 17 is `0011`, and it reads both widths, so
+the CIP-129 example strings decode to the same IDs but re-encode in the
+two-byte form. Empty and 3-byte indexes are rejected, as cardano-api rejects
+them. This rests on source inspection; no cardano-api code was executed.
 
 The 28-byte (legacy CIP-105) versus 29-byte (CIP-129) dispatch is the spec's
 accepted inference; neither CIP states it. `FromCip129Bech32` and

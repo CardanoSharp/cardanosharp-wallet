@@ -178,21 +178,24 @@ public class GovernanceKeyTests
     }
 
     [Theory]
-    [InlineData("gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpzklpgpf", 0x00, 17u, "11")]
-    [InlineData("gov_action1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsq6dmejn", 0x11, 0u, "00")]
-    public void Cip129DecodesCardanoApiActionSamples(string bech32, byte txFill, uint index, string indexHex)
+    [InlineData("gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpzklpgpf", 0x00, 17u, "0011")]
+    [InlineData("gov_action1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsq6dmejn", 0x11, 0u, "0000")]
+    public void Cip129DecodesCardanoApiActionSamplesAndWritesTwoByteIndexes(string bech32, byte txFill, uint index, string indexHex)
     {
         var expected = new GovernanceActionId(TxId(txFill), index);
 
-        Assert.Equal(expected, GovernanceActionId.FromCip129Bech32(bech32));
-        Assert.Equal(bech32, expected.ToCip129Bech32());
-        Assert.EndsWith(indexHex, expected.ToCip129Hex());
-        Assert.Equal(66, expected.ToCip129Hex().Length);
+        var decoded = GovernanceActionId.FromCip129Bech32(bech32);
+
+        Assert.Equal(expected, decoded);
+        Assert.Equal(new string(txFill == 0 ? '0' : '1', 64) + indexHex, decoded.ToCip129Hex());
+        Assert.NotEqual(bech32, decoded.ToCip129Bech32());
+        Assert.Equal(expected, GovernanceActionId.FromCip129Bech32(decoded.ToCip129Bech32()));
     }
 
     [Theory]
-    [InlineData(0u, "00")]
-    [InlineData(255u, "ff")]
+    [InlineData(0u, "0000")]
+    [InlineData(1u, "0001")]
+    [InlineData(255u, "00ff")]
     [InlineData(256u, "0100")]
     [InlineData(65535u, "ffff")]
     public void Cip129ActionIndexBoundariesRoundTrip(uint index, string indexHex)
@@ -206,10 +209,13 @@ public class GovernanceKeyTests
     }
 
     [Theory]
+    [InlineData("11", 17u)]
+    [InlineData("00", 0u)]
+    [InlineData("ff", 255u)]
     [InlineData("0011", 17u)]
     [InlineData("0000", 0u)]
     [InlineData("00ff", 255u)]
-    public void Cip129ActionIndexReadsCardanoApiTwoByteForm(string indexHex, uint index)
+    public void Cip129ActionIndexReadsOneAndTwoByteForms(string indexHex, uint index)
     {
         var decoded = GovernanceActionId.FromCip129Hex(string.Concat(Enumerable.Repeat("ab", 32)) + indexHex);
 
@@ -310,6 +316,36 @@ public class GovernanceKeyTests
         var bech32 = Wallet.Encoding.Bech32.Encode(new byte[33], "drep_vk");
 
         Assert.Throws<FormatException>(() => GovernanceKeyBech32.Decode(bech32));
+    }
+
+    [Theory]
+    [InlineData(63, 33)]
+    [InlineData(65, 31)]
+    [InlineData(96, 0)]
+    [InlineData(32, 64)]
+    public void ExtendedSigningKeyRejectsMisSplitKeyAndChainCode(int keyLength, int chaincodeLength)
+    {
+        var key = new PrivateKey(new byte[keyLength], new byte[chaincodeLength]);
+
+        Assert.Throws<ArgumentException>(() => GovernanceKeyBech32.ExtendedSigningKey(key, GovernanceKeyRole.DRep));
+    }
+
+    [Theory]
+    [InlineData(31, 33)]
+    [InlineData(33, 31)]
+    [InlineData(64, 0)]
+    [InlineData(0, 64)]
+    public void ExtendedVerificationKeyRejectsMisSplitKeyAndChainCode(int keyLength, int chaincodeLength)
+    {
+        var key = new PublicKey(new byte[keyLength], new byte[chaincodeLength]);
+
+        Assert.Throws<ArgumentException>(() => GovernanceKeyBech32.ExtendedVerificationKey(key, GovernanceKeyRole.DRep));
+    }
+
+    [Fact]
+    public void SigningKeyRejectsAKeyWithAChainCodeOfTheWrongLength()
+    {
+        Assert.Throws<ArgumentException>(() => GovernanceKeyBech32.SigningKey(new PrivateKey(new byte[64], new byte[31]), GovernanceKeyRole.DRep));
     }
 
     [Fact]

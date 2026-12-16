@@ -8,17 +8,39 @@ namespace CardanoSharp.Wallet.Models.Governance
 {
     public static class GovernanceKeyBech32
     {
-        public static string SigningKey(PrivateKey key, GovernanceKeyRole role) =>
-            Encode(Require(key.Key, 64, "signing key"), role, GovernanceKeyForm.SigningKey);
+        private static readonly (GovernanceKeyForm Form, string Suffix, int Length)[] Forms =
+        {
+            (GovernanceKeyForm.SigningKey, "_sk", 64),
+            (GovernanceKeyForm.ExtendedSigningKey, "_xsk", 96),
+            (GovernanceKeyForm.VerificationKey, "_vk", 32),
+            (GovernanceKeyForm.ExtendedVerificationKey, "_xvk", 64),
+            (GovernanceKeyForm.VerificationKeyHash, "_vkh", 28)
+        };
 
-        public static string ExtendedSigningKey(PrivateKey key, GovernanceKeyRole role) =>
-            Encode(Require(key.ToBytes(), 96, "extended signing key"), role, GovernanceKeyForm.ExtendedSigningKey);
+        public static string SigningKey(PrivateKey key, GovernanceKeyRole role)
+        {
+            Require(key.Key, 64, "signing key");
+            if (key.Chaincode.Length is not (0 or 32))
+                throw new ArgumentException($"A signing key's chain code is absent or 32 bytes, not {key.Chaincode.Length}.");
+            return Encode(key.Key, role, GovernanceKeyForm.SigningKey);
+        }
+
+        public static string ExtendedSigningKey(PrivateKey key, GovernanceKeyRole role)
+        {
+            Require(key.Key, 64, "extended signing key's key");
+            Require(key.Chaincode, 32, "extended signing key's chain code");
+            return Encode(key.ToBytes(), role, GovernanceKeyForm.ExtendedSigningKey);
+        }
 
         public static string VerificationKey(PublicKey key, GovernanceKeyRole role) =>
             Encode(Require(key.Key, 32, "verification key"), role, GovernanceKeyForm.VerificationKey);
 
-        public static string ExtendedVerificationKey(PublicKey key, GovernanceKeyRole role) =>
-            Encode(Require(Concat(key.Key, key.Chaincode), 64, "extended verification key"), role, GovernanceKeyForm.ExtendedVerificationKey);
+        public static string ExtendedVerificationKey(PublicKey key, GovernanceKeyRole role)
+        {
+            Require(key.Key, 32, "extended verification key's key");
+            Require(key.Chaincode, 32, "extended verification key's chain code");
+            return Encode(key.Key.Concat(key.Chaincode).ToArray(), role, GovernanceKeyForm.ExtendedVerificationKey);
+        }
 
         public static string VerificationKeyHash(PublicKey key, GovernanceKeyRole role) =>
             Encode(key.GetKeyHash(), role, GovernanceKeyForm.VerificationKeyHash);
@@ -28,48 +50,22 @@ namespace CardanoSharp.Wallet.Models.Governance
             var bytes = StrictEncoding.DecodeBech32(bech32, "Governance key", out var prefix);
             foreach (var role in GovernancePrefixes.Roles)
             {
-                foreach (GovernanceKeyForm form in Enum.GetValues(typeof(GovernanceKeyForm)))
+                foreach (var (form, suffix, length) in Forms)
                 {
-                    if (prefix != GovernancePrefixes.Of(role) + Suffix(form)) continue;
-                    if (bytes.Length != Length(form))
-                        throw new FormatException($"A {prefix} value is {Length(form)} bytes, not {bytes.Length}.");
+                    if (prefix != GovernancePrefixes.Of(role) + suffix) continue;
+                    if (bytes.Length != length)
+                        throw new FormatException($"A {prefix} value is {length} bytes, not {bytes.Length}.");
                     return new DecodedGovernanceKey(role, form, bytes);
                 }
             }
             throw new FormatException($"Prefix {prefix} is not a CIP-105 governance key prefix.");
         }
 
-        internal static int Length(GovernanceKeyForm form) => form switch
-        {
-            GovernanceKeyForm.SigningKey => 64,
-            GovernanceKeyForm.ExtendedSigningKey => 96,
-            GovernanceKeyForm.VerificationKey => 32,
-            GovernanceKeyForm.ExtendedVerificationKey => 64,
-            _ => 28
-        };
-
-        private static string Suffix(GovernanceKeyForm form) => form switch
-        {
-            GovernanceKeyForm.SigningKey => "_sk",
-            GovernanceKeyForm.ExtendedSigningKey => "_xsk",
-            GovernanceKeyForm.VerificationKey => "_vk",
-            GovernanceKeyForm.ExtendedVerificationKey => "_xvk",
-            _ => "_vkh"
-        };
-
         private static string Encode(byte[] bytes, GovernanceKeyRole role, GovernanceKeyForm form) =>
-            Bech32.Encode(bytes, GovernancePrefixes.Of(role) + Suffix(form));
+            Bech32.Encode(bytes, GovernancePrefixes.Of(role) + Forms.Single(f => f.Form == form).Suffix);
 
         private static byte[] Require(byte[] bytes, int length, string what) =>
             bytes.Length == length ? bytes : throw new ArgumentException($"A CIP-105 {what} is {length} bytes, not {bytes.Length}.");
-
-        private static byte[] Concat(byte[] a, byte[] b)
-        {
-            var bytes = new byte[a.Length + b.Length];
-            Buffer.BlockCopy(a, 0, bytes, 0, a.Length);
-            Buffer.BlockCopy(b, 0, bytes, a.Length, b.Length);
-            return bytes;
-        }
     }
 
     public sealed class DecodedGovernanceKey

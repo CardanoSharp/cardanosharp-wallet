@@ -24,10 +24,10 @@ namespace CardanoSharp.Wallet.Models.Governance
 
         public byte[] ToCip129Bytes()
         {
-            var indexBytes = Index <= byte.MaxValue ? new[] { (byte)Index } : new[] { (byte)(Index >> 8), (byte)Index };
-            var bytes = new byte[32 + indexBytes.Length];
+            var bytes = new byte[34];
             Buffer.BlockCopy(TransactionId.ToArray(), 0, bytes, 0, 32);
-            Buffer.BlockCopy(indexBytes, 0, bytes, 32, indexBytes.Length);
+            bytes[32] = (byte)(Index >> 8);
+            bytes[33] = (byte)Index;
             return bytes;
         }
 
