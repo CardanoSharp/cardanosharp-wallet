@@ -29,24 +29,24 @@ live in `../ReferenceSources/general.rs`, and the fakes in
   through CSL's public API. v6 builds each output, matches CSL's bytes, decodes
   CSL's bytes to an equal value, and rebuilds a coin edit (+1000 lovelace) with
   the payloads carried through, matching CSL's bytes for the same edit.
-- `test_tx_body_roundtrip`: inputs, outputs, fee and TTL. Left out:
-  collateral return (key 16) and total collateral (key 17), owned by ticket 03.
+- `test_tx_body_roundtrip`: inputs, outputs, fee and TTL. Collateral return
+  (key 16) and total collateral (key 17) arrived with ticket 03; the complete
+  port is `TestTxBodyRoundtripSourcePortIsComplete` in `BodyFieldTests`
+  (`../../Transactions/`).
 - `transaction_round_trip_test`: inputs, outputs, fee, TTL and the historical
-  update (key 6). Left out: certificates (4), withdrawals (5), auxiliary data
-  hash (7), validity start (8), mint (9), script data hash (11), collateral
-  (13), required signers (14), network ID (15), collateral return (16), total
-  collateral (17), reference inputs (18), voting procedures (19), proposals
-  (20), current treasury value (21) and donation (22). Its JSON round trip is
-  left out because v6 has no JSON codec yet.
+  update (key 6). Ticket 03 extends the port to keys 5, 8, 9 and 13-18, 21
+  and 22 in `TransactionRoundTripTestSourcePortAtBodyFields` (`BodyFieldTests`,
+  `../../Transactions/`). Still left out: certificates (4), auxiliary data
+  hash (7), script data hash (11), voting procedures (19) and proposals (20).
+  Its JSON round trip is left out because v6 has no JSON codec yet.
 - `tx_inputs_round_trip`: exact inputs `fake_tx_input(1..3)`. v6 has no
   standalone input-set codec at its public seam, so the set is checked inside a
   body; the JSON round trip is left out as above.
 - Pallas `reconstructs_real_token_tx`: the test ports `cross_check` for this
   vector: sorted inputs, fee, TTL, per-output address/coin/assets/inline datum,
-  and byte identity of the post-Alonzo output. The body carries key 8
-  (validity start 1), which v6 does not decode yet, so the test reads keys
-  0-3 from the vector's exact encoded values into a body without key 8.
-  Validity start, mint and witness-set native scripts are left out.
+  and byte identity of the post-Alonzo output. Since ticket 04 the test
+  decodes the whole four-item transaction, keeps its exact bytes, and checks
+  validity start 1 (key 8, ticket 03) against CSL. The witness set is empty.
   The vector is unsigned (empty witness set, no hash file, no block or network
   manifest), so it serves as a reference port only, never as chain evidence.
 
@@ -61,7 +61,10 @@ live in `../ReferenceSources/general.rs`, and the fakes in
   empty set; any other tag is rejected; later duplicates are dropped and first
   occurrences keep their order (`TransactionInputs::from_vec`, `add`); fresh
   encoding always writes tag 258. v6 does the same, and the decoded body keeps
-  its original bytes and hash.
+  its original bytes and hash, with one exception since ticket 03: decoding
+  rejects duplicate inputs, as the Conway ledger does (see
+  `../../Transactions/README.md`). Constructed inputs still drop later
+  duplicates like CSL's `add`.
 - Payload boundary: v6 checks that an inline datum is exactly one well-formed
   CBOR item and that a script reference is `[0, item]` or `[1-3, bytes]`. It
   does not validate datum or native-script content; tickets 19 and 21 own that.

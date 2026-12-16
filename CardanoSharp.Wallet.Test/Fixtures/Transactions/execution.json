@@ -1,0 +1,1616 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "runDate": "2026-12-16T18:17:02.379Z",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "ledgerCommit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "scope": "Distributed CSL17 controls for body keys 5, 8, 9, 13-18, 21, 22, transaction envelopes and key/bootstrap witnesses. No upstream Rust suite, ledger execution, chain acquisition or signing.",
+  "fakeBaseAddresses": {
+    "1": "001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d94",
+    "2": "00f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d94",
+    "4": "00665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d94"
+  },
+  "bodies": {
+    "withdrawalAboveUInt32": {
+      "account": "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "amount": "4294967301",
+      "body": "a400d90102800180021a0002981005a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641b0000000100000005",
+      "bodyHash": "33dcf728d7bb87b6401e0424d3d7e28ad0186af0692817d504c953a8e8e710a9",
+      "fields": {
+        "withdrawals": [
+          [
+            "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "4294967301"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "editedFee": "170001",
+      "editedBody": "a400d90102800180021a0002981105a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641b0000000100000005",
+      "editedBodyHash": "9cb68b914a4d02974b6750d92784512b5843b858d311d1483566a5b8b6496dac"
+    },
+    "transaction_round_trip_test": {
+      "body": "b000d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4241021a000f4242031a000f424305a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641a000f424a0682a001081a000f424409a1581c03030303030303030303030303030303030303030303030303030303a1582004040404040404040404040404040404040404040404040404040404040404041a000f42430dd90102818258200606060606060606060606060606060606060606060606060606060606060606000ed9010281581c05efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f001082583900665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4245111a000f424612d9010281825820070707070707070707070707070707070707070707070707070707070707070700151a000f4248161a000f4247",
+      "bodyHash": "4a177a44e5c37546933bca88cc8f9d7194075acf8903fe72ddd184885077ebe1",
+      "fields": {
+        "withdrawals": [
+          [
+            "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1000010"
+          ]
+        ],
+        "validityIntervalStart": "1000004",
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "0404040404040404040404040404040404040404040404040404040404040404",
+                "1000003"
+              ]
+            ]
+          ]
+        ],
+        "collateral": [
+          "825820060606060606060606060606060606060606060606060606060606060606060600"
+        ],
+        "requiredSigners": [
+          "05efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+        ],
+        "networkId": 0,
+        "collateralReturn": "82583900665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4245",
+        "totalCollateral": "1000006",
+        "referenceInputs": [
+          "825820070707070707070707070707070707070707070707070707070707070707070700"
+        ],
+        "currentTreasuryValue": "1000008",
+        "donation": "1000007"
+      },
+      "editedFee": "1000009",
+      "editedBody": "b000d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4241021a000f4249031a000f424305a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641a000f424a0682a001081a000f424409a1581c03030303030303030303030303030303030303030303030303030303a1582004040404040404040404040404040404040404040404040404040404040404041a000f42430dd90102818258200606060606060606060606060606060606060606060606060606060606060606000ed9010281581c05efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f001082583900665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4245111a000f424612d9010281825820070707070707070707070707070707070707070707070707070707070707070700151a000f4248161a000f4247",
+      "editedBodyHash": "c04d285e5d842927ad0122d0a3b5ab6ab2d6e1ca88399bf0df6d0cb6ba7e7858"
+    },
+    "test_tx_body_roundtrip": {
+      "body": "a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2",
+      "bodyHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": "82583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240",
+        "totalCollateral": "1234",
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "editedFee": "1234568",
+      "editedBody": "a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d688031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2",
+      "editedBodyHash": "240162371ef136db27c8cbee01d72df1e0fcd734b594982de01c5d79bf890cfe"
+    },
+    "ordered": {
+      "body": "ae00d90102818258200101010101010101010101010101010101010101010101010101010101010101000180020005a2581de10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641bffffffffffffffff581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401081bffffffffffffffff09a2581c03030303030303030303030303030303030303030303030303030303a3402041023b7fffffffffffffff4201011b7fffffffffffffff581c02020202020202020202020202020202020202020202020202020202a158200404040404040404040404040404040404040404040404040404040404040404010dd90102828258200909090909090909090909090909090909090909090909090909090909090909018258200808080808080808080808080808080808080808080808080808080808080808000ed9010282581c07efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c06efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f0110a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff110012d901028282582005050505050505050505050505050505050505050505050505050505050505050082582004040404040404040404040404040404040404040404040404040404040404040315001601",
+      "bodyHash": "41d8ddd57bdf00668f7251aa6c12fef54740b8da3e903cf2dfe861359ce6c135",
+      "fields": {
+        "withdrawals": [
+          [
+            "e10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "18446744073709551615"
+          ],
+          [
+            "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ]
+        ],
+        "validityIntervalStart": "18446744073709551615",
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "-1"
+              ],
+              [
+                "02",
+                "-9223372036854775808"
+              ],
+              [
+                "0101",
+                "9223372036854775807"
+              ]
+            ]
+          ],
+          [
+            "02020202020202020202020202020202020202020202020202020202",
+            [
+              [
+                "0404040404040404040404040404040404040404040404040404040404040404",
+                "1"
+              ]
+            ]
+          ]
+        ],
+        "collateral": [
+          "825820090909090909090909090909090909090909090909090909090909090909090901",
+          "825820080808080808080808080808080808080808080808080808080808080808080800"
+        ],
+        "requiredSigners": [
+          "07efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+          "06efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+        ],
+        "networkId": 1,
+        "collateralReturn": "a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff",
+        "totalCollateral": "0",
+        "referenceInputs": [
+          "825820050505050505050505050505050505050505050505050505050505050505050500",
+          "825820040404040404040404040404040404040404040404040404040404040404040403"
+        ],
+        "currentTreasuryValue": "0",
+        "donation": "1"
+      },
+      "editedFee": "2",
+      "editedBody": "ae00d90102818258200101010101010101010101010101010101010101010101010101010101010101000180020205a2581de10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641bffffffffffffffff581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401081bffffffffffffffff09a2581c03030303030303030303030303030303030303030303030303030303a3402041023b7fffffffffffffff4201011b7fffffffffffffff581c02020202020202020202020202020202020202020202020202020202a158200404040404040404040404040404040404040404040404040404040404040404010dd90102828258200909090909090909090909090909090909090909090909090909090909090909018258200808080808080808080808080808080808080808080808080808080808080808000ed9010282581c07efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c06efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f0110a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff110012d901028282582005050505050505050505050505050505050505050505050505050505050505050082582004040404040404040404040404040404040404040404040404040404040404040315001601",
+      "editedBodyHash": "74f347cfc9fd9c2f1bd6d52ed0ae22a31c8f4570bc842b7e146bc6f40cc4150d"
+    }
+  },
+  "sets": {
+    "12": {
+      "tagged": {
+        "input": "a400800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "a400d90102800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "cd2b39b3cb691745d259f07a148a0a537f9a2d68d8f9ed083558e1d665c7e9f9",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "untagged": {
+        "input": "a40080018002001282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "a400d90102800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "85f39f1f0f60b96db14c015cac96c72faffab8f0d4b7521a91572a25df184476",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "indefiniteUntagged": {
+        "input": "a4008001800200129f825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200ff",
+        "csl": "a400d90102800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "ee469b614eee8ed0b635a37e88a342ab3e461f7d96dcd344e881d520bccf47cc",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "indefiniteTagged": {
+        "input": "a400800180020012d901029f825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200ff",
+        "csl": "a400d90102800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "ae02a5c822d3263545e80531d81f066ad1d5c69c49eda9d244fb8f6da43078e1",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "emptyTagged": {
+        "input": "a400800180020012d9010280",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "981997acabf9f1febbd80bb5e90dd277b036e9d2f376b43d81e4835c34486a0a",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "emptyUntagged": {
+        "input": "a40080018002001280",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "4ef9d67b082c8b315756fdd711ce937e527a51e8a7b897ddb288fbe768b77347",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "duplicateTagged": {
+        "input": "a400800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820010101010101010101010101010101010101010101010101010101010101010100",
+        "csl": "a400d90102800180020012d9010281825820010101010101010101010101010101010101010101010101010101010101010100",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "d1a768808e2c5ba9ec49ab2440f227bbebae726027dc5c76165d6e367f3df459",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010281825820010101010101010101010101010101010101010101010101010101010101010100"
+      },
+      "duplicateUntagged": {
+        "input": "a40080018002001283825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200825820010101010101010101010101010101010101010101010101010101010101010100",
+        "csl": "a400d90102800180020012d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "3c38e6679025b8cc90fe1fb442a1a263b6df83d6040f222159334ff4bea3c0c4",
+        "editedFee": "1",
+        "editedBody": "a400d90102800180020112d9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "tag259": {
+        "input": "a400800180020012d9010382825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "rejected"
+      }
+    },
+    "0d": {
+      "tagged": {
+        "input": "a40080018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "a400d9010280018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "2b9da08be8cadbd7bb8ce5becfca143d46f95503e1ee00ae0dc827455fe81bcc",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "untagged": {
+        "input": "a40080018002000d82825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "a400d9010280018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "c15f6d29f7e178a77b908b314252ddae4a46520b4132b382e2aac29f05d2a790",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "indefiniteUntagged": {
+        "input": "a40080018002000d9f825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200ff",
+        "csl": "a400d9010280018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "82662005e0c3bddbf807b03640794d8dcdd5d8c77cfff0f54c662cf96d3dc06b",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "indefiniteTagged": {
+        "input": "a40080018002000dd901029f825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200ff",
+        "csl": "a400d9010280018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "b7412a3c9236df4c61613c2daf01ee1bc6d560240dd7243083f26bd72230bb00",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "emptyTagged": {
+        "input": "a40080018002000dd9010280",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "d8dfad511ff6da3b53ef56d80725d57fd9a3562f7b5e9d4d815ae52b65c081fc",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "emptyUntagged": {
+        "input": "a40080018002000d80",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "f29bdb806db6c67d32f92913d689a4f7e22a3b5e4af0f67e77117a325cedaf44",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "duplicateTagged": {
+        "input": "a40080018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820010101010101010101010101010101010101010101010101010101010101010100",
+        "csl": "a400d9010280018002000dd9010281825820010101010101010101010101010101010101010101010101010101010101010100",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "d7218ba8cc5470a241d6b79b6e8ade48df64fef6c8d0530bf2b4fe07cb0e0daf",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010281825820010101010101010101010101010101010101010101010101010101010101010100"
+      },
+      "duplicateUntagged": {
+        "input": "a40080018002000d83825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200825820010101010101010101010101010101010101010101010101010101010101010100",
+        "csl": "a400d9010280018002000dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": [
+            "825820010101010101010101010101010101010101010101010101010101010101010100",
+            "825820020202020202020202020202020202020202020202020202020202020202020200"
+          ],
+          "requiredSigners": null,
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "ed1ac35bc600a53c606152e990aef8bab2159ae6b8b60f0e8296bdd6b9843f44",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010dd9010282825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200"
+      },
+      "tag259": {
+        "input": "a40080018002000dd9010382825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200",
+        "csl": "rejected"
+      }
+    },
+    "0e": {
+      "tagged": {
+        "input": "a40080018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "csl": "a400d9010280018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "46ac2505d2dd83b2ee392795e61749bef98ec568e89819ac674135326a872a39",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "untagged": {
+        "input": "a40080018002000e82581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "csl": "a400d9010280018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "d2f57338dbcf248be284240ca15901045a0c6ab5fd13c5b379075363fd8f925c",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "indefiniteUntagged": {
+        "input": "a40080018002000e9f581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164ff",
+        "csl": "a400d9010280018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "b6b8e0e3686431b0bb7c99a0e14991a5648235de856d05cda2728c5ce1ad6e36",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "indefiniteTagged": {
+        "input": "a40080018002000ed901029f581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164ff",
+        "csl": "a400d9010280018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "00b3d80b9081b8d345c81c0e8f7ec19ee7c0931276f7cc90f866f2f421d26310",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "emptyTagged": {
+        "input": "a40080018002000ed9010280",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "7474e37830ea7cd5c251dd2e7a5f7ab459987d994129d0f305feb4a01f453036",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "emptyUntagged": {
+        "input": "a40080018002000e80",
+        "csl": "a300d901028001800200",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "077007d3f57da37962b54455ed124da82219d8e094cabaf8db582469c7642260",
+        "editedFee": "1",
+        "editedBody": "a300d901028001800201"
+      },
+      "duplicateTagged": {
+        "input": "a40080018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "csl": "a400d9010280018002000ed9010281581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "604fde3c946c87f01ab0bf27c2943dfaddc5bf7522e8c903e98bae5cb81c2d7c",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010281581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "duplicateUntagged": {
+        "input": "a40080018002000e83581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "csl": "a400d9010280018002000ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "fields": {
+          "withdrawals": null,
+          "validityIntervalStart": null,
+          "mint": null,
+          "collateral": null,
+          "requiredSigners": [
+            "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+          ],
+          "networkId": null,
+          "collateralReturn": null,
+          "totalCollateral": null,
+          "referenceInputs": null,
+          "currentTreasuryValue": null,
+          "donation": null
+        },
+        "inputHash": "6a3863ed750ef3aa4a3ca7274dd55cb76cb237c11ab83b2d1110a73c7adb7fa4",
+        "editedFee": "1",
+        "editedBody": "a400d9010280018002010ed9010282581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+      },
+      "tag259": {
+        "input": "a40080018002000ed9010382581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+        "csl": "rejected"
+      }
+    }
+  },
+  "variants": {
+    "withdrawalsInWireOrder": {
+      "input": "a400800180020005a2581de10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16402",
+      "csl": "a400d90102800180020005a2581de10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16402",
+      "fields": {
+        "withdrawals": [
+          [
+            "e10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ],
+          [
+            "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "2"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "6e04cb5dbf1cd48751880077d78431226c38121f24a33853648a63a185b5c16c",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a2581de10aefb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16402"
+    },
+    "withdrawalsIndefinite": {
+      "input": "a400800180020005bf581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641b0000000100000005ff",
+      "csl": "a400d90102800180020005a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641b0000000100000005",
+      "fields": {
+        "withdrawals": [
+          [
+            "e009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "4294967301"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "f60b177558a036375a750c27dd36490730cc58916fe10b664ddc071cc404bfd9",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641b0000000100000005"
+    },
+    "withdrawalsEmpty": {
+      "input": "a400800180020005a0",
+      "csl": "a300d901028001800200",
+      "fields": {
+        "withdrawals": [],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "7d1b7d924318da5364c0e4cc2e41cc0f3700ac03f4fbead6313ea7aee3c2041d",
+      "editedFee": "1",
+      "editedBody": "a300d901028001800201"
+    },
+    "withdrawalsDuplicate": {
+      "input": "a400800180020005a2581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16402",
+      "csl": "rejected"
+    },
+    "withdrawalsEnterpriseKey": {
+      "input": "a400800180020005a1581d6009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "rejected"
+    },
+    "withdrawalsShortKey": {
+      "input": "a400800180020005a1581ce0efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "rejected"
+    },
+    "withdrawalsReservedNetwork": {
+      "input": "a400800180020005a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "a400d90102800180020005a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "fields": {
+        "withdrawals": [
+          [
+            "e209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "6268b86d56cf5ff20b1b0d5f5d73821a85ea569a03cfedebe86999984d0c182b",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401"
+    },
+    "withdrawalsScriptReservedNetwork": {
+      "input": "a400800180020005a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "a400d90102800180020005a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "fields": {
+        "withdrawals": [
+          [
+            "ff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "8ea79fb92c91041298119453b4574d8d9b377e48cf55110f3c94cc2d13caff20",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401"
+    },
+    "withdrawalsNegative": {
+      "input": "a400800180020005a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16420",
+      "csl": "rejected"
+    },
+    "mintWireOrder": {
+      "input": "a400800180020009a2581c03030303030303030303030303030303030303030303030303030303a242010101410220581c02020202020202020202020202020202020202020202020202020202a1403b7fffffffffffffff",
+      "csl": "a400d90102800180020009a2581c03030303030303030303030303030303030303030303030303030303a241022042010101581c02020202020202020202020202020202020202020202020202020202a1403b7fffffffffffffff",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "02",
+                "-1"
+              ],
+              [
+                "0101",
+                "1"
+              ]
+            ]
+          ],
+          [
+            "02020202020202020202020202020202020202020202020202020202",
+            [
+              [
+                "",
+                "-9223372036854775808"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "1316c54293bb3c8ca761ea295e54573878fad1d4fa85aed29868d814dcbdd504",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a2581c03030303030303030303030303030303030303030303030303030303a241022042010101581c02020202020202020202020202020202020202020202020202020202a1403b7fffffffffffffff"
+    },
+    "mintInt64Max": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a1401b7fffffffffffffff",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a1401b7fffffffffffffff",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "9223372036854775807"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "4d79707a5d7bc3accc7d95781dadcb624b1b8d67780beba03bb1d88c667f0cf0",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a1401b7fffffffffffffff"
+    },
+    "mintIndefinite": {
+      "input": "a400800180020009bf581c03030303030303030303030303030303030303030303030303030303bf4001ffff",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a14001",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "1"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "872e53c79b955de25f684e6c8b175f22b6d551e98a1bc8ca041e1ce1dfd834d2",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a14001"
+    },
+    "mintZero": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a14000",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a14000",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "6c82a56ba6ab69ee25cda3659463c88161ac252cb2a85c2f837c3612d9caae55",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a14000"
+    },
+    "mintEmpty": {
+      "input": "a400800180020009a0",
+      "csl": "a300d901028001800200",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "363a984781b9503ad97ccc2e64700630e2ed320a300831718a16a153fab2128c",
+      "editedFee": "1",
+      "editedBody": "a300d901028001800201"
+    },
+    "mintEmptyAssets": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a0",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a0",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            []
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "8d5394801a4c076fc2c190bd39fc079cddf4aa195769d7116a23f5019a50269a",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a0"
+    },
+    "mintDuplicatePolicy": {
+      "input": "a400800180020009a2581c03030303030303030303030303030303030303030303030303030303a14001581c03030303030303030303030303030303030303030303030303030303a1410102",
+      "csl": "a400d90102800180020009a2581c03030303030303030303030303030303030303030303030303030303a14001581c03030303030303030303030303030303030303030303030303030303a1410102",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "1"
+              ]
+            ]
+          ],
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "1"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "7b67d067e334a27c2b8c95daf252cf58a063365b8ee4aa03d41c71453a74e995",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a2581c03030303030303030303030303030303030303030303030303030303a14001581c03030303030303030303030303030303030303030303030303030303a1410102"
+    },
+    "mintDuplicateAsset": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a240014002",
+      "csl": "rejected"
+    },
+    "mintAboveInt64": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a1401b8000000000000000",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a1401b8000000000000000",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "9223372036854775808"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "b8b0a75476d41cc081394842cb9ecbd2f9155dc913213ac560fd8d30741a0752",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a1401b8000000000000000"
+    },
+    "mintBelowInt64": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a1403b8000000000000000",
+      "csl": "a400d90102800180020009a1581c03030303030303030303030303030303030303030303030303030303a1403b8000000000000000",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": [
+          [
+            "03030303030303030303030303030303030303030303030303030303",
+            [
+              [
+                "",
+                "-9223372036854775809"
+              ]
+            ]
+          ]
+        ],
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "0ef79238602ce41eac1c60974173addfc31d68b3e975885c292342e4a83b6163",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020109a1581c03030303030303030303030303030303030303030303030303030303a1403b8000000000000000"
+    },
+    "mintShortPolicy": {
+      "input": "a400800180020009a1581b030303030303030303030303030303030303030303030303030303a14001",
+      "csl": "rejected"
+    },
+    "mintLongAssetName": {
+      "input": "a400800180020009a1581c03030303030303030303030303030303030303030303030303030303a1582104040404040404040404040404040404040404040404040404040404040404040401",
+      "csl": "rejected"
+    },
+    "validityStartMax": {
+      "input": "a4008001800200081bffffffffffffffff",
+      "csl": "a400d901028001800200081bffffffffffffffff",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": "18446744073709551615",
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "d88c02c01661a0f02eca5504ee3635ae25ef4db6b0d426e94f286b2d1d285a54",
+      "editedFee": "1",
+      "editedBody": "a400d901028001800201081bffffffffffffffff"
+    },
+    "networkIdMainnet": {
+      "input": "a40080018002000f01",
+      "csl": "a400d9010280018002000f01",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": 1,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "8b0077a3ea7e9017c07ce3ccde9d7993663fbe21840df84b5f62de0b10669118",
+      "editedFee": "1",
+      "editedBody": "a400d9010280018002010f01"
+    },
+    "networkIdTwo": {
+      "input": "a40080018002000f02",
+      "csl": "rejected"
+    },
+    "collateralReturnMap": {
+      "input": "a400800180020010a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff",
+      "csl": "a400d90102800180020010a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": "a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff",
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "44ed6e97c2183fd554ed5733ae570c0340dd56638988f1b0468e7b402c3d13d5",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020110a300581d60a1c146c212acfe02048afbf8d2e5e9c806165934d9935c696f85c3dc011a00493e00028201d818439f01ff"
+    },
+    "totalCollateralZero": {
+      "input": "a40080018002001100",
+      "csl": "a400d9010280018002001100",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": "0",
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "19efedc52ee6273bdd896acbbe6e990952f3dae639f20d786b0c063a981e66f2",
+      "editedFee": "1",
+      "editedBody": "a400d9010280018002011100"
+    },
+    "treasuryZero": {
+      "input": "a40080018002001500",
+      "csl": "a400d9010280018002001500",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": "0",
+        "donation": null
+      },
+      "inputHash": "f7adaae66b6a85ab90f0a3ee87ca34922707bb319be21f81c1d5ae813d147225",
+      "editedFee": "1",
+      "editedBody": "a400d9010280018002011500"
+    },
+    "treasuryMax": {
+      "input": "a4008001800200151bffffffffffffffff",
+      "csl": "a400d901028001800200151bffffffffffffffff",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": "18446744073709551615",
+        "donation": null
+      },
+      "inputHash": "406a20a02fc4e21444715884a4c3fbc34363f899f2e0ccd970cf4a89f6b52777",
+      "editedFee": "1",
+      "editedBody": "a400d901028001800201151bffffffffffffffff"
+    },
+    "donationOne": {
+      "input": "a40080018002001601",
+      "csl": "a400d9010280018002001601",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": "1"
+      },
+      "inputHash": "e36d262ee47cd602be6663f4d89f0e38f070e7f4f7560fb53c9e82db795539a7",
+      "editedFee": "1",
+      "editedBody": "a400d9010280018002011601"
+    },
+    "donationZero": {
+      "input": "a40080018002001600",
+      "csl": "a400d9010280018002001600",
+      "fields": {
+        "withdrawals": null,
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": "0"
+      },
+      "inputHash": "ab3fdc0440f47c2fc7246be69e04187491b6f4f4dbabd378e52258b64bdedc29",
+      "editedFee": "1",
+      "editedBody": "a400d9010280018002011600"
+    },
+    "donationNegative": {
+      "input": "a40080018002001620",
+      "csl": "rejected"
+    }
+  },
+  "setForms": {
+    "transaction_inputs_set_always_should_be_with_tag": {
+      "set": "d9010283825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200825820030303030303030303030303030303030303030303030303030303030303030300",
+      "untagged": "83825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200825820030303030303030303030303030303030303030303030303030303030303030300",
+      "untaggedReencoded": "d9010283825820010101010101010101010101010101010101010101010101010101010101010100825820020202020202020202020202020202020202020202020202020202020202020200825820030303030303030303030303030303030303030303030303030303030303030300"
+    },
+    "ed25519keyhashes_set_always_should_be_with_tag": {
+      "set": "d9010283581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c03efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "untagged": "83581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c03efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "untaggedReencoded": "d9010283581c01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c02efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164581c03efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"
+    }
+  },
+  "witnesses": {
+    "vkey_witnesses_round_trip": {
+      "set": "d9010283825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582002020202020202020202020202020202020202020202020202020202020202025840020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202028258200303030303030303030303030303030303030303030303030303030303030303584003030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303",
+      "witnessSet": "a100d9010283825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582002020202020202020202020202020202020202020202020202020202020202025840020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202028258200303030303030303030303030303030303030303030303030303030303030303584003030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303"
+    },
+    "boostrap_witnesses_round_trip": {
+      "set": "d9010283845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303",
+      "witnessSet": "a102d9010283845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303"
+    },
+    "vkeywitnesses_set_always_should_be_with_tag": {
+      "untagged": "83825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582002020202020202020202020202020202020202020202020202020202020202025840020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202028258200303030303030303030303030303030303030303030303030303030303030303584003030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303",
+      "untaggedReencoded": "d9010283825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582002020202020202020202020202020202020202020202020202020202020202025840020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202028258200303030303030303030303030303030303030303030303030303030303030303584003030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303"
+    },
+    "bootstrap_witnesses_set_always_should_be_with_tag": {
+      "untagged": "83845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303",
+      "untaggedReencoded": "d9010283845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303"
+    }
+  },
+  "bootstrapAttributes": {
+    "icarus": {
+      "witnessSet": "a102d901028184582007070707070707070707070707070707070707070707070707070707070707075840070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707075820070707070707070707070707070707070707070707070707070707070707070741a0",
+      "witness": "84582007070707070707070707070707070707070707070707070707070707070707075840070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707075820070707070707070707070707070707070707070707070707070707070707070741a0",
+      "publicKey": "0707070707070707070707070707070707070707070707070707070707070707",
+      "signature": "07070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707",
+      "chainCode": "0707070707070707070707070707070707070707070707070707070707070707",
+      "attributes": "a0"
+    },
+    "daedalus": {
+      "witnessSet": "a102d90102818458200707070707070707070707070707070707070707070707070707070707070707584007070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707582007070707070707070707070707070707070707070707070707070707070707075822a101581e581cabababababababababababababababababababababababababababab",
+      "witness": "8458200707070707070707070707070707070707070707070707070707070707070707584007070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707582007070707070707070707070707070707070707070707070707070707070707075822a101581e581cabababababababababababababababababababababababababababab",
+      "publicKey": "0707070707070707070707070707070707070707070707070707070707070707",
+      "signature": "07070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707",
+      "chainCode": "0707070707070707070707070707070707070707070707070707070707070707",
+      "attributes": "a101581e581cabababababababababababababababababababababababababababab"
+    }
+  },
+  "witnessSetRoundtrip": [
+    {
+      "languages": [],
+      "witnessSet": "a300d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010104d901029f01ff05a182000c820182187b1901c8"
+    },
+    {
+      "languages": [
+        0
+      ],
+      "witnessSet": "a400d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010103d90102814e4d0100003322222005120012001104d901029f01ff05a182000c820182187b1901c8"
+    },
+    {
+      "languages": [
+        1
+      ],
+      "witnessSet": "a400d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010106d90102814e4d0100003322222005120012001104d901029f01ff05a182000c820182187b1901c8"
+    },
+    {
+      "languages": [
+        2
+      ],
+      "witnessSet": "a400d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010107d90102814e4d0100003322222005120012001104d901029f01ff05a182000c820182187b1901c8"
+    },
+    {
+      "languages": [
+        0,
+        1
+      ],
+      "witnessSet": "a500d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010103d90102814e4d0100003322222005120012001106d90102814e4d0100003322222005120012001104d901029f01ff05a182000c820182187b1901c8"
+    },
+    {
+      "languages": [
+        0,
+        1,
+        2
+      ],
+      "witnessSet": "a600d9010281825820090909090909090909090909090909090909090909090909090909090909090958400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010103d90102814e4d0100003322222005120012001106d90102814e4d0100003322222005120012001107d90102814e4d0100003322222005120012001104d901029f01ff05a182000c820182187b1901c8"
+    }
+  ],
+  "witnessVariants": {
+    "vkeysDuplicateTagged": {
+      "input": "a100d9010283825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+      "csl": "a100d901028282582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202"
+    },
+    "vkeysDuplicateUntagged": {
+      "input": "a10083825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010182582002020202020202020202020202020202020202020202020202020202020202025840020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202028258200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "a100d901028282582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202"
+    },
+    "bootstrapsDuplicateTagged": {
+      "input": "a102d90102828458200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010184582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "a102d901028184582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101"
+    },
+    "bootstrapsDuplicateUntagged": {
+      "input": "a102828458200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010184582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "a102d901028184582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101"
+    },
+    "vkeysIndefinite": {
+      "input": "a1009f82582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202ff",
+      "csl": "a100d901028282582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202"
+    },
+    "vkeysEmptyUntagged": {
+      "input": "a10080",
+      "csl": "a1"
+    },
+    "vkeysEmptyTagged": {
+      "input": "a100d9010280",
+      "csl": "a1"
+    },
+    "bootstrapsEmptyUntagged": {
+      "input": "a10280",
+      "csl": "a0"
+    },
+    "bootstrapsEmptyTagged": {
+      "input": "a102d9010280",
+      "csl": "a0"
+    },
+    "vkeysTag259": {
+      "input": "a100d90103818258200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "rejected"
+    },
+    "bootstrapsTag259": {
+      "input": "a102d901038184582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015820010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "rejected"
+    },
+    "unknownKey8": {
+      "input": "a10880",
+      "csl": "rejected"
+    },
+    "duplicateKey": {
+      "input": "a20081825820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010100818258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+      "csl": "rejected"
+    },
+    "vkeyShortKey": {
+      "input": "a1008182581f01010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "rejected"
+    },
+    "vkeyShortSignature": {
+      "input": "a100818258200101010101010101010101010101010101010101010101010101010101010101583f010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "rejected"
+    },
+    "vkeyThreeItems": {
+      "input": "a10081835820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010100",
+      "csl": "rejected"
+    },
+    "bootstrapShortChainCode": {
+      "input": "a102818458200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101581f0101010101010101010101010101010101010101010101010101010101010141a0",
+      "csl": "a102d90102818458200101010101010101010101010101010101010101010101010101010101010101584001010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101581f0101010101010101010101010101010101010101010101010101010101010141a0"
+    },
+    "bootstrapThreeItems": {
+      "input": "a10281835820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101",
+      "csl": "rejected"
+    },
+    "emptySet": {
+      "input": "a0",
+      "csl": "a0"
+    }
+  },
+  "envelopes": {
+    "chainH14": {
+      "sha256": "e47649a59d2bdfe92c23e7387d0ea2a0db4e95d3e34a2774e790de93f8348d48",
+      "bodyHash": "1fbd16c1d1b1933f2f97a313db8c749bdcf65a39d996515b0f5e5535baad68e8",
+      "isValid": true,
+      "auxiliaryData": null,
+      "vkeys": [
+        "82582061261a95b7613ee6bf2067dad77b70349729b0c50d57bc1cf30de0db4a1e73a85840913cf1b572ea7edb9a53cbcdda3c8aa16afc79c0a7b983ba6ae64e4f19e88386a4c170ad011bf17d341ccfaa3a3737ca3437015946e56babdad1638647149104",
+        "8258209180d818e69cd997e34663c418a648c076f2e19cd4194e486e159d8580bc6cda58400dd5ab6376287006c505cfc705f4b4e03dad76c799beced32ecd57f0ff0f93073eb7056f5a6490c1fca9dd460ae581279d8b2ea6d9494845be3709eff3f94106",
+        "82582089c29f8c4af27b7accbe589747820134ebbaa1caf3ce949270a3d0c7dcfd541b584058361e253d342952c6ec8232160dba855071274ec834b5410346f6d86c38936ce3f0abb9500e89b8478fe5c216b1597587719a3eed9c7ba11d83c56a2363bb04",
+        "825820f14f712dc600d793052d4842d50cefa4e65884ea6cf83707079eb8ce302efc85584027e814e107a931c58f05d3dfc66507c70f6323ace4c42e7ab3339663b060c5fdf2c72cf6138155468aae085f78caabb03e26fcd2c9a04a36a4243e398f598c0a",
+        "8258208b53207629f9a30e4b2015044f337c01735abe67243c19470c9dae8c7b732798584060111ea423f336d35649bac09e6581f32aefa5b4734e3b53d8e10ac83e89b7c7922ce1c42774e95b17e1a68498b99919dc6e458ff33adc4b24d732d7022b1508",
+        "8258205fddeedade2714d6db2f9e1104743d2d8d818ecddc306e176108db14caadd4415840576109b71f8916e7c5edbe7e51e588df5d56963524e54f47e160425373ad5b993c2e7a75520768997f9e0b6574f2fda62f2d36ea3fd2cb2ea343cf0e5b48280f",
+        "825820cbc6b506e94fbefe442eecee376f3b3ebaf89415ef5cd2efb666e06ddae483935840d1780342d0a7e7a817ceed3eaa5165b09a7228991db8f6b2349045cbdc003530900844ed7341c1f57b8931268c8a838b6c8bd92d405673a7f83d8ebb67ffd103",
+        "825820e8c03a03c0b2ddbea4195caf39f41e669f7d251ecf221fbb2f275c0a5d7e05d15840f1aad22dd02e410fb1bf95f6a5c0e11e97788545f5e151a1600165b5bbd61a1c4c619603e670f4b8a6b460fb89f61da76cd7b8ba0b6a3a39cdda90dc7932580f"
+      ],
+      "witnessSet": "a100d901028882582061261a95b7613ee6bf2067dad77b70349729b0c50d57bc1cf30de0db4a1e73a85840913cf1b572ea7edb9a53cbcdda3c8aa16afc79c0a7b983ba6ae64e4f19e88386a4c170ad011bf17d341ccfaa3a3737ca3437015946e56babdad16386471491048258209180d818e69cd997e34663c418a648c076f2e19cd4194e486e159d8580bc6cda58400dd5ab6376287006c505cfc705f4b4e03dad76c799beced32ecd57f0ff0f93073eb7056f5a6490c1fca9dd460ae581279d8b2ea6d9494845be3709eff3f9410682582089c29f8c4af27b7accbe589747820134ebbaa1caf3ce949270a3d0c7dcfd541b584058361e253d342952c6ec8232160dba855071274ec834b5410346f6d86c38936ce3f0abb9500e89b8478fe5c216b1597587719a3eed9c7ba11d83c56a2363bb04825820f14f712dc600d793052d4842d50cefa4e65884ea6cf83707079eb8ce302efc85584027e814e107a931c58f05d3dfc66507c70f6323ace4c42e7ab3339663b060c5fdf2c72cf6138155468aae085f78caabb03e26fcd2c9a04a36a4243e398f598c0a8258208b53207629f9a30e4b2015044f337c01735abe67243c19470c9dae8c7b732798584060111ea423f336d35649bac09e6581f32aefa5b4734e3b53d8e10ac83e89b7c7922ce1c42774e95b17e1a68498b99919dc6e458ff33adc4b24d732d7022b15088258205fddeedade2714d6db2f9e1104743d2d8d818ecddc306e176108db14caadd4415840576109b71f8916e7c5edbe7e51e588df5d56963524e54f47e160425373ad5b993c2e7a75520768997f9e0b6574f2fda62f2d36ea3fd2cb2ea343cf0e5b48280f825820cbc6b506e94fbefe442eecee376f3b3ebaf89415ef5cd2efb666e06ddae483935840d1780342d0a7e7a817ceed3eaa5165b09a7228991db8f6b2349045cbdc003530900844ed7341c1f57b8931268c8a838b6c8bd92d405673a7f83d8ebb67ffd103825820e8c03a03c0b2ddbea4195caf39f41e669f7d251ecf221fbb2f275c0a5d7e05d15840f1aad22dd02e410fb1bf95f6a5c0e11e97788545f5e151a1600165b5bbd61a1c4c619603e670f4b8a6b460fb89f61da76cd7b8ba0b6a3a39cdda90dc7932580f",
+      "cslFixed": "84a50081825820232af0dafbd6e7453254e89b2b0e4ab3559c36092a03479f1c1d6bc708bbc2a5000181825839016445bb08465c26cf435a4274b8dadff753b3b9a87f4aa8f88479431d4eb646b86f18f6f4266684f37fbcf4027c650747dc45278ab0bf8c8e1a00417b5f021a00032ec1031a00f7c7970682a7581c162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82a10e820300581c2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6a10e820300581c268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819ba10e820300581c60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1a10e820300581cad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950ca10e820300581cb9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497a10e820300581cf7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757a10e82030018eba1008882582061261a95b7613ee6bf2067dad77b70349729b0c50d57bc1cf30de0db4a1e73a85840913cf1b572ea7edb9a53cbcdda3c8aa16afc79c0a7b983ba6ae64e4f19e88386a4c170ad011bf17d341ccfaa3a3737ca3437015946e56babdad16386471491048258209180d818e69cd997e34663c418a648c076f2e19cd4194e486e159d8580bc6cda58400dd5ab6376287006c505cfc705f4b4e03dad76c799beced32ecd57f0ff0f93073eb7056f5a6490c1fca9dd460ae581279d8b2ea6d9494845be3709eff3f9410682582089c29f8c4af27b7accbe589747820134ebbaa1caf3ce949270a3d0c7dcfd541b584058361e253d342952c6ec8232160dba855071274ec834b5410346f6d86c38936ce3f0abb9500e89b8478fe5c216b1597587719a3eed9c7ba11d83c56a2363bb04825820f14f712dc600d793052d4842d50cefa4e65884ea6cf83707079eb8ce302efc85584027e814e107a931c58f05d3dfc66507c70f6323ace4c42e7ab3339663b060c5fdf2c72cf6138155468aae085f78caabb03e26fcd2c9a04a36a4243e398f598c0a8258208b53207629f9a30e4b2015044f337c01735abe67243c19470c9dae8c7b732798584060111ea423f336d35649bac09e6581f32aefa5b4734e3b53d8e10ac83e89b7c7922ce1c42774e95b17e1a68498b99919dc6e458ff33adc4b24d732d7022b15088258205fddeedade2714d6db2f9e1104743d2d8d818ecddc306e176108db14caadd4415840576109b71f8916e7c5edbe7e51e588df5d56963524e54f47e160425373ad5b993c2e7a75520768997f9e0b6574f2fda62f2d36ea3fd2cb2ea343cf0e5b48280f825820cbc6b506e94fbefe442eecee376f3b3ebaf89415ef5cd2efb666e06ddae483935840d1780342d0a7e7a817ceed3eaa5165b09a7228991db8f6b2349045cbdc003530900844ed7341c1f57b8931268c8a838b6c8bd92d405673a7f83d8ebb67ffd103825820e8c03a03c0b2ddbea4195caf39f41e669f7d251ecf221fbb2f275c0a5d7e05d15840f1aad22dd02e410fb1bf95f6a5c0e11e97788545f5e151a1600165b5bbd61a1c4c619603e670f4b8a6b460fb89f61da76cd7b8ba0b6a3a39cdda90dc7932580ff5f6",
+      "cslFresh": "84a500d9010281825820232af0dafbd6e7453254e89b2b0e4ab3559c36092a03479f1c1d6bc708bbc2a5000181825839016445bb08465c26cf435a4274b8dadff753b3b9a87f4aa8f88479431d4eb646b86f18f6f4266684f37fbcf4027c650747dc45278ab0bf8c8e1a00417b5f021a00032ec1031a00f7c7970682a7581c162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82a10e820300581c2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6a10e820300581c268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819ba10e820300581c60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1a10e820300581cad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950ca10e820300581cb9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497a10e820300581cf7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757a10e82030018eba100d901028882582061261a95b7613ee6bf2067dad77b70349729b0c50d57bc1cf30de0db4a1e73a85840913cf1b572ea7edb9a53cbcdda3c8aa16afc79c0a7b983ba6ae64e4f19e88386a4c170ad011bf17d341ccfaa3a3737ca3437015946e56babdad16386471491048258209180d818e69cd997e34663c418a648c076f2e19cd4194e486e159d8580bc6cda58400dd5ab6376287006c505cfc705f4b4e03dad76c799beced32ecd57f0ff0f93073eb7056f5a6490c1fca9dd460ae581279d8b2ea6d9494845be3709eff3f9410682582089c29f8c4af27b7accbe589747820134ebbaa1caf3ce949270a3d0c7dcfd541b584058361e253d342952c6ec8232160dba855071274ec834b5410346f6d86c38936ce3f0abb9500e89b8478fe5c216b1597587719a3eed9c7ba11d83c56a2363bb04825820f14f712dc600d793052d4842d50cefa4e65884ea6cf83707079eb8ce302efc85584027e814e107a931c58f05d3dfc66507c70f6323ace4c42e7ab3339663b060c5fdf2c72cf6138155468aae085f78caabb03e26fcd2c9a04a36a4243e398f598c0a8258208b53207629f9a30e4b2015044f337c01735abe67243c19470c9dae8c7b732798584060111ea423f336d35649bac09e6581f32aefa5b4734e3b53d8e10ac83e89b7c7922ce1c42774e95b17e1a68498b99919dc6e458ff33adc4b24d732d7022b15088258205fddeedade2714d6db2f9e1104743d2d8d818ecddc306e176108db14caadd4415840576109b71f8916e7c5edbe7e51e588df5d56963524e54f47e160425373ad5b993c2e7a75520768997f9e0b6574f2fda62f2d36ea3fd2cb2ea343cf0e5b48280f825820cbc6b506e94fbefe442eecee376f3b3ebaf89415ef5cd2efb666e06ddae483935840d1780342d0a7e7a817ceed3eaa5165b09a7228991db8f6b2349045cbdc003530900844ed7341c1f57b8931268c8a838b6c8bd92d405673a7f83d8ebb67ffd103825820e8c03a03c0b2ddbea4195caf39f41e669f7d251ecf221fbb2f275c0a5d7e05d15840f1aad22dd02e410fb1bf95f6a5c0e11e97788545f5e151a1600165b5bbd61a1c4c619603e670f4b8a6b460fb89f61da76cd7b8ba0b6a3a39cdda90dc7932580ff5f6"
+    },
+    "freshInvalidWithAuxiliary": {
+      "body": "b000d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4241021a000f4242031a000f424305a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641a000f424a0682a001081a000f424409a1581c03030303030303030303030303030303030303030303030303030303a1582004040404040404040404040404040404040404040404040404040404040404041a000f42430dd90102818258200606060606060606060606060606060606060606060606060606060606060606000ed9010281581c05efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f001082583900665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4245111a000f424612d9010281825820070707070707070707070707070707070707070707070707070707070707070700151a000f4248161a000f4247",
+      "witnessSet": "a200d901028382582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202825820030303030303030303030303030303030303030303030303030303030303030358400303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030302d9010283845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303",
+      "auxiliaryData": "a11902a2627636",
+      "transaction": "84b000d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4241021a000f4242031a000f424305a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1641a000f424a0682a001081a000f424409a1581c03030303030303030303030303030303030303030303030303030303a1582004040404040404040404040404040404040404040404040404040404040404041a000f42430dd90102818258200606060606060606060606060606060606060606060606060606060606060606000ed9010281581c05efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640f001082583900665f968006b465f79e9c5bca6bbb98b8401dfb7984857cc98e4f1409cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4245111a000f424612d9010281825820070707070707070707070707070707070707070707070707070707070707070700151a000f4248161a000f4247a200d901028382582001010101010101010101010101010101010101010101010101010101010101015840010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101018258200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202825820030303030303030303030303030303030303030303030303030303030303030358400303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030302d9010283845820010101010101010101010101010101010101010101010101010101010101010158400101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010158200101010101010101010101010101010101010101010101010101010101010101582001010101010101010101010101010101010101010101010101010101010101018458200202020202020202020202020202020202020202020202020202020202020202584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202582002020202020202020202020202020202020202020202020202020202020202025820020202020202020202020202020202020202020202020202020202020202020284582003030303030303030303030303030303030303030303030303030303030303035840030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303035820030303030303030303030303030303030303030303030303030303030303030358200303030303030303030303030303030303030303030303030303030303030303f4a11902a2627636",
+      "transactionHash": "4a177a44e5c37546933bca88cc8f9d7194075acf8903fe72ddd184885077ebe1"
+    },
+    "freshNullAuxiliary": {
+      "transaction": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6"
+    },
+    "threeItemWithAuxiliary": {
+      "input": "83a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0a11902a2627636",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5a11902a2627636",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5a11902a2627636",
+      "isValid": true,
+      "auxiliaryData": "a11902a2627636",
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "threeItemNull": {
+      "input": "83a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f6",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "isValid": true,
+      "auxiliaryData": null,
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "fourItemInvalidNull": {
+      "input": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f4f6",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f4f6",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f4f6",
+      "isValid": false,
+      "auxiliaryData": null,
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "indefiniteFourItem": {
+      "input": "9fa600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6ff",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "isValid": true,
+      "auxiliaryData": null,
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "twoItems": {
+      "input": "82a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0",
+      "csl": "rejected"
+    },
+    "fiveItems": {
+      "input": "85a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6f6",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "isValid": true,
+      "auxiliaryData": null,
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "fourItemNullValidity": {
+      "input": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f6f6",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5f6",
+      "isValid": true,
+      "auxiliaryData": null,
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "threeItemBoolean": {
+      "input": "83a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5",
+      "csl": "rejected"
+    },
+    "auxiliaryInteger": {
+      "input": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f501",
+      "csl": "rejected"
+    },
+    "auxiliaryTag259": {
+      "input": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5d90103a0",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5d90103a0",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f5d90103a0",
+      "isValid": true,
+      "auxiliaryData": "d90103a0",
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    },
+    "auxiliaryShelleyMa": {
+      "input": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f582a080",
+      "csl": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f582a080",
+      "cslFixed": "84a600d90102818258200000000000000000000000000000000000000000000000000000000000000000000181825839001fd57d18565e3a17cd194f190d349c2b7309eaf70f3f3bf884b0eadacc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0012d687031a00bc614e1082583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240111904d2a0f582a080",
+      "isValid": true,
+      "auxiliaryData": "82a080",
+      "transactionHash": "346d586d4595408c5ff9691fcbd6a7ee43ab7b7d155df9bfdce282b3bc597d0e"
+    }
+  },
+  "inputs": {
+    "../Foundation/chain-h14.tx.cbor": "e47649a59d2bdfe92c23e7387d0ea2a0db4e95d3e34a2774e790de93f8348d48"
+  },
+  "artifacts": {
+    "ReferenceSources/csl-protocol_types-witnesses-bootstrap_witness.rs": "5f8c727506bc758f0e610df37107eae0f9b7f47a598b2c9fca9df45a93e320c0",
+    "ReferenceSources/csl-protocol_types-witnesses-bootstrap_witnesses.rs": "3eaddaa9342df38f24c5c2ec8ab633a56e7535f34379eade334481d180ba9018",
+    "ReferenceSources/csl-protocol_types-witnesses-vkeywitnesses.rs": "4b975b5fdfa69a798b7d1e4a80a4287fbc9e7f043ac6f170b25a7649e705ce77",
+    "ReferenceSources/csl-serialization-ed25519_key_hashes.rs": "98e80558584e3280e8eef458145ac4b220268c1c3088db86f261800c33d96f5e",
+    "ReferenceSources/csl-serialization-fixed_tx.rs": "046c7a7abf813f436ae5baa4bfe7e02658f064fc956a46fc347bf176f07587cd",
+    "ReferenceSources/csl-serialization-transaction_body.rs": "97f6b6facfc84f12a29329273e108cc2a5de85696f28dd19f8057a0c5606fd32",
+    "ReferenceSources/csl-serialization-witnesses-bootstrap_witness.rs": "2d9c817b8c0c6151272f6f9a7478fdebfc4b5315f7607bf6a9a591a1db290ad9",
+    "ReferenceSources/csl-serialization-witnesses-bootstrap_witnesses.rs": "9e7aaf0f1570836d27ea5133886d775f791ef2aee13ade844f56f9b4a7b5420d",
+    "ReferenceSources/csl-serialization-witnesses-fixed_tx_witnesses_set.rs": "b6451323371bffb6361a8f51b5b444e1cc136926a8e5d4372dd1e20f1923a334",
+    "ReferenceSources/csl-serialization-witnesses-transaction_witnesses_set.rs": "032d0d5908837f116aa837a1f185b7fdc172d739f644b8d0e4787ee5eb7826d2",
+    "ReferenceSources/csl-serialization-witnesses-vkeywitness.rs": "34561242f6ca606015f6f2af1ed3ac9a055da59da4ac31a72610944ece077a3b",
+    "ReferenceSources/csl-serialization-witnesses-vkeywitnesses.rs": "28dac8c6d10f67a92fbb475f90990a60d214f7034693889a9809481d11076353",
+    "ReferenceSources/ledger-Alonzo-TxWits.hs": "314b9e24ca85ebf1aba89a4c7bd83a729932c37fdf3414c61838c67cb82c39e7",
+    "ReferenceSources/ledger-Binary-Decoder.hs": "2547110ebe97695f6fb9d6765e2ae41058f854ccb419c626f4f2ef7170e6e9b0",
+    "ReferenceSources/ledger-Conway-TxBody.hs": "f5658b72cfd6bb5bcff94122c8c5a28bb5000f66c64dfbc48c21657713bd84a9",
+    "ReferenceSources/ledger-core-Address.hs": "5c9942443595ed2f5c8db88e46505fc4e4ff475bdbfc9e7a208e4936de83cda6",
+    "ReferenceSources/ledger-Mary-Value.hs": "e982f4e74ba5bcd252701f2e8ff17f3d15424da68326aade5055325352c4953b",
+    "Notices/cardano-ledger-Apache-2.0.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "Notices/cardano-ledger-NOTICE.txt": "58721f8b6ca67f0fcbe1cd739b384fec3126a35f7d79951aedaa2bc3863a3162"
+  },
+  "generatorSha256": "1e78a361a1cc8bd9d73d810f8cc04b7869e6e76e83de9a3be41ffbf90575686b"
+}
