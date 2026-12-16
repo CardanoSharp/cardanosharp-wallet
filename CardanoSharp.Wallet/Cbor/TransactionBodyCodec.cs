@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Formats.Cbor;
+using System.Linq;
 using CardanoSharp.Wallet.Models.Ledger;
 
 namespace CardanoSharp.Wallet.Cbor
@@ -13,10 +14,15 @@ namespace CardanoSharp.Wallet.Cbor
         {
             reader.ReadStartMap();
             var keys = new HashSet<ulong>();
-            List<KeepRaw<TransactionInput>>? inputs = null;
+            List<KeepRaw<TransactionInput>>? inputs = null, collateral = null, referenceInputs = null;
             List<KeepRaw<TransactionOutput>>? outputs = null;
-            ulong? fee = null, ttl = null;
+            ulong? fee = null, ttl = null, validityStart = null, totalCollateral = null, treasury = null, donation = null;
             KeepRaw<HistoricalUpdate>? update = null;
+            OrderedMap<Bytes, ulong>? withdrawals = null;
+            Mint? mint = null;
+            List<Bytes>? requiredSigners = null;
+            byte? networkId = null;
+            KeepRaw<TransactionOutput>? collateralReturn = null;
             while (reader.PeekState() != CborReaderState.EndMap)
             {
                 var key = reader.ReadUInt64();
@@ -24,34 +30,175 @@ namespace CardanoSharp.Wallet.Cbor
                 switch (key)
                 {
                     case 0:
-                        if (reader.PeekState() == CborReaderState.Tag && reader.ReadTag() != (CborTag)258)
-                            throw new FormatException("Expected input set tag 258.");
+                        ReadSetTag(reader);
                         inputs = ReadArray(reader, InputCodec.Instance);
                         break;
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
+                    case 5: withdrawals = ReadWithdrawals(reader); break;
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
+                    case 8: validityStart = reader.ReadUInt64(); break;
+                    case 9: mint = ReadMint(reader); break;
+                    case 13: collateral = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 14: requiredSigners = ReadStrictSet(reader, r => ReadBytes(r, 28), x => x); break;
+                    case 15:
+                        var network = reader.ReadUInt64();
+                        if (network > 1) throw new FormatException("Network ID must be 0 or 1.");
+                        networkId = (byte)network;
+                        break;
+                    case 16: collateralReturn = CborEncoding.Read(reader, OutputCodec.Instance); break;
+                    case 17: totalCollateral = reader.ReadUInt64(); break;
+                    case 18: referenceInputs = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 21: treasury = reader.ReadUInt64(); break;
+                    case 22:
+                        donation = reader.ReadUInt64();
+                        if (donation == 0) throw new FormatException("Donation must be positive.");
+                        break;
                     default: throw new FormatException("Unsupported transaction body field: " + key);
                 }
             }
             reader.ReadEndMap();
             if (inputs == null || outputs == null || fee == null) throw new FormatException("Missing required transaction body field.");
-            return new TransactionBody(inputs, outputs, fee.Value, ttl, update);
+            return new TransactionBody(inputs, outputs, fee.Value, ttl, update)
+            {
+                Withdrawals = withdrawals,
+                ValidityIntervalStart = validityStart,
+                Mint = mint,
+                Collateral = collateral,
+                RequiredSigners = requiredSigners,
+                NetworkId = networkId,
+                CollateralReturn = collateralReturn,
+                TotalCollateral = totalCollateral,
+                ReferenceInputs = referenceInputs,
+                CurrentTreasuryValue = treasury,
+                Donation = donation
+            };
         }
 
         public void Write(CborWriter writer, TransactionBody value)
         {
-            writer.WriteStartMap(3 + (value.Ttl.HasValue ? 1 : 0) + (value.Update != null ? 1 : 0));
+            var fields = new (bool Present, ulong Key, Action Write)[]
+            {
+                (value.Ttl.HasValue, 3, () => writer.WriteUInt64(value.Ttl!.Value)),
+                (value.Withdrawals != null, 5, () => WriteWithdrawals(writer, value.Withdrawals!)),
+                (value.Update != null, 6, () => value.Update!.Write(writer)),
+                (value.ValidityIntervalStart.HasValue, 8, () => writer.WriteUInt64(value.ValidityIntervalStart!.Value)),
+                (value.Mint != null, 9, () => WriteMint(writer, value.Mint!)),
+                (value.Collateral != null, 13, () => WriteSet(writer, value.Collateral!, x => x.Write(writer))),
+                (value.RequiredSigners != null, 14, () => WriteSet(writer, value.RequiredSigners!, x => writer.WriteByteString(x.ToArray()))),
+                (value.NetworkId.HasValue, 15, () => writer.WriteUInt64(value.NetworkId!.Value)),
+                (value.CollateralReturn != null, 16, () => value.CollateralReturn!.Write(writer)),
+                (value.TotalCollateral.HasValue, 17, () => writer.WriteUInt64(value.TotalCollateral!.Value)),
+                (value.ReferenceInputs != null, 18, () => WriteSet(writer, value.ReferenceInputs!, x => x.Write(writer))),
+                (value.CurrentTreasuryValue.HasValue, 21, () => writer.WriteUInt64(value.CurrentTreasuryValue!.Value)),
+                (value.Donation.HasValue, 22, () => writer.WriteUInt64(value.Donation!.Value))
+            };
+            writer.WriteStartMap(3 + fields.Count(x => x.Present));
             writer.WriteUInt64(0);
-            writer.WriteTag((CborTag)258);
-            WriteArray(writer, value.Inputs);
+            WriteSet(writer, value.Inputs, x => x.Write(writer));
             writer.WriteUInt64(1);
             WriteArray(writer, value.Outputs);
             writer.WriteUInt64(2);
             writer.WriteUInt64(value.Fee);
-            if (value.Ttl.HasValue) { writer.WriteUInt64(3); writer.WriteUInt64(value.Ttl.Value); }
-            if (value.Update != null) { writer.WriteUInt64(6); value.Update.Write(writer); }
+            foreach (var field in fields.Where(x => x.Present))
+            {
+                writer.WriteUInt64(field.Key);
+                field.Write();
+            }
+            writer.WriteEndMap();
+        }
+
+        internal static void ReadSetTag(CborReader reader)
+        {
+            if (reader.PeekState() == CborReaderState.Tag && reader.ReadTag() != (CborTag)258)
+                throw new FormatException("Expected set tag 258.");
+        }
+
+        internal static void WriteSet<T>(CborWriter writer, IReadOnlyList<T> values, Action<T> write)
+        {
+            writer.WriteTag((CborTag)258);
+            writer.WriteStartArray(values.Count);
+            foreach (var value in values) write(value);
+            writer.WriteEndArray();
+        }
+
+        private static List<T> ReadStrictSet<T, TKey>(CborReader reader, Func<CborReader, T> read, Func<T, TKey> key)
+        {
+            ReadSetTag(reader);
+            reader.ReadStartArray();
+            var result = new List<T>();
+            var seen = new HashSet<TKey>();
+            while (reader.PeekState() != CborReaderState.EndArray)
+            {
+                var item = read(reader);
+                if (!seen.Add(key(item))) throw new FormatException("Duplicate set element.");
+                result.Add(item);
+            }
+            reader.ReadEndArray();
+            if (result.Count == 0) throw new FormatException("Set must be non-empty when present.");
+            return result;
+        }
+
+        private static OrderedMap<Bytes, ulong> ReadWithdrawals(CborReader reader)
+        {
+            reader.ReadStartMap();
+            var result = new OrderedMap<Bytes, ulong>();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                var account = new Bytes(reader.ReadByteString());
+                if (!TransactionBody.IsRewardAccount(account)) throw new FormatException("Withdrawal key is not a reward account.");
+                if (result.ContainsKey(account)) throw new FormatException("Duplicate withdrawal reward account.");
+                result.Add(account, reader.ReadUInt64());
+            }
+            reader.ReadEndMap();
+            if (result.Count == 0) throw new FormatException("Withdrawals must be non-empty when present.");
+            return result;
+        }
+
+        private static void WriteWithdrawals(CborWriter writer, IReadOnlyDictionary<Bytes, ulong> withdrawals)
+        {
+            writer.WriteStartMap(withdrawals.Count);
+            foreach (var withdrawal in withdrawals)
+            {
+                writer.WriteByteString(withdrawal.Key.ToArray());
+                writer.WriteUInt64(withdrawal.Value);
+            }
+            writer.WriteEndMap();
+        }
+
+        private static Mint ReadMint(CborReader reader)
+        {
+            reader.ReadStartMap();
+            var policies = new List<KeyValuePair<Bytes, MintAssets>>();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                var policy = ReadBytes(reader, 28);
+                reader.ReadStartMap();
+                var assets = new List<KeyValuePair<Bytes, long>>();
+                while (reader.PeekState() != CborReaderState.EndMap)
+                    assets.Add(new KeyValuePair<Bytes, long>(new Bytes(reader.ReadByteString()), reader.ReadInt64()));
+                reader.ReadEndMap();
+                policies.Add(new KeyValuePair<Bytes, MintAssets>(policy, new MintAssets(assets)));
+            }
+            reader.ReadEndMap();
+            return new Mint(policies);
+        }
+
+        private static void WriteMint(CborWriter writer, Mint mint)
+        {
+            writer.WriteStartMap(mint.Entries.Count);
+            foreach (var policy in mint.Entries)
+            {
+                writer.WriteByteString(policy.Key.ToArray());
+                writer.WriteStartMap(policy.Value.Entries.Count);
+                foreach (var asset in policy.Value.Entries)
+                {
+                    writer.WriteByteString(asset.Key.ToArray());
+                    writer.WriteInt64(asset.Value);
+                }
+                writer.WriteEndMap();
+            }
             writer.WriteEndMap();
         }
 
@@ -71,7 +218,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static Bytes ReadBytes(CborReader reader, int length)
+        internal static Bytes ReadBytes(CborReader reader, int length)
         {
             var result = new Bytes(reader.ReadByteString());
             if (result.Length != length) throw new FormatException("Unexpected byte string length.");

@@ -94,21 +94,45 @@ namespace CardanoSharp.Wallet.Models.Ledger
 
     public sealed record TransactionBody
     {
+        private IReadOnlyDictionary<Bytes, ulong>? withdrawals;
+        private Mint? mint;
+        private IReadOnlyList<KeepRaw<TransactionInput>>? collateral;
+        private IReadOnlyList<Bytes>? requiredSigners;
+        private byte? networkId;
+        private IReadOnlyList<KeepRaw<TransactionInput>>? referenceInputs;
+        private ulong? donation;
+
         public IReadOnlyList<KeepRaw<TransactionInput>> Inputs { get; }
         public IReadOnlyList<KeepRaw<TransactionOutput>> Outputs { get; }
         public ulong Fee { get; init; }
         public ulong? Ttl { get; init; }
         public KeepRaw<HistoricalUpdate>? Update { get; init; }
+        public IReadOnlyDictionary<Bytes, ulong>? Withdrawals { get => withdrawals; init => withdrawals = WithdrawalMap(value); }
+        public ulong? ValidityIntervalStart { get; init; }
+        public Mint? Mint { get => mint; init => mint = value; }
+        public IReadOnlyList<KeepRaw<TransactionInput>>? Collateral { get => collateral; init => collateral = InputSet(value, nameof(Collateral)); }
+        public IReadOnlyList<Bytes>? RequiredSigners { get => requiredSigners; init => requiredSigners = SignerSet(value); }
+        public byte? NetworkId
+        {
+            get => networkId;
+            init => networkId = value is null or 0 or 1 ? value : throw new ArgumentException("Network ID must be 0 or 1.", nameof(NetworkId));
+        }
+        public KeepRaw<TransactionOutput>? CollateralReturn { get; init; }
+        public ulong? TotalCollateral { get; init; }
+        public IReadOnlyList<KeepRaw<TransactionInput>>? ReferenceInputs { get => referenceInputs; init => referenceInputs = InputSet(value, nameof(ReferenceInputs)); }
+        public ulong? CurrentTreasuryValue { get; init; }
+        public ulong? Donation
+        {
+            get => donation;
+            init => donation = value == 0 ? throw new ArgumentException("Donation must be positive.", nameof(Donation)) : value;
+        }
 
         public TransactionBody(IEnumerable<KeepRaw<TransactionInput>> inputs, IEnumerable<KeepRaw<TransactionOutput>> outputs,
             ulong fee, ulong? ttl = null, KeepRaw<HistoricalUpdate>? update = null)
         {
             if (inputs == null) throw new ArgumentNullException(nameof(inputs));
             if (outputs == null) throw new ArgumentNullException(nameof(outputs));
-            var inputArray = inputs.ToArray();
-            if (inputArray.Any(x => x == null)) throw new ArgumentException("Inputs must contain non-null values.", nameof(inputs));
-            var seen = new HashSet<TransactionInput>();
-            Inputs = new ReadOnlyCollection<KeepRaw<TransactionInput>>(inputArray.Where(x => seen.Add(x.Value)).ToArray());
+            Inputs = Distinct(inputs, nameof(inputs));
             Outputs = new ReadOnlyCollection<KeepRaw<TransactionOutput>>(outputs.ToArray());
             if (Outputs.Any(x => x == null)) throw new ArgumentException("Outputs must contain non-null values.", nameof(outputs));
             Fee = fee;
@@ -127,7 +151,18 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public bool Equals(TransactionBody? other) => other != null && Fee == other.Fee && Ttl == other.Ttl &&
             Inputs.Select(x => x.Value).SequenceEqual(other.Inputs.Select(x => x.Value)) &&
             Outputs.Select(x => x.Value).SequenceEqual(other.Outputs.Select(x => x.Value)) &&
-            Equals(Update?.Value, other.Update?.Value);
+            Equals(Update?.Value, other.Update?.Value) &&
+            SameEntries(Withdrawals, other.Withdrawals) &&
+            ValidityIntervalStart == other.ValidityIntervalStart &&
+            Equals(Mint, other.Mint) &&
+            SameItems(Collateral?.Select(x => x.Value), other.Collateral?.Select(x => x.Value)) &&
+            SameItems(RequiredSigners, other.RequiredSigners) &&
+            NetworkId == other.NetworkId &&
+            Equals(CollateralReturn?.Value, other.CollateralReturn?.Value) &&
+            TotalCollateral == other.TotalCollateral &&
+            SameItems(ReferenceInputs?.Select(x => x.Value), other.ReferenceInputs?.Select(x => x.Value)) &&
+            CurrentTreasuryValue == other.CurrentTreasuryValue &&
+            Donation == other.Donation;
 
         public override int GetHashCode()
         {
@@ -136,9 +171,66 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 var hash = Fee.GetHashCode() * 397 ^ Ttl.GetHashCode();
                 foreach (var input in Inputs) hash = hash * 397 ^ input.Value.GetHashCode();
                 foreach (var output in Outputs) hash = hash * 397 ^ output.Value.GetHashCode();
-                return hash * 397 ^ (Update?.Value.GetHashCode() ?? 0);
+                hash = hash * 397 ^ (Update?.Value.GetHashCode() ?? 0);
+                foreach (var withdrawal in Withdrawals ?? Enumerable.Empty<KeyValuePair<Bytes, ulong>>())
+                    hash = (hash * 397 ^ withdrawal.Key.GetHashCode()) * 397 ^ withdrawal.Value.GetHashCode();
+                hash = (hash * 397 ^ ValidityIntervalStart.GetHashCode()) * 397 ^ (Mint?.GetHashCode() ?? 0);
+                foreach (var input in Collateral ?? Array.Empty<KeepRaw<TransactionInput>>()) hash = hash * 397 ^ input.Value.GetHashCode();
+                foreach (var signer in RequiredSigners ?? Array.Empty<Bytes>()) hash = hash * 397 ^ signer.GetHashCode();
+                hash = (hash * 397 ^ NetworkId.GetHashCode()) * 397 ^ (CollateralReturn?.Value.GetHashCode() ?? 0);
+                hash = hash * 397 ^ TotalCollateral.GetHashCode();
+                foreach (var input in ReferenceInputs ?? Array.Empty<KeepRaw<TransactionInput>>()) hash = hash * 397 ^ input.Value.GetHashCode();
+                return (hash * 397 ^ CurrentTreasuryValue.GetHashCode()) * 397 ^ Donation.GetHashCode();
             }
         }
+
+        private static IReadOnlyList<KeepRaw<TransactionInput>> Distinct(IEnumerable<KeepRaw<TransactionInput>> inputs, string name)
+        {
+            var array = inputs.ToArray();
+            if (array.Any(x => x == null)) throw new ArgumentException("Inputs must contain non-null values.", name);
+            var seen = new HashSet<TransactionInput>();
+            return new ReadOnlyCollection<KeepRaw<TransactionInput>>(array.Where(x => seen.Add(x.Value)).ToArray());
+        }
+
+        private static IReadOnlyList<KeepRaw<TransactionInput>>? InputSet(IEnumerable<KeepRaw<TransactionInput>>? inputs, string name)
+        {
+            if (inputs == null) return null;
+            var result = Distinct(inputs, name);
+            if (result.Count == 0) throw new ArgumentException(name + " must be null or non-empty.", name);
+            return result;
+        }
+
+        private static IReadOnlyList<Bytes>? SignerSet(IEnumerable<Bytes>? signers)
+        {
+            if (signers == null) return null;
+            var seen = new HashSet<Bytes>();
+            var result = signers.Where(x => seen.Add(x)).ToArray();
+            if (result.Length == 0) throw new ArgumentException("Required signers must be null or non-empty.", nameof(RequiredSigners));
+            if (result.Any(x => x.Length != 28)) throw new ArgumentException("Required signers are 28-byte key hashes.", nameof(RequiredSigners));
+            return new ReadOnlyCollection<Bytes>(result);
+        }
+
+        private static IReadOnlyDictionary<Bytes, ulong>? WithdrawalMap(IEnumerable<KeyValuePair<Bytes, ulong>>? entries)
+        {
+            if (entries == null) return null;
+            var map = new OrderedMap<Bytes, ulong>();
+            foreach (var entry in entries)
+            {
+                if (!IsRewardAccount(entry.Key)) throw new ArgumentException("Withdrawals are keyed by 29-byte reward accounts.", nameof(Withdrawals));
+                if (map.ContainsKey(entry.Key)) throw new ArgumentException("Duplicate withdrawal reward account.", nameof(Withdrawals));
+                map.Add(entry.Key, entry.Value);
+            }
+            if (map.Count == 0) throw new ArgumentException("Withdrawals must be null or non-empty.", nameof(Withdrawals));
+            return new ReadOnlyDictionary<Bytes, ulong>(map);
+        }
+
+        internal static bool IsRewardAccount(Bytes account) => account.Length == 29 && account.ToArray()[0] >> 4 is 0xE or 0xF;
+
+        private static bool SameEntries(IReadOnlyDictionary<Bytes, ulong>? left, IReadOnlyDictionary<Bytes, ulong>? right) =>
+            left == null || right == null ? left == right : left.SequenceEqual(right);
+
+        private static bool SameItems<T>(IEnumerable<T>? left, IEnumerable<T>? right) =>
+            left == null || right == null ? left == null && right == null : left.SequenceEqual(right);
     }
 
     public sealed class TransactionBodyBuilder
@@ -148,6 +240,17 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public ulong Fee { get; set; }
         public ulong? Ttl { get; set; }
         public KeepRaw<HistoricalUpdate>? Update { get; set; }
+        public IDictionary<Bytes, ulong>? Withdrawals { get; set; }
+        public ulong? ValidityIntervalStart { get; set; }
+        public Mint? Mint { get; set; }
+        public IList<KeepRaw<TransactionInput>>? Collateral { get; set; }
+        public IList<Bytes>? RequiredSigners { get; set; }
+        public byte? NetworkId { get; set; }
+        public KeepRaw<TransactionOutput>? CollateralReturn { get; set; }
+        public ulong? TotalCollateral { get; set; }
+        public IList<KeepRaw<TransactionInput>>? ReferenceInputs { get; set; }
+        public ulong? CurrentTreasuryValue { get; set; }
+        public ulong? Donation { get; set; }
 
         internal TransactionBodyBuilder(TransactionBody body)
         {
@@ -156,10 +259,34 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Fee = body.Fee;
             Ttl = body.Ttl;
             Update = body.Update;
+            Withdrawals = body.Withdrawals == null ? null : new OrderedMap<Bytes, ulong>(body.Withdrawals);
+            ValidityIntervalStart = body.ValidityIntervalStart;
+            Mint = body.Mint;
+            Collateral = body.Collateral?.ToList();
+            RequiredSigners = body.RequiredSigners?.ToList();
+            NetworkId = body.NetworkId;
+            CollateralReturn = body.CollateralReturn;
+            TotalCollateral = body.TotalCollateral;
+            ReferenceInputs = body.ReferenceInputs?.ToList();
+            CurrentTreasuryValue = body.CurrentTreasuryValue;
+            Donation = body.Donation;
         }
 
         public KeepRaw<TransactionBody> Build() => new KeepRaw<TransactionBody>(
-            new TransactionBody(Inputs, Outputs, Fee, Ttl, Update), TransactionBodyCodec.Instance);
+            new TransactionBody(Inputs, Outputs, Fee, Ttl, Update)
+            {
+                Withdrawals = Withdrawals == null ? null : new OrderedMap<Bytes, ulong>(Withdrawals),
+                ValidityIntervalStart = ValidityIntervalStart,
+                Mint = Mint,
+                Collateral = Collateral?.ToList(),
+                RequiredSigners = RequiredSigners?.ToList(),
+                NetworkId = NetworkId,
+                CollateralReturn = CollateralReturn,
+                TotalCollateral = TotalCollateral,
+                ReferenceInputs = ReferenceInputs?.ToList(),
+                CurrentTreasuryValue = CurrentTreasuryValue,
+                Donation = Donation
+            }, TransactionBodyCodec.Instance);
     }
 
     public static class TransactionBodyBytes

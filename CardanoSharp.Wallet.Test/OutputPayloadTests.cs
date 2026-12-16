@@ -244,10 +244,14 @@ public class OutputPayloadTests
             fields.Add(key, reader.ReadEncodedValue().ToArray());
         }
         Assert.Equal(new ulong[] { 0, 1, 2, 3, 8 }, fields.Keys);
-        Assert.Equal("01", fields[8].ToStringHex());
 
-        var supported = "a4" + string.Concat(new ulong[] { 0, 1, 2, 3 }.Select(k => ((byte)k).ToString("x2") + fields[k].ToStringHex()));
-        var body = TransactionBody.FromBytes(supported.HexToByteArray());
+        var transaction = Transaction.FromBytes(tx);
+        Assert.Equal(tx, transaction.ToBytes());
+        Assert.True(transaction.Value.IsValid);
+        Assert.Null(transaction.Value.AuxiliaryData);
+        Assert.Equal(new TransactionWitnessSet(), transaction.Value.WitnessSet.Value);
+        var body = transaction.Value.Body;
+        Assert.Equal(1UL, body.Value.ValidityIntervalStart);
         Assert.Equal(new[] { ("d3c742ca3c01719349ff3d969651e78802f93ebae48fc9c43ca247374e372aa6", 1u), ("df4f3e2f340764a40834d3a54d32a159f97fcdacc4d780b860e7b626b80fcf2d", 2u) },
             body.Value.Inputs.Select(x => (x.Value.TransactionId.ToString(), x.Value.Index)).OrderBy(x => x.Item1));
         Assert.Equal(182617UL, body.Value.Fee);
@@ -275,6 +279,7 @@ public class OutputPayloadTests
             Assert.Equal(Hex(body.Value.Outputs[i]), Hex(expected[i].ToRaw()));
         }
         Assert.Equal("map", csl[0].GetProperty("format").GetString());
+        Assert.Equal(Manifest("tokenOutput").GetProperty("validityStart").GetString(), body.Value.ValidityIntervalStart.ToString());
     }
 
     [Fact]
