@@ -24,16 +24,26 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public Bytes Address { get; }
         public Value Amount { get; }
         public Bytes? DatumHash { get; }
+        public Bytes? InlineDatum { get; }
+        public Bytes? ScriptRef { get; }
         public ulong Coin => Amount.Coin;
         public TransactionOutput(Bytes address, ulong coin) : this(address, new Value(coin)) { }
-        public TransactionOutput(Bytes address, Value amount, Bytes? datumHash = null)
+        public TransactionOutput(Bytes address, Value amount, Bytes? datumHash = null, Bytes? inlineDatum = null, Bytes? scriptRef = null)
         {
             if (address.Length == 0) throw new ArgumentException("Address must contain bytes.", nameof(address));
             if (datumHash.HasValue && datumHash.Value.Length != 32)
                 throw new ArgumentException("Datum hash must contain 32 bytes.", nameof(datumHash));
+            if (datumHash.HasValue && inlineDatum.HasValue)
+                throw new ArgumentException("An output holds either a datum hash or an inline datum.", nameof(inlineDatum));
+            if (inlineDatum.HasValue && !OutputPayload.IsSingleItem(inlineDatum.Value))
+                throw new ArgumentException("Inline datum must be one complete CBOR item.", nameof(inlineDatum));
+            if (scriptRef.HasValue && !OutputPayload.IsScriptRef(scriptRef.Value))
+                throw new ArgumentException("Script reference must be [0, native_script] or [1-3, bytes].", nameof(scriptRef));
             Address = address;
             Amount = amount ?? throw new ArgumentNullException(nameof(amount));
             DatumHash = datumHash;
+            InlineDatum = inlineDatum;
+            ScriptRef = scriptRef;
         }
     }
     public sealed record ProtocolVersion
@@ -95,9 +105,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
         {
             if (inputs == null) throw new ArgumentNullException(nameof(inputs));
             if (outputs == null) throw new ArgumentNullException(nameof(outputs));
-            Inputs = new ReadOnlyCollection<KeepRaw<TransactionInput>>(inputs.ToArray());
+            var inputArray = inputs.ToArray();
+            if (inputArray.Any(x => x == null)) throw new ArgumentException("Inputs must contain non-null values.", nameof(inputs));
+            var seen = new HashSet<TransactionInput>();
+            Inputs = new ReadOnlyCollection<KeepRaw<TransactionInput>>(inputArray.Where(x => seen.Add(x.Value)).ToArray());
             Outputs = new ReadOnlyCollection<KeepRaw<TransactionOutput>>(outputs.ToArray());
-            if (Inputs.Any(x => x == null)) throw new ArgumentException("Inputs must contain non-null values.", nameof(inputs));
             if (Outputs.Any(x => x == null)) throw new ArgumentException("Outputs must contain non-null values.", nameof(outputs));
             Fee = fee;
             Ttl = ttl;

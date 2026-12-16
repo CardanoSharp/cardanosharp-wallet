@@ -37,8 +37,7 @@ CSL. Empty input sets serve only codec controls and assert no ledger validity.
 
 No upstream Rust suite was executed. No new real-chain, ledger acceptance,
 fee/key-11 oracle or signing evidence was acquired. The tests run on net6.0
-using the netstandard2.0 library asset. Full babbage_output_roundtrip,
-SRC-BODY ports, input-set semantics and Pallas token_output qualification
-remain with 02b2. Inline datum and script-reference imports currently fail
-explicitly; typed payload work belongs to 19/21. Full 02 acceptance remains
-open, including missing feature/form/era chain bindings.
+using the netstandard2.0 library asset. Inline datums, script references,
+babbage_output_roundtrip, SRC-BODY ports, input sets and the Pallas
+token_output port are covered by 02b2 in `../OutputPayloads/`. Chain bindings
+for these output forms are still missing.
