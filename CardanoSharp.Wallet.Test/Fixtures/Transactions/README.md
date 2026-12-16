@@ -98,10 +98,10 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
 
 - Present-empty withdrawals, mint, collateral, required signers and reference
   inputs. CSL drops them on re-encode, which changes the body hash.
-- Duplicate elements in collateral, required signers and reference inputs. CSL
-  drops later duplicates. Key 0 inputs keep the 02b2 decision (CSL: later
-  duplicates dropped), although the ledger rejects those too; see the open
-  question in the PR.
+- Duplicate elements in inputs, collateral, required signers and reference
+  inputs. CSL drops later duplicates. This changes the 02b2 rule for key 0
+  inputs, which dropped them like CSL; the ledger rejects them at every set
+  field. An empty key 0 set is still accepted, as before.
 - Withdrawal keys whose header has reserved network bits set (`e2`, `ff`).
   CSL checks only the address type; the ledger's `headerIsAccountAddress`
   (`ledger-core-Address.hs`) allows only `e0`, `e1`, `f0` and `f1`.
@@ -115,7 +115,7 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
   envelope.
 
 Constructed values follow CSL's construction instead: later duplicates in
-collateral, reference inputs, required signers and witness sets are dropped,
+inputs, collateral, reference inputs, required signers and witness sets are dropped,
 as CSL's `add` does. Empty collections are refused, because an absent field is
 `null`.
 

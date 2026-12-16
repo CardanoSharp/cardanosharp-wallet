@@ -151,8 +151,6 @@ public class OutputPayloadTests
     [Theory]
     [InlineData("tagged")]
     [InlineData("untagged")]
-    [InlineData("duplicateTagged")]
-    [InlineData("duplicateUntagged")]
     [InlineData("emptyTagged")]
     [InlineData("emptyUntagged")]
     [InlineData("indefiniteUntagged")]
@@ -167,6 +165,16 @@ public class OutputPayloadTests
         Assert.Equal(bytes, body.ToBytes());
         Assert.Equal(expected.GetProperty("originalBodyHash").GetString(), body.GetHash().ToString());
         Assert.Equal(expected.GetProperty("fresh").GetString(), body.ToBuilder().Build().ToBytes().ToStringHex());
+    }
+
+    [Theory]
+    [InlineData("duplicateTagged", 3)]
+    [InlineData("duplicateUntagged", 3)]
+    public void DuplicateInputsAreRejectedThoughCslDropsThem(string name, int wireCount)
+    {
+        var csl = Manifest("inputSets").GetProperty(name);
+        Assert.Equal(wireCount - 1, csl.GetProperty("inputs").GetArrayLength());
+        Assert.Throws<FormatException>(() => TransactionBody.FromBytes(csl.GetProperty("body").GetString().HexToByteArray()));
     }
 
     [Fact]

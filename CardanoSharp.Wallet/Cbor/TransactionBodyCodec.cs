@@ -29,10 +29,7 @@ namespace CardanoSharp.Wallet.Cbor
                 if (!keys.Add(key)) throw new FormatException("Duplicate transaction body field.");
                 switch (key)
                 {
-                    case 0:
-                        ReadSetTag(reader);
-                        inputs = ReadArray(reader, InputCodec.Instance);
-                        break;
+                    case 0: inputs = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value, allowEmpty: true); break;
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
@@ -123,7 +120,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static List<T> ReadStrictSet<T, TKey>(CborReader reader, Func<CborReader, T> read, Func<T, TKey> key)
+        private static List<T> ReadStrictSet<T, TKey>(CborReader reader, Func<CborReader, T> read, Func<T, TKey> key, bool allowEmpty = false)
         {
             ReadSetTag(reader);
             reader.ReadStartArray();
@@ -136,7 +133,7 @@ namespace CardanoSharp.Wallet.Cbor
                 result.Add(item);
             }
             reader.ReadEndArray();
-            if (result.Count == 0) throw new FormatException("Set must be non-empty when present.");
+            if (result.Count == 0 && !allowEmpty) throw new FormatException("Set must be non-empty when present.");
             return result;
         }
 

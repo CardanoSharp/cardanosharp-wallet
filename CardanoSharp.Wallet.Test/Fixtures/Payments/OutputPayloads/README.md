@@ -61,7 +61,10 @@ live in `../ReferenceSources/general.rs`, and the fakes in
   empty set; any other tag is rejected; later duplicates are dropped and first
   occurrences keep their order (`TransactionInputs::from_vec`, `add`); fresh
   encoding always writes tag 258. v6 does the same, and the decoded body keeps
-  its original bytes and hash.
+  its original bytes and hash, with one exception since ticket 03: decoding
+  rejects duplicate inputs, as the Conway ledger does (see
+  `../../Transactions/README.md`). Constructed inputs still drop later
+  duplicates like CSL's `add`.
 - Payload boundary: v6 checks that an inline datum is exactly one well-formed
   CBOR item and that a script reference is `[0, item]` or `[1-3, bytes]`. It
   does not validate datum or native-script content; tickets 19 and 21 own that.
