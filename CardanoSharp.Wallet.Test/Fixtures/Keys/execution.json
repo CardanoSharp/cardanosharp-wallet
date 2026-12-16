@@ -1,0 +1,307 @@
+{
+  "package": "@emurgo/cardano-serialization-lib-nodejs",
+  "version": "17.0.0",
+  "runDate": "2026-12-16T17:24:24.074Z",
+  "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "cipsCommit": "6424b4fd8c76e61b78feb303182a7aa61453e78d",
+  "cardanoApiCommit": "970abf91912c4d1c0f286ae8f6b19056afb64799",
+  "cardanoKeysCommit": "0250d3608196116e3ab935a783267026c1ec090f",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "scope": "Distributed CSL17 controls for SRC-ADDRESS-KEY ports and CIP-105 cross-checks. No upstream Rust or Haskell suite, chain, ledger or signing execution. CIP-129 has no CSL oracle.",
+  "consistency": {
+    "base_serialize_consistency": {
+      "hex": "25171717171717171717171717171717171717171717171717171717172a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+      "networkId": 5,
+      "decodedNetworkId": 5
+    },
+    "ptr_serialize_consistency": {
+      "hex": "491717171717171717171717171717171717171717171717171717171788e2dedd1d7f00",
+      "networkId": 25,
+      "decodedNetworkId": 9
+    },
+    "enterprise_serialize_consistency": {
+      "hex": "6017171717171717171717171717171717171717171717171717171717",
+      "networkId": 64,
+      "decodedNetworkId": 0
+    },
+    "reward_serialize_consistency": {
+      "hex": "f97f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "networkId": 9,
+      "decodedNetworkId": 9
+    }
+  },
+  "networkIds": {
+    "base": {
+      "hex": "0101efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16402efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "bech32": "addr1qyq7ldtc36r38jzymlfjkt53mc0rp8l0ll24t7p8ej0wzeqza76h3r58z0yyfh7n9vhfrhs7xz07ll742huz0ny7u9jqqehpga",
+      "kind": 0,
+      "networkId": 1
+    },
+    "pointer": {
+      "hex": "4203efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164010203",
+      "bech32": "addr1ggp7ldtc36r38jzymlfjkt53mc0rp8l0ll24t7p8ej0wzeqpqgpsh7j8gk",
+      "kind": 1,
+      "networkId": 2
+    },
+    "enterprise": {
+      "hex": "6304efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "bech32": "addr1vvzwldtc36r38jzymlfjkt53mc0rp8l0ll24t7p8ej0wzeq89lqcr",
+      "kind": 2,
+      "networkId": 3
+    },
+    "reward": {
+      "hex": "e405efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+      "bech32": "stake1usz7ldtc36r38jzymlfjkt53mc0rp8l0ll24t7p8ej0wzeqv86vx8",
+      "kind": 3,
+      "networkId": 4
+    }
+  },
+  "cip19Addresses": {
+    "addr1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3n0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgse35a3x": {
+      "hex": "019493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "addr1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3n0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgse35a3x",
+      "kind": 0,
+      "networkId": 1
+    },
+    "addr1z8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gten0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgs9yc0hh": {
+      "hex": "11c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "addr1z8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gten0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgs9yc0hh",
+      "kind": 0,
+      "networkId": 1
+    },
+    "addr1yx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerkr0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shs2z78ve": {
+      "hex": "219493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8ec37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr1yx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerkr0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shs2z78ve",
+      "kind": 0,
+      "networkId": 1
+    },
+    "addr1x8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gt7r0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shskhj42g": {
+      "hex": "31c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542fc37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr1x8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gt7r0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shskhj42g",
+      "kind": 0,
+      "networkId": 1
+    },
+    "addr1gx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer5pnz75xxcrzqf96k": {
+      "hex": "419493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e8198bd431b03",
+      "bech32": "addr1gx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer5pnz75xxcrzqf96k",
+      "kind": 1,
+      "networkId": 1
+    },
+    "addr128phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtupnz75xxcrtw79hu": {
+      "hex": "51c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f8198bd431b03",
+      "bech32": "addr128phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtupnz75xxcrtw79hu",
+      "kind": 1,
+      "networkId": 1
+    },
+    "addr1vx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzers66hrl8": {
+      "hex": "619493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e",
+      "bech32": "addr1vx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzers66hrl8",
+      "kind": 2,
+      "networkId": 1
+    },
+    "addr1w8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcyjy7wx": {
+      "hex": "71c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr1w8phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcyjy7wx",
+      "kind": 2,
+      "networkId": 1
+    },
+    "stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw": {
+      "hex": "e1337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw",
+      "kind": 3,
+      "networkId": 1
+    },
+    "stake178phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcccycj5": {
+      "hex": "f1c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "stake178phkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcccycj5",
+      "kind": 3,
+      "networkId": 1
+    },
+    "addr_test1qz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3n0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgs68faae": {
+      "hex": "009493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "addr_test1qz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3n0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgs68faae",
+      "kind": 0,
+      "networkId": 0
+    },
+    "addr_test1zrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gten0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgsxj90mg": {
+      "hex": "10c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "addr_test1zrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gten0d3vllmyqwsx5wktcd8cc3sq835lu7drv2xwl2wywfgsxj90mg",
+      "kind": 0,
+      "networkId": 0
+    },
+    "addr_test1yz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerkr0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shsf5r8qx": {
+      "hex": "209493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8ec37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr_test1yz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerkr0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shsf5r8qx",
+      "kind": 0,
+      "networkId": 0
+    },
+    "addr_test1xrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gt7r0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shs4p04xh": {
+      "hex": "30c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542fc37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr_test1xrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gt7r0vd4msrxnuwnccdxlhdjar77j6lg0wypcc9uar5d2shs4p04xh",
+      "kind": 0,
+      "networkId": 0
+    },
+    "addr_test1gz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer5pnz75xxcrdw5vky": {
+      "hex": "409493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e8198bd431b03",
+      "bech32": "addr_test1gz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer5pnz75xxcrdw5vky",
+      "kind": 1,
+      "networkId": 0
+    },
+    "addr_test12rphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtupnz75xxcryqrvmw": {
+      "hex": "50c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f8198bd431b03",
+      "bech32": "addr_test12rphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtupnz75xxcryqrvmw",
+      "kind": 1,
+      "networkId": 0
+    },
+    "addr_test1vz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerspjrlsz": {
+      "hex": "609493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e",
+      "bech32": "addr_test1vz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzerspjrlsz",
+      "kind": 2,
+      "networkId": 0
+    },
+    "addr_test1wrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcl6szpr": {
+      "hex": "70c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "addr_test1wrphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcl6szpr",
+      "kind": 2,
+      "networkId": 0
+    },
+    "stake_test1uqehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gssrtvn": {
+      "hex": "e0337b62cfff6403a06a3acbc34f8c46003c69fe79a3628cefa9c47251",
+      "bech32": "stake_test1uqehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gssrtvn",
+      "kind": 3,
+      "networkId": 0
+    },
+    "stake_test17rphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcljw6kf": {
+      "hex": "f0c37b1b5dc0669f1d3c61a6fddb2e8fde96be87b881c60bce8e8d542f",
+      "bech32": "stake_test17rphkx6acpnf78fuvxn0mkew3l0fd058hzquvz7w36x4gtcljw6kf",
+      "kind": 3,
+      "networkId": 0
+    }
+  },
+  "malformedBytes": {
+    "empty": "",
+    "baseShort": "25171717171717171717171717171717171717171717171717171717172a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+    "baseLong": "25171717171717171717171717171717171717171717171717171717172a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a00",
+    "enterpriseShort": "61010101010101010101010101010101010101010101010101010101",
+    "enterpriseLong": "610101010101010101010101010101010101010101010101010101010101",
+    "rewardShort": "e1010101010101010101010101010101010101010101010101010101",
+    "rewardLong": "e10101010101010101010101010101010101010101010101010101010101",
+    "pointerTrailing": "4203efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020300",
+    "pointerTruncated": "4203efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee1640102",
+    "pointerUnterminated": "4203efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164818283",
+    "header9": "9101010101010101010101010101010101010101010101010101010101",
+    "headerA": "a101010101010101010101010101010101010101010101010101010101",
+    "headerD": "d101010101010101010101010101010101010101010101010101010101",
+    "malformedAddress": "ffffffffffff"
+  },
+  "bip32": {
+    "bip32_12_base": {
+      "spend": {
+        "key": "73fea80d424276ad0978d4fe5310e8bc2d485f5f6bb3bf87612989f112ad5a7d",
+        "chaincode": "dd75e154da417becec55cdd249327454138f082110297d5e87ab25e15fad150f",
+        "keyHash": "9493315cd92eb5d8c4304e67b7e16ae36d61d34502694657811a2c8e"
+      },
+      "stake": {
+        "key": "2c041c9c6a676ac54d25e2fdce44c56581e316ae43adc4c7bf17f23214d8d892",
+        "chaincode": "abbec7b28b61543d4b1401a1bb5b799770b79f5cb49ee7c539e5e6e4eb047367",
+        "keyHash": "32c728d3861e164cab28cb8f006448139c8f1740ffb8e7aa9e5232dc"
+      },
+      "testnet": "addr_test1qz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwq2ytjqp",
+      "mainnet": "addr1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwqfjkjv7"
+    },
+    "bip32_15_byron": {
+      "key": {
+        "key": "cd0f6ffc48684728b550cd59f2b87fe480603e3e14ddeaf1847fdd5d903dd916",
+        "chaincode": "3d2e01706dabc890f1de717df67e2b85afc6d9e703a86abcedbb3317338bd979",
+        "keyHash": "7eb39e6c38997e158e2efda60191509edb27eb9c4ce911991c906914"
+      },
+      "base58": "Ae2tdPwUPEZHtBmjZBF4YpMkK9tMSPTE2ADEZTPN97saNkhG78TvXdp3GDk",
+      "byronBytes": "82d818582183581cd33a3a03f42b0f8a7473b8a9fc3cc1b035546e4cfc6b47fd91091863a0001a50c6d4bf"
+    },
+    "bip32_24_base_multisig_hd_derivation": {
+      "spend": {
+        "key": "9cf7ff026ae4cfab206c01190f7f63b8a2f8f423cdb9de238581d59fad699c8d",
+        "chaincode": "c57d63b985265e7a77d7a34caf92a06d755fe364113e26b8a1b0fb60afb4ca72",
+        "keyHash": "8e942b2524de8eea1d63fda7e0db33fb3583e5d6d3cb8102c6290771"
+      },
+      "stake": {
+        "key": "bfd30c727d73b4669de2223d831016b2755891c90cd9b2ad81169457bed75090",
+        "chaincode": "8fb1dc0bd5f7fd66dd4c4a1d76c58f6383802d1c09cc6e9da9e99e2b3c9db474",
+        "keyHash": "0e54800ff11331412c84a6660d5789e249321a506a5c7fd6521b2487"
+      },
+      "testnet": "addr_test1qz8fg2e9yn0ga6sav0760cxmx0antql96mfuhqgzcc5swugw2jqqlugnx9qjep9xvcx40z0zfyep55r2t3lav5smyjrs96cusg",
+      "mainnet": "addr1qx8fg2e9yn0ga6sav0760cxmx0antql96mfuhqgzcc5swugw2jqqlugnx9qjep9xvcx40z0zfyep55r2t3lav5smyjrsxv9uuh"
+    }
+  },
+  "xprv": {
+    "root": "b8f2bece9bdfe2b0282f5bad705562ac996efb6af96b648f4445ec44f47ad95c10e3d72f26ed075422a36ed8585c745a0e1150bcceba2357d058636991f38a3791e248de509c070d812ab2fda57860ac876bc489192c1ef4ce253c197ee219a4",
+    "xprv128": "b8f2bece9bdfe2b0282f5bad705562ac996efb6af96b648f4445ec44f47ad95c10e3d72f26ed075422a36ed8585c745a0e1150bcceba2357d058636991f38a37cf76399a210de8720e9fa894e45e41e29ab525e30bc402801c076250d1585bcd91e248de509c070d812ab2fda57860ac876bc489192c1ef4ce253c197ee219a4",
+    "rootBech32": "xprv1hretan5mml3tq2p0twkhq4tz4jvka7m2l94kfr6yghkyfar6m9wppc7h9unw6p65y23kakzct3695rs32z7vaw3r2lg9scmfj8ec5du3ufydu5yuquxcz24jlkjhsc9vsa4ufzge9s00fn398svhacse5su2awrw",
+    "chaincode": "91e248de509c070d812ab2fda57860ac876bc489192c1ef4ce253c197ee219a4",
+    "publicChaincode": "91e248de509c070d812ab2fda57860ac876bc489192c1ef4ce253c197ee219a4",
+    "rootPublicKey": "cf76399a210de8720e9fa894e45e41e29ab525e30bc402801c076250d1585bcd",
+    "mismatchedPublicKeyAccepted": true
+  },
+  "privateKeys": {
+    "normal": {
+      "hex": "0707070707070707070707070707070707070707070707070707070707070707",
+      "bech32": "ed25519_sk1qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurskmh464",
+      "publicKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+    },
+    "extended": {
+      "hex": "b813a62becba674d8e29ce907ee3533f622d41e155768d58793cbad373e1a45e47f9d20ab7f78b023a2cf363c2217400a8c658dfd1c8057c4f62b6f6746d1c41",
+      "bech32": "ed25519e_sk1hqf6v2lvhfn5mr3fe6g8ac6n8a3z6s0p24mg6kre8jadxulp530y07wjp2ml0zcz8gk0xc7zy96qp2xxtr0arjq9038k9dhkw3k3csg6u0npq",
+      "publicKey": "73fea80d424276ad0978d4fe5310e8bc2d485f5f6bb3bf87612989f112ad5a7d"
+    }
+  },
+  "cip105": {
+    "test-vector-1": {
+      "mnemonic": "test walk nut penalty hip pave soap entry language right filter choice",
+      "account": 0,
+      "cslDerivationChecked": true,
+      "cslScriptHashesChecked": true,
+      "cslLegacyAndVkhBech32Checked": true
+    },
+    "test-vector-2": {
+      "mnemonic": "test walk nut penalty hip pave soap entry language right filter choice",
+      "account": 256,
+      "cslDerivationChecked": true,
+      "cslScriptHashesChecked": true,
+      "cslLegacyAndVkhBech32Checked": true
+    },
+    "test-vector-3": {
+      "mnemonic": "excess behave track soul table wear ocean cash stay nature item turtle palm soccer lunch horror start stumble month panic right must lock dress",
+      "account": 0,
+      "cslDerivationChecked": false,
+      "cslScriptHashesChecked": true,
+      "cslLegacyAndVkhBech32Checked": true
+    },
+    "test-vector-4": {
+      "mnemonic": "excess behave track soul table wear ocean cash stay nature item turtle palm soccer lunch horror start stumble month panic right must lock dress",
+      "account": 256,
+      "cslDerivationChecked": false,
+      "cslScriptHashesChecked": true,
+      "cslLegacyAndVkhBech32Checked": true
+    }
+  },
+  "artifacts": {
+    "ReferenceSources/cardano-api-Orphans-Serialisation.hs": "16ab4328dd033e8d6600f677f8b2bd9981af68a6689087eaa2da32d4c5c87714",
+    "ReferenceSources/cardano-api-Serialise-Cip129.hs": "faa2d47b647b698eda1845291fc794890e8478ad01d4b6de2c5d355693ae87e8",
+    "ReferenceSources/cardano-api-test-Cip129.hs": "9098419fa3c4f723f7a73e8618b85c064eb157f44b77dad44831b16783b70989",
+    "ReferenceSources/cardano-keys-Serialise-Raw.hs": "8024f3d03a3e6c0773b9586e0a08a2f8ce813317a322a48fbf35740d5cfc0e9d",
+    "ReferenceSources/cip-0105-test-vector-1.md": "6b1b0bf4dfe8d64cbf19734fbe9ea7ef48aeb690d867fd281eeb82b20d7eb738",
+    "ReferenceSources/cip-0105-test-vector-2.md": "2d0553aca947c627bf23d2df0b80b05d37cfc75d3af7b63f4cabe1210286efe6",
+    "ReferenceSources/cip-0105-test-vector-3.md": "8a914a49a73116654784949933867433235e658eba93138b80e03c75259d85ce",
+    "ReferenceSources/cip-0105-test-vector-4.md": "54961ee60b5fcd5fabc82cda26dcde9fc55df002bd41cef61d6eb32fc28a4775",
+    "ReferenceSources/cip-0105-test-vectors.md": "5c7f7a463126a6f58a4646c1686436d59d80232a5d01c279866f038d23131b24",
+    "ReferenceSources/cip-0129-README.md": "3a2bd7ed081a079ce03092716fe11321664d8d4da986afbb08f2e891739affc9",
+    "ReferenceSources/csl-tests-address.rs": "4938f871e99a55406484dbbaf3cb824051bdbdebf24b8fe58ea8b2d5523f4ede",
+    "ReferenceSources/csl-tests-crypto.rs": "c35d15249916c0601e501dd17218a98c85d44fdad36775c1eb3ef9fdae89805a",
+    "Notices/cardano-api-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "Notices/cardano-api-NOTICE.txt": "876966422c75317121b7705c9b82986c0033fded75956ed5c4ef2a8b1ca25b9f",
+    "Notices/cardano-keys-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "Notices/cardano-keys-NOTICE.txt": "0dc90de085defffde5f56ba10a80b0c111308206efb75de97ef7cb093fd4c84a",
+    "Notices/CIPs-CC-BY-4.0.txt": "bfbcb94447788d2bceb77b436e355e73e64922292d7cc2dab75008cca36e35d0"
+  },
+  "generatorSha256": "4395ebfef4e4af7c45e5f895254e56beec45a01d4f28996d40d5f76c6875c3bf"
+}

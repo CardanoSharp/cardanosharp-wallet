@@ -45,6 +45,14 @@ namespace CardanoSharp.Wallet.Extensions.Models
             return newpublicKey;
         }
         
+        public static byte[] GetKeyHash(this PublicKey publicKey)
+        {
+            if (publicKey is null) throw new ArgumentNullException(nameof(publicKey));
+            if (publicKey.Key is null || publicKey.Key.Length != 32)
+                throw new ArgumentException($"A key hash is taken over exactly 32 public-key bytes, not {publicKey.Key?.Length ?? 0}.", nameof(publicKey));
+            return HashUtility.Blake2b224(publicKey.Key);
+        }
+
         public static bool Verify(this PublicKey publicKey, byte[] message, byte[] signature)
         {
             return Ed25519.Verify(signature, message, publicKey.Key);

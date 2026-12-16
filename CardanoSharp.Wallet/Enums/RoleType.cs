@@ -20,6 +20,18 @@
         /// <summary>
         /// See <see href="https://cips.cardano.org/cips/CIP-0011">CIP11</see>
         /// </summary>
-        Staking = 2
+        Staking = 2,
+        /// <summary>
+        /// DRep key, <see href="https://cips.cardano.org/cips/cip105/">CIP-105</see>. Use address index 0: one DRep key per account.
+        /// </summary>
+        DRep = 3,
+        /// <summary>
+        /// Constitutional committee cold key, CIP-105. Use address index 0.
+        /// </summary>
+        CommitteeCold = 4,
+        /// <summary>
+        /// Constitutional committee hot key, CIP-105. Use address index 0.
+        /// </summary>
+        CommitteeHot = 5
     }
 }
