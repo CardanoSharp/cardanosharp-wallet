@@ -6,6 +6,7 @@ namespace CardanoSharp.Wallet.Models.Governance
     public sealed record Anchor : IComparable<Anchor>
     {
         public const int MaxUrlBytes = 128;
+        internal static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
 
         public string Url { get; }
         public Bytes DataHash { get; }
@@ -13,7 +14,9 @@ namespace CardanoSharp.Wallet.Models.Governance
         public Anchor(string url, Bytes dataHash)
         {
             if (url == null) throw new ArgumentNullException(nameof(url));
-            var length = System.Text.Encoding.UTF8.GetByteCount(url);
+            int length;
+            try { length = StrictUtf8.GetByteCount(url); }
+            catch (ArgumentException e) { throw new ArgumentException("An anchor URL must be valid Unicode text.", nameof(url), e); }
             if (length > MaxUrlBytes) throw new ArgumentException($"An anchor URL is at most {MaxUrlBytes} UTF-8 bytes, not {length}.", nameof(url));
             if (dataHash.Length != 32) throw new ArgumentException($"An anchor data hash is 32 bytes, not {dataHash.Length}.", nameof(dataHash));
             Url = url;

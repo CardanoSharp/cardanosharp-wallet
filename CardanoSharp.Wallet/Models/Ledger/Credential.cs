@@ -2,25 +2,31 @@ using System;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
-    public sealed record Credential : IComparable<Credential>
+    public abstract record Credential : IComparable<Credential>
     {
         public Bytes Hash { get; }
-        public bool IsScript { get; }
 
-        public Credential(Bytes hash, bool isScript)
+        private Credential(Bytes hash)
         {
             if (hash.Length != 28) throw new ArgumentException($"A credential hash is 28 bytes, not {hash.Length}.", nameof(hash));
             Hash = hash;
-            IsScript = isScript;
         }
 
-        public static Credential FromKeyHash(Bytes keyHash) => new Credential(keyHash, false);
-        public static Credential FromScriptHash(Bytes scriptHash) => new Credential(scriptHash, true);
+        public sealed record KeyHash : Credential
+        {
+            public KeyHash(Bytes hash) : base(hash) { }
+        }
+
+        public sealed record ScriptHash : Credential
+        {
+            public ScriptHash(Bytes hash) : base(hash) { }
+        }
 
         public int CompareTo(Credential? other)
         {
             if (other is null) return 1;
-            if (IsScript != other.IsScript) return IsScript ? -1 : 1;
+            var script = this is ScriptHash;
+            if (script != other is ScriptHash) return script ? -1 : 1;
             return LedgerOrder.Compare(Hash, other.Hash);
         }
     }

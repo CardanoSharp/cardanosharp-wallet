@@ -144,6 +144,56 @@ public class ProtocolParameterUpdateTests
     }
 
     [Fact]
+    public void ExplicitZeroForEveryConwayField()
+    {
+        var expected = Manifest("parameters").GetProperty("zeroes");
+        var update = UpdateOf(AssertBodyCase(expected));
+        AssertUpdate(expected.GetProperty("update").GetProperty("fields"), update);
+        Assert.DoesNotContain("null", UpdateFields(update));
+        var zero = N(0, 1);
+        var fresh = new ProtocolParamUpdate
+        {
+            MinFeeA = 0, MinFeeB = 0, MaxBlockBodySize = 0, MaxTxSize = 0, MaxBlockHeaderSize = 0, KeyDeposit = 0, PoolDeposit = 0, MaxEpoch = 0, NOpt = 0,
+            PoolPledgeInfluence = zero, ExpansionRate = U(0, 1), TreasuryGrowthRate = U(0, 1), MinPoolCost = 0, AdaPerUtxoByte = 0,
+            CostModels = new CostModels(new Dictionary<byte, long[]>()), ExecutionCosts = new ExUnitPrices(zero, zero),
+            MaxTxExUnits = new ExUnits(0, 0), MaxBlockExUnits = new ExUnits(0, 0), MaxValueSize = 0, CollateralPercentage = 0, MaxCollateralInputs = 0,
+            PoolVotingThresholds = new PoolVotingThresholds(U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1)),
+            DRepVotingThresholds = new DRepVotingThresholds(U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1), U(0, 1)),
+            MinCommitteeSize = 0, CommitteeTermLimit = 0, GovernanceActionValidityPeriod = 0, GovernanceActionDeposit = 0, DRepDeposit = 0,
+            DRepInactivityPeriod = 0, RefScriptCoinsPerByte = zero
+        };
+        Assert.Equal(update, fresh);
+        Assert.Equal(expected.GetProperty("update").GetProperty("hex").GetString(), fresh.ToBytes().ToStringHex());
+    }
+
+    [Fact]
+    public void ConwayParameterCoverageBindingsAreComplete()
+    {
+        var bindings = Manifest("coverage").EnumerateArray().ToList();
+        var keys = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33 };
+        Assert.Equal(keys, bindings.Select(b => b.GetProperty("key").GetInt32()));
+        var tests = typeof(ProtocolParameterUpdateTests).GetMethods().Select(m => m.Name).ToHashSet();
+        foreach (var binding in bindings)
+        {
+            var key = binding.GetProperty("key").GetInt32();
+            Assert.Equal($"PPU-C-{key:00}", binding.GetProperty("id").GetString());
+            Assert.Equal("none", binding.GetProperty("chainEvidence").GetString());
+            var property = binding.GetProperty("property").GetString();
+            Assert.NotNull(typeof(ProtocolParamUpdate).GetProperty(property));
+            foreach (var form in new[] { "sparseAbsent", "explicitZero", "nonzero", "bodyEdit" })
+            {
+                var target = binding.GetProperty(form);
+                Assert.Contains(target.GetProperty("test").GetString(), tests);
+                var path = target.GetProperty("fixture").GetString().Split('.');
+                var fixture = Manifest(path[0]).GetProperty(path[1]);
+                var fields = fixture.TryGetProperty("fields", out var direct) ? direct : fixture.GetProperty("update").GetProperty("fields");
+                Assert.Equal(form == "sparseAbsent" && key != 0 || form == "sparseAbsent" && path[1] == "thresholdOrder",
+                    fields.GetProperty(property).ValueKind == JsonValueKind.Null);
+            }
+        }
+    }
+
+    [Fact]
     public void ProtocolParamUpdateSerRoundTripConwayPort()
     {
         var expected = Manifest("parameters").GetProperty("protocol_param_update_ser_round_trip");

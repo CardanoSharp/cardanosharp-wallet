@@ -280,6 +280,7 @@ const wrap = action => '84' + deposit + returnAccount + action + anchorHex;
 const proposalCase = input => { const r = outcome(() => CSL.VotingProposal.from_hex(input)); return r === 'rejected' ? { input, csl: 'rejected' } : { input, csl: r.to_hex(), fields: proposalFields(r) }; };
 const txid = '5820' + '01'.repeat(32), h28 = x => '581c' + fakeScriptHash(x).to_hex(), k1 = '8200' + '581c' + fakeKeyHash(1).to_hex(), s2 = '8201' + h28(2);
 const acct = h => '581d' + h + fakeKeyHash(1).to_hex();
+const infoWith = urlCbor => '84' + deposit + returnAccount + '8106' + '82' + urlCbor + '5820' + fakeBytes32(1).toString('hex');
 const actionVariants = {
     parameterChangeWithoutPolicySlot: proposalCase(wrap('8300f6a10000')),
     treasuryWithoutPolicySlot: proposalCase(wrap('8202a0')),
@@ -288,6 +289,7 @@ const actionVariants = {
     unknownAction: proposalCase(wrap('8107')),
     infoExtraItem: proposalCase(wrap('8206f6')),
     noConfidenceMissingId: proposalCase(wrap('8103')),
+    hardForkMajor12: proposalCase(wrap('8301f6820c00')),
     hardForkMajor13: proposalCase(wrap('8301f6820d00')),
     hardForkMinorAboveUInt32: proposalCase(wrap('8301f682091b0000000100000000')),
     actionIdIndexMax: proposalCase(wrap('820382' + txid + '19ffff')),
@@ -312,6 +314,14 @@ const actionVariants = {
     constitutionOneItem: proposalCase(wrap('8305f681' + anchorHex)),
     anchorUrl128: proposalCase('84' + deposit + returnAccount + '8106' + '82' + '7880' + '61'.repeat(128) + '5820' + fakeBytes32(1).toString('hex')),
     anchorUrl129: proposalCase('84' + deposit + returnAccount + '8106' + '82' + '7881' + '61'.repeat(129) + '5820' + fakeBytes32(1).toString('hex')),
+    anchorMalformedUtf8: proposalCase(infoWith('6261ff')),
+    anchorChunkedMalformedUtf8: proposalCase(infoWith('7f6161' + '61ff' + 'ff')),
+    anchorChunkedValid: proposalCase(infoWith('7f' + '6668747470733a' + '662f2f612e696f' + 'ff')),
+    anchorReplacementCharacter: proposalCase(infoWith('6461efbfbd')),
+    anchorLoneSurrogate: proposalCase(infoWith('63eda080')),
+    constitutionUrl128: proposalCase(wrap('8305f682' + '82' + '7880' + '61'.repeat(128) + '5820' + fakeBytes32(1).toString('hex') + 'f6')),
+    constitutionUrl129: proposalCase(wrap('8305f682' + '82' + '7881' + '61'.repeat(129) + '5820' + fakeBytes32(1).toString('hex') + 'f6')),
+    constitutionMalformedUtf8: proposalCase(wrap('8305f682' + '82' + '6261ff' + '5820' + fakeBytes32(1).toString('hex') + 'f6')),
     anchorShortHash: proposalCase('84' + deposit + returnAccount + '8106' + '82' + '60' + '581f' + '01'.repeat(31)),
     rewardAccountReservedNetwork: proposalCase('84' + deposit + acct('e2') + '8106' + anchorHex),
     rewardAccountEnterprise: proposalCase('84' + deposit + acct('60') + '8106' + anchorHex),
@@ -374,6 +384,16 @@ const executionUpdate = updateWith(u => {
     u.set_ref_script_coins_per_byte(ui(15, 1));
 });
 const allThirty = conwayUpdate({ ...serRoundTripValues, minFeeA: 0, keyDeposit: 0, refScriptCoinsPerByte: [0, 1] });
+const zeroes = updateWith(u => {
+    for (const f of ['minfee_a', 'minfee_b', 'key_deposit', 'pool_deposit', 'min_pool_cost', 'ada_per_utxo_byte', 'governance_action_deposit', 'drep_deposit']) u['set_' + f](bn(0));
+    for (const f of ['max_block_body_size', 'max_tx_size', 'max_block_header_size', 'max_epoch', 'n_opt', 'max_value_size', 'collateral_percentage',
+        'max_collateral_inputs', 'min_committee_size', 'committee_term_limit', 'governance_action_validity_period', 'drep_inactivity_period']) u['set_' + f](0);
+    for (const f of ['pool_pledge_influence', 'expansion_rate', 'treasury_growth_rate', 'ref_script_coins_per_byte']) u['set_' + f](ui(0, 1));
+    u.set_cost_models(CSL.Costmdls.new());
+    u.set_execution_costs(CSL.ExUnitPrices.new(ui(0, 1), ui(0, 1)));
+    u.set_max_tx_ex_units(CSL.ExUnits.new(bn(0), bn(0))); u.set_max_block_ex_units(CSL.ExUnits.new(bn(0), bn(0)));
+    u.set_pool_voting_thresholds(poolThresholds(...Array(5).fill([0, 1]))); u.set_drep_voting_thresholds(drepThresholds(...Array(10).fill([0, 1])));
+});
 const proposalBody = (u, fee, anchor) => bodyWith(fee, proposalsOf(proposal(paramChange(u, actionId(7, 3), fakeScriptHash(4)), fakeRewardAddress(1), '100000000000', anchor)));
 const editedAnchor = anchorOf('https://example.com/constitution-b.json', 2);
 const parameters = {
@@ -384,6 +404,7 @@ const parameters = {
     drep_voting_thresholds_ser_round_trip: fakeDRepThresholds().to_hex(),
     thresholdOrder: { update: updateCase(thresholdUpdate), ...bodyCase(bodyWith(170000, proposalsOf(proposal(paramChange(thresholdUpdate), fakeRewardAddress(1), '100000000000'))), 170001) },
     executionGovernance: { update: updateCase(executionUpdate), ...bodyCase(bodyWith(170000, proposalsOf(proposal(paramChange(executionUpdate), fakeRewardAddress(1), '100000000000'))), 170001) },
+    zeroes: { update: updateCase(zeroes), ...bodyCase(bodyWith(170000, proposalsOf(proposal(paramChange(zeroes), fakeRewardAddress(1), '100000000000'))), 170001) },
     allThirty: { update: updateCase(allThirty), original: bodyCase(proposalBody(allThirty, 170000), 170000), edited: bodyCase(proposalBody(allThirty, 170000, editedAnchor), 170000),
         editedAnchor: anchorFields(editedAnchor) }
 };
@@ -488,6 +509,26 @@ const costModels = {
 costModels.update.expected = Object.fromEntries(Object.entries({ ...costModels.update.original.models, ...costModels.update.update.models }).sort((a, b) => a[0] - b[0]));
 for (const c of [costModels.i64, costModels.extended, costModels.edit]) if (c.csl !== 'rejected') throw new Error('CSL now accepts ' + c.row);
 
+// Ticket 15 stable coverage bindings (PPU-C-*), one per Conway key; chain evidence is tracked separately
+const conwayKeys = [[0, 'MinFeeA'], [1, 'MinFeeB'], [2, 'MaxBlockBodySize'], [3, 'MaxTxSize'], [4, 'MaxBlockHeaderSize'], [5, 'KeyDeposit'], [6, 'PoolDeposit'],
+    [7, 'MaxEpoch'], [8, 'NOpt'], [9, 'PoolPledgeInfluence'], [10, 'ExpansionRate'], [11, 'TreasuryGrowthRate'], [16, 'MinPoolCost'], [17, 'AdaPerUtxoByte'],
+    [18, 'CostModels'], [19, 'ExecutionCosts'], [20, 'MaxTxExUnits'], [21, 'MaxBlockExUnits'], [22, 'MaxValueSize'], [23, 'CollateralPercentage'],
+    [24, 'MaxCollateralInputs'], [25, 'PoolVotingThresholds'], [26, 'DRepVotingThresholds'], [27, 'MinCommitteeSize'], [28, 'CommitteeTermLimit'],
+    [29, 'GovernanceActionValidityPeriod'], [30, 'GovernanceActionDeposit'], [31, 'DRepDeposit'], [32, 'DRepInactivityPeriod'], [33, 'RefScriptCoinsPerByte']];
+const coverage = conwayKeys.map(([key, property]) => ({
+    id: 'PPU-C-' + String(key).padStart(2, '0'), key, property,
+    sparseAbsent: { fixture: key === 0 ? 'parameters.thresholdOrder' : 'parameters.sparseMinFeeZero', test: key === 0 ? 'ThresholdOrderAndRationalBounds' : 'SparseMinFeeZeroIsNotAbsent' },
+    explicitZero: { fixture: 'parameters.zeroes', test: 'ExplicitZeroForEveryConwayField' },
+    nonzero: { fixture: 'parameters.protocol_param_update_ser_round_trip', test: 'ProtocolParamUpdateSerRoundTripConwayPort' },
+    bodyEdit: { fixture: 'parameters.allThirty', test: 'AllThirtyFieldsRetainValuesAfterAnchorEdit' },
+    chainEvidence: 'none'
+}));
+for (const c of coverage) {
+    if (parameters.zeroes.update.fields[c.property] === null) throw new Error('No explicit zero for ' + c.id);
+    if (parameters.protocol_param_update_ser_round_trip.fields[c.property] === null) throw new Error('No nonzero value for ' + c.id);
+    if (parameters.sparseMinFeeZero.update.fields[c.property] !== null && c.key !== 0) throw new Error('Not absent: ' + c.id);
+}
+
 const files = dir => fs.existsSync(path.join(__dirname, dir)) ? fs.readdirSync(path.join(__dirname, dir)).map(x => path.join(dir, x).replace(/\\/g, '/')) : [];
 fs.writeFileSync(path.join(__dirname, 'execution.json'), JSON.stringify({
     package: pkg.name, version: pkg.version, runDate: new Date().toISOString(),
@@ -498,7 +539,7 @@ fs.writeFileSync(path.join(__dirname, 'execution.json'), JSON.stringify({
     fakeBaseAddresses: Object.fromEntries([2].map(i => [i, fakeBaseAddress(i).to_hex()])),
     fakeRewardAddresses: Object.fromEntries([1, 2, 3].map(i => [i, hex(fakeRewardAddress(i).to_address().to_bytes())])),
     bodies, actions, unadaptedTreasury, proposals, ordering, sets, actionVariants,
-    parameters, updateVariants, proposalUpdateVariants, costModels,
+    parameters, updateVariants, proposalUpdateVariants, costModels, coverage,
     artifacts: Object.fromEntries([...files('ReferenceSources'), ...files('Notices')].map(x => [x, sha(fs.readFileSync(path.join(__dirname, x)))])),
     generatorSha256: sha(fs.readFileSync(__filename))
 }, null, 2) + '\n');

@@ -107,6 +107,11 @@ These are synthetic inputs built for v6, not upstream cases.
   `proposalUpdateVariants`), each with CSL's outcome.
 - First tests: `treasuryProposal`, `sparseMinFeeZero`, `thresholdOrder`,
   `executionGovernance` and `allThirty` bodies, each with a fee or anchor edit.
+- `zeroes`: every Conway field set to its zero value (`0`, `0/1`, `[0, 0]`, an
+  empty cost-model map), in a body with a fee edit.
+- Anchor text: malformed UTF-8 in definite and chunked strings, an encoded
+  surrogate, a valid chunked URL, a real U+FFFD, and the 128/129-byte boundary
+  for both proposal and constitution anchors.
 - COST-I64 (ID 255 with Int64 extremes), COST-EXTENDED (ID 255 with 300 values)
   and COST-EDIT (key 0 edited next to `{255: [-1, 0, 9223372036854775807]}`). CSL
   rejects language ID 255, so v6 alone checks these; the generator fails if CSL
@@ -126,18 +131,37 @@ The tests assert CSL's recorded outcome next to v6's.
 - Field widths follow the CDDL: `uint .size 2` for keys 4, 8, 23, 24 and 27;
   execution units up to Int64 maximum; governance-action index up to 65535.
   CSL uses 32-bit and 64-bit unsigned widths.
-- Committee epochs and hard-fork versions use the ledger's unsigned 64-bit and
-  32-bit domains. CSL rejects epochs above 32 bits.
+- A hard-fork major version is at most 12 (`major_protocol_version = 0 .. 12`),
+  checked on decode and construction. CSL accepts 13. The minor version is any
+  32-bit value.
+- Committee epochs use the ledger's unsigned 64-bit domain. CSL rejects epochs
+  above 32 bits.
 - Reward accounts with reserved network bits (`e2`) are rejected, as in body
   key 5.
 - Cost models: language IDs 0-255 with signed Int64 values are stored. IDs 0-3
   (PlutusV1-PlutusV4 at the ledger pin) are known; others are unknown and kept.
   CSL accepts only IDs 0-2.
 
-v6 matches CSL on everything else these controls cover, including legacy
+v6 matches CSL on everything else these controls cover, including strict UTF-8
+anchor text (malformed bytes are rejected, not replaced with U+FFFD), legacy
 three-item parameter changes and two-item treasury withdrawals (re-encoded with
 the policy slot), sorted withdrawals and committee members, deduplicated
 members to remove, set tags, and duplicate map keys, which both reject.
+
+Body key 20 keeps the order the caller or the wire gives, like CSL's
+`VotingProposals`. CSL's builder order is opt-in through `ProposalProcedure.SortLikeCsl`.
+
+## Ticket 15 coverage bindings
+
+`execution.json`'s `coverage` section binds each stable ID `PPU-C-00` to
+`PPU-C-33` to its key, its `ProtocolParamUpdate` property, and the fixture case
+and test for each wire form: absent (`sparseMinFeeZero`, or `thresholdOrder` for
+key 0), explicit zero (`zeroes`), nonzero (`protocol_param_update_ser_round_trip`)
+and a rebuilt body edit (`allThirty`). `ConwayParameterCoverageBindingsAreComplete`
+checks that every binding names a real test and a fixture whose field is absent
+or present as stated. Every binding records `chainEvidence: none`; these are CSL
+and synthetic controls, not chain fixtures, and the research matrix in the main
+checkout is not updated by this PR.
 
 ## Evidence limits
 

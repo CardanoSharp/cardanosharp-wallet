@@ -1,7 +1,7 @@
 {
   "package": "@emurgo/cardano-serialization-lib-nodejs",
   "version": "17.0.0",
-  "runDate": "2026-12-16T19:25:44.127Z",
+  "runDate": "2026-12-16T19:54:58.851Z",
   "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
   "ledgerCommit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
   "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
@@ -859,6 +859,24 @@
       "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8103826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
       "csl": "rejected"
     },
+    "hardForkMajor12": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8301f6820c00826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8301f6820c00826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "fields": {
+        "deposit": "100",
+        "rewardAccount": "e0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe",
+        "anchor": {
+          "url": "https://iohk.io",
+          "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+        },
+        "action": {
+          "kind": 1,
+          "previous": null,
+          "major": 12,
+          "minor": 0
+        }
+      }
+    },
     "hardForkMajor13": {
       "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8301f6820d00826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
       "csl": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8301f6820d00826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
@@ -1147,6 +1165,77 @@
     },
     "anchorUrl129": {
       "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106827881616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "rejected"
+    },
+    "anchorMalformedUtf8": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106826261ff582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "rejected"
+    },
+    "anchorChunkedMalformedUtf8": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106827f616161ffff582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "rejected"
+    },
+    "anchorChunkedValid": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106827f6668747470733a662f2f612e696fff582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106826c68747470733a2f2f612e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "fields": {
+        "deposit": "100",
+        "rewardAccount": "e0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe",
+        "anchor": {
+          "url": "https://a.io",
+          "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+        },
+        "action": {
+          "kind": 6
+        }
+      }
+    },
+    "anchorReplacementCharacter": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106826461efbfbd582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8106826461efbfbd582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "fields": {
+        "deposit": "100",
+        "rewardAccount": "e0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe",
+        "anchor": {
+          "url": "a�",
+          "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+        },
+        "action": {
+          "kind": 6
+        }
+      }
+    },
+    "anchorLoneSurrogate": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe81068263eda080582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "rejected"
+    },
+    "constitutionUrl128": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8305f6828278806161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8305f6828278806161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "fields": {
+        "deposit": "100",
+        "rewardAccount": "e0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe",
+        "anchor": {
+          "url": "https://iohk.io",
+          "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+        },
+        "action": {
+          "kind": 5,
+          "previous": null,
+          "anchor": {
+            "url": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+          },
+          "scriptHash": null
+        }
+      }
+    },
+    "constitutionUrl129": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8305f682827881616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "csl": "rejected"
+    },
+    "constitutionMalformedUtf8": {
+      "input": "841864581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8305f682826261ff582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
       "csl": "rejected"
     },
     "anchorShortHash": {
@@ -2047,6 +2136,156 @@
       "editedFee": "170001",
       "editedBody": "a400d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0002981114d9010281841b000000174876e800581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8400f6ae111910d61382d81e82190241192710d81e821902d11a0098968014821a00d59f801b00000002540be40015821a03b20b801b00000004a817c80016191388171896181803181b07181c1892181d06181e1b000000174876e800181f1a1dcd65001820141821d81e820f01f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
       "editedBodyHash": "b3fb98bc71f560ee4df0260c84b8637cf528147c0d21269e093120d6868eee6c"
+    },
+    "zeroes": {
+      "update": {
+        "hex": "b81e00000100020003000400050006000700080009d81e8200010ad81e8200010bd81e8200011000110012a01382d81e820001d81e820001148200001582000016001700181800181985d81e820001d81e820001d81e820001d81e820001d81e820001181a8ad81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001181b00181c00181d00181e00181f001820001821d81e820001",
+        "fields": {
+          "MinFeeA": "0",
+          "MinFeeB": "0",
+          "MaxBlockBodySize": "0",
+          "MaxTxSize": "0",
+          "MaxBlockHeaderSize": "0",
+          "KeyDeposit": "0",
+          "PoolDeposit": "0",
+          "MaxEpoch": "0",
+          "NOpt": "0",
+          "PoolPledgeInfluence": [
+            "0",
+            "1"
+          ],
+          "ExpansionRate": [
+            "0",
+            "1"
+          ],
+          "TreasuryGrowthRate": [
+            "0",
+            "1"
+          ],
+          "MinPoolCost": "0",
+          "AdaPerUtxoByte": "0",
+          "CostModels": {},
+          "ExecutionCosts": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "MaxTxExUnits": [
+            "0",
+            "0"
+          ],
+          "MaxBlockExUnits": [
+            "0",
+            "0"
+          ],
+          "MaxValueSize": "0",
+          "CollateralPercentage": "0",
+          "MaxCollateralInputs": "0",
+          "PoolVotingThresholds": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "DRepVotingThresholds": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "MinCommitteeSize": "0",
+          "CommitteeTermLimit": "0",
+          "GovernanceActionValidityPeriod": "0",
+          "GovernanceActionDeposit": "0",
+          "DRepDeposit": "0",
+          "DRepInactivityPeriod": "0",
+          "RefScriptCoinsPerByte": [
+            "0",
+            "1"
+          ]
+        }
+      },
+      "body": "a400d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0002981014d9010281841b000000174876e800581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8400f6b81e00000100020003000400050006000700080009d81e8200010ad81e8200010bd81e8200011000110012a01382d81e820001d81e820001148200001582000016001700181800181985d81e820001d81e820001d81e820001d81e820001d81e820001181a8ad81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001181b00181c00181d00181e00181f001820001821d81e820001f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "bodyHash": "52a7a7366e4adc427e67129deb4d8d75b345b3bfeed1f86efc3d20be2fd38a92",
+      "proposals": [
+        {
+          "hex": "841b000000174876e800581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8400f6b81e00000100020003000400050006000700080009d81e8200010ad81e8200010bd81e8200011000110012a01382d81e820001d81e820001148200001582000016001700181800181985d81e820001d81e820001d81e820001d81e820001d81e820001181a8ad81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001181b00181c00181d00181e00181f001820001821d81e820001f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+          "fields": {
+            "deposit": "100000000000",
+            "rewardAccount": "e0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe",
+            "anchor": {
+              "url": "https://iohk.io",
+              "dataHash": "01efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304"
+            },
+            "action": {
+              "kind": 0,
+              "previous": null,
+              "update": "b81e00000100020003000400050006000700080009d81e8200010ad81e8200010bd81e8200011000110012a01382d81e820001d81e820001148200001582000016001700181800181985d81e820001d81e820001d81e820001d81e820001d81e820001181a8ad81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001181b00181c00181d00181e00181f001820001821d81e820001",
+              "policyHash": null
+            }
+          }
+        }
+      ],
+      "editedFee": "170001",
+      "editedBody": "a400d9010281825820010101010101010101010101010101010101010101010101010101010101010100018182583900f36b29ceede650f850ee705a3a89ec041e24397d1a0d803d6af7e3f2cc339a35f9e0fe039cf510c761d4dd29040c48e9657fdac7e9c01d941a000f4240021a0002981114d9010281841b000000174876e800581de0ca914b18ad2d555f71014e8ad447165b8f48cfcdd87dccb040783afe8400f6b81e00000100020003000400050006000700080009d81e8200010ad81e8200010bd81e8200011000110012a01382d81e820001d81e820001148200001582000016001700181800181985d81e820001d81e820001d81e820001d81e820001d81e820001181a8ad81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001d81e820001181b00181c00181d00181e00181f001820001821d81e820001f6826f68747470733a2f2f696f686b2e696f582001efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401020304",
+      "editedBodyHash": "d69fa0d858dd284a34db6d16b14e6128950e99f57c9510be503565069753c00b"
     },
     "allThirty": {
       "update": {
@@ -7302,6 +7541,668 @@
       }
     ]
   },
+  "coverage": [
+    {
+      "id": "PPU-C-00",
+      "key": 0,
+      "property": "MinFeeA",
+      "sparseAbsent": {
+        "fixture": "parameters.thresholdOrder",
+        "test": "ThresholdOrderAndRationalBounds"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-01",
+      "key": 1,
+      "property": "MinFeeB",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-02",
+      "key": 2,
+      "property": "MaxBlockBodySize",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-03",
+      "key": 3,
+      "property": "MaxTxSize",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-04",
+      "key": 4,
+      "property": "MaxBlockHeaderSize",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-05",
+      "key": 5,
+      "property": "KeyDeposit",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-06",
+      "key": 6,
+      "property": "PoolDeposit",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-07",
+      "key": 7,
+      "property": "MaxEpoch",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-08",
+      "key": 8,
+      "property": "NOpt",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-09",
+      "key": 9,
+      "property": "PoolPledgeInfluence",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-10",
+      "key": 10,
+      "property": "ExpansionRate",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-11",
+      "key": 11,
+      "property": "TreasuryGrowthRate",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-16",
+      "key": 16,
+      "property": "MinPoolCost",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-17",
+      "key": 17,
+      "property": "AdaPerUtxoByte",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-18",
+      "key": 18,
+      "property": "CostModels",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-19",
+      "key": 19,
+      "property": "ExecutionCosts",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-20",
+      "key": 20,
+      "property": "MaxTxExUnits",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-21",
+      "key": 21,
+      "property": "MaxBlockExUnits",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-22",
+      "key": 22,
+      "property": "MaxValueSize",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-23",
+      "key": 23,
+      "property": "CollateralPercentage",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-24",
+      "key": 24,
+      "property": "MaxCollateralInputs",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-25",
+      "key": 25,
+      "property": "PoolVotingThresholds",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-26",
+      "key": 26,
+      "property": "DRepVotingThresholds",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-27",
+      "key": 27,
+      "property": "MinCommitteeSize",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-28",
+      "key": 28,
+      "property": "CommitteeTermLimit",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-29",
+      "key": 29,
+      "property": "GovernanceActionValidityPeriod",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-30",
+      "key": 30,
+      "property": "GovernanceActionDeposit",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-31",
+      "key": 31,
+      "property": "DRepDeposit",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-32",
+      "key": 32,
+      "property": "DRepInactivityPeriod",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    },
+    {
+      "id": "PPU-C-33",
+      "key": 33,
+      "property": "RefScriptCoinsPerByte",
+      "sparseAbsent": {
+        "fixture": "parameters.sparseMinFeeZero",
+        "test": "SparseMinFeeZeroIsNotAbsent"
+      },
+      "explicitZero": {
+        "fixture": "parameters.zeroes",
+        "test": "ExplicitZeroForEveryConwayField"
+      },
+      "nonzero": {
+        "fixture": "parameters.protocol_param_update_ser_round_trip",
+        "test": "ProtocolParamUpdateSerRoundTripConwayPort"
+      },
+      "bodyEdit": {
+        "fixture": "parameters.allThirty",
+        "test": "AllThirtyFieldsRetainValuesAfterAnchorEdit"
+      },
+      "chainEvidence": "none"
+    }
+  ],
   "artifacts": {
     "ReferenceSources/csl-fakes.rs": "d5b4af768d2f4ec49c88fc93c5bda02bd7dc934793785ec64e98c446ae955e94",
     "ReferenceSources/csl-plutus.rs": "61f386314bdc4b317240087ad5e45308b9cdb4931cdeba87b48db65fab055a1f",
@@ -7318,5 +8219,5 @@
     "Notices/CSL-IOHK.txt": "2eba99ceafe85cd516391974b695abd7fcc4db7a5dd4ad658ea6220e3d85f383",
     "Notices/CSL-MIT.txt": "a97f5d29c7c850cb46ca7b90a95a567371e2f4e9b4d0b3b24a3cfe496778acf5"
   },
-  "generatorSha256": "0ef78d1706124be2694b8470fb4a3ac22383cc35fee9b058ef14f5d3b8a35032"
+  "generatorSha256": "25aeb02e7c8bb1ca0180bc506391d8815093b5bb5e3dd9ced083993f64732580"
 }

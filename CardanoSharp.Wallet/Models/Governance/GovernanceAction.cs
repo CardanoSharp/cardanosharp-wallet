@@ -81,9 +81,14 @@ namespace CardanoSharp.Wallet.Models.Governance
         public ProtocolVersion ProtocolVersion { get; }
         public override GovernanceActionKind Kind => GovernanceActionKind.HardForkInitiation;
 
+        public const uint MaxMajorVersion = 12;
+
         public HardForkInitiationAction(ProtocolVersion protocolVersion, GovernanceActionId? previousActionId = null)
         {
-            ProtocolVersion = protocolVersion ?? throw new ArgumentNullException(nameof(protocolVersion));
+            if (protocolVersion == null) throw new ArgumentNullException(nameof(protocolVersion));
+            if (protocolVersion.Major > MaxMajorVersion)
+                throw new ArgumentOutOfRangeException(nameof(protocolVersion), $"A Conway major protocol version is at most {MaxMajorVersion}, not {protocolVersion.Major}.");
+            ProtocolVersion = protocolVersion;
             PreviousActionId = previousActionId;
         }
 

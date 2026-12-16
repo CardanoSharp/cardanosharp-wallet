@@ -63,8 +63,8 @@ public class GovernanceProposalTests
     }
 
     internal static GovernanceActionId ActionId(byte tx, uint index) => new(new Bytes(Enumerable.Repeat(tx, 32).ToArray()), index);
-    internal static Credential Key(byte x) => Credential.FromKeyHash(Hash28(x));
-    internal static Credential Script(byte x) => Credential.FromScriptHash(Hash28(x));
+    internal static Credential Key(byte x) => new Credential.KeyHash(Hash28(x));
+    internal static Credential Script(byte x) => new Credential.ScriptHash(Hash28(x));
     internal static Constitution SourceConstitution(Bytes? hash = null) => new(FakeAnchor(), hash);
     internal static UpdateCommitteeAction Committee(GovernanceActionId? id, Credential[] remove, (Credential, ulong)[] members, UnitInterval quorum) =>
         new(remove, members.Select(x => new KeyValuePair<Credential, ulong>(x.Item1, x.Item2)), quorum, id);
@@ -286,13 +286,16 @@ public class GovernanceProposalTests
     [InlineData("treasuryWithoutPolicySlot")]
     [InlineData("treasuryEmpty")]
     [InlineData("indefiniteNoConfidence")]
-    [InlineData("hardForkMajor13")]
+    [InlineData("hardForkMajor12")]
     [InlineData("actionIdIndexMax")]
     [InlineData("treasuryWireOrder")]
     [InlineData("committeeWireOrder")]
     [InlineData("removeDuplicate")]
     [InlineData("removeUntagged")]
     [InlineData("anchorUrl128")]
+    [InlineData("anchorChunkedValid")]
+    [InlineData("anchorReplacementCharacter")]
+    [InlineData("constitutionUrl128")]
     [InlineData("depositMax")]
     public void ActionVariantsCslAcceptsDecodeToCslValues(string name)
     {
@@ -319,10 +322,16 @@ public class GovernanceProposalTests
     [InlineData("quorumTag31", false)]
     [InlineData("constitutionOneItem", false)]
     [InlineData("anchorUrl129", false)]
+    [InlineData("anchorMalformedUtf8", false)]
+    [InlineData("anchorChunkedMalformedUtf8", false)]
+    [InlineData("anchorLoneSurrogate", false)]
+    [InlineData("constitutionUrl129", false)]
+    [InlineData("constitutionMalformedUtf8", false)]
     [InlineData("anchorShortHash", false)]
     [InlineData("rewardAccountEnterprise", false)]
     [InlineData("depositNegative", false)]
     [InlineData("proposalThreeItems", false)]
+    [InlineData("hardForkMajor13", true)]
     [InlineData("actionIdIndexAboveUInt16", true)]
     [InlineData("treasuryReservedNetwork", true)]
     [InlineData("quorumAboveOne", true)]
@@ -361,12 +370,18 @@ public class GovernanceProposalTests
         Assert.Equal(128, new Anchor(new string('a', 128), FakeBytes32(1)).Url.Length);
         Assert.Throws<ArgumentException>(() => new Anchor(new string('\u00e9', 65), FakeBytes32(1)));
         Assert.Throws<ArgumentException>(() => new Anchor("", Hash28(1)));
+        Assert.Throws<ArgumentException>(() => new Anchor("a\ud800", FakeBytes32(1)));
+        Assert.Equal("a\ufffd", new Anchor("a\ufffd", FakeBytes32(1)).Url);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new HardForkInitiationAction(new ProtocolVersion(13, 0)));
+        Assert.Equal(12U, new HardForkInitiationAction(new ProtocolVersion(12, uint.MaxValue)).ProtocolVersion.Major);
         Assert.Throws<ArgumentException>(() => new ProposalProcedure(1, Reward(0x60, 1), new InfoAction(), FakeAnchor()));
         Assert.Throws<ArgumentException>(() => new ProposalProcedure(1, Reward(0xe2, 1), new InfoAction(), FakeAnchor()));
         Assert.Throws<ArgumentException>(() => new Constitution(FakeAnchor(), FakeBytes32(1)));
         Assert.Throws<ArgumentException>(() => new ParameterChangeAction(new ProtocolParamUpdate(), policyHash: FakeBytes32(1)));
         Assert.Throws<ArgumentException>(() => new TreasuryWithdrawalsAction(Treasury((Reward(0x60, 1), 1))));
-        Assert.Throws<ArgumentException>(() => Credential.FromKeyHash(FakeBytes32(1)));
+        Assert.Throws<ArgumentException>(() => new Credential.KeyHash(FakeBytes32(1)));
+        Assert.Throws<ArgumentException>(() => new Credential.ScriptHash(FakeBytes32(1)));
+        Assert.NotEqual<Credential>(Key(1), new Credential.ScriptHash(Hash28(1)));
         Assert.Throws<ArgumentOutOfRangeException>(() => U(3, 2));
         Assert.Throws<ArgumentOutOfRangeException>(() => U(0, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new NonnegativeInterval(1, 0));
@@ -417,7 +432,7 @@ public class GovernanceProposalTests
 
     internal static string? IdText(GovernanceActionId? id) => id == null ? null : id.TransactionId + "#" + id.Index;
 
-    internal static string CredentialText(Credential credential) => (credential.IsScript ? "script:" : "key:") + credential.Hash;
+    internal static string CredentialText(Credential credential) => (credential is Credential.ScriptHash ? "script:" : "key:") + credential.Hash;
 
     internal static void AssertAction(JsonElement fields, GovernanceAction action)
     {

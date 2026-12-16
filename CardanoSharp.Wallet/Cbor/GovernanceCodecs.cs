@@ -93,13 +93,13 @@ namespace CardanoSharp.Wallet.Cbor
             if (kind > 1) throw new FormatException("A credential is [0, key hash] or [1, script hash].");
             var hash = TransactionBodyCodec.ReadBytes(reader, 28);
             reader.ReadEndArray();
-            return new Credential(hash, kind == 1);
+            return kind == 1 ? new Credential.ScriptHash(hash) : new Credential.KeyHash(hash);
         }
 
         internal static void WriteCredential(CborWriter writer, Credential credential)
         {
             writer.WriteStartArray(2);
-            writer.WriteUInt64(credential.IsScript ? 1UL : 0UL);
+            writer.WriteUInt64(credential is Credential.ScriptHash ? 1UL : 0UL);
             writer.WriteByteString(credential.Hash.ToArray());
             writer.WriteEndArray();
         }
@@ -107,7 +107,7 @@ namespace CardanoSharp.Wallet.Cbor
         internal static Anchor ReadAnchor(CborReader reader)
         {
             reader.ReadStartArray();
-            var url = reader.ReadTextString();
+            var url = new CborReader(reader.ReadEncodedValue(), CborConformanceMode.Strict).ReadTextString();
             var hash = TransactionBodyCodec.ReadBytes(reader, 32);
             reader.ReadEndArray();
             return new Anchor(url, hash);
