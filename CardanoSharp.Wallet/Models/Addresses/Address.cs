@@ -39,6 +39,70 @@ namespace CardanoSharp.Wallet.Models.Addresses
             NetworkType = GetNetworkType();
         }
 
+        public static Address FromBytes(byte[] bytes)
+        {
+            if (bytes is null) throw new ArgumentNullException(nameof(bytes));
+            var copy = (byte[])bytes.Clone();
+            Validate(copy);
+            var tail = (copy[0] & 0x0F) == 0 ? "_test" : "";
+            var head = (copy[0] >> 4) >= 0x0E ? "stake" : "addr";
+            return new Address(head + tail, copy);
+        }
+
+        public static Address FromHex(string hex) => FromBytes(StrictEncoding.ParseHex(hex, "Address"));
+
+        public static Address FromBech32(string bech32)
+        {
+            var bytes = StrictEncoding.DecodeBech32(bech32, "Address", out var prefix);
+            Validate(bytes);
+            return new Address(prefix, bytes);
+        }
+
+        private static void Validate(byte[] bytes)
+        {
+            if (bytes.Length == 0) throw new FormatException("Address must contain bytes.");
+            const int hash = 28;
+            var type = bytes[0] >> 4;
+            switch (type)
+            {
+                case <= 0x03:
+                    RequireLength(bytes, 1 + 2 * hash);
+                    break;
+                case 0x04:
+                case 0x05:
+                    if (bytes.Length < 1 + hash + 3) throw new FormatException("Pointer address is too short.");
+                    var offset = 1 + hash;
+                    for (var i = 0; i < 3; i++)
+                    {
+                        while (true)
+                        {
+                            if (offset >= bytes.Length) throw new FormatException("Pointer address ends inside a pointer value.");
+                            if ((bytes[offset++] & 0x80) == 0) break;
+                        }
+                    }
+                    if (offset != bytes.Length) throw new FormatException("Pointer address has trailing bytes.");
+                    break;
+                case 0x06:
+                case 0x07:
+                case 0x0E:
+                case 0x0F:
+                    RequireLength(bytes, 1 + hash);
+                    break;
+                case 0x08:
+                    throw new FormatException("Byron addresses are not supported.");
+                default:
+                    throw new FormatException($"Address header type {type} is not a Shelley address type.");
+            }
+        }
+
+        private static void RequireLength(byte[] bytes, int length)
+        {
+            if (bytes.Length != length)
+                throw new FormatException($"Address with header 0x{bytes[0]:x2} must be {length} bytes, not {bytes.Length}.");
+        }
+
+        public int NetworkId => _bytes is { Length: > 0 } ? _bytes[0] & 0x0F : throw new InvalidOperationException("Address has no bytes.");
+
         public Address(string address)
         {
             if (string.IsNullOrWhiteSpace(address))

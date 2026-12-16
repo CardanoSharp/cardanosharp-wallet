@@ -1,0 +1,14 @@
+CIP-0105 "Conway era Key Chains for HD Wallets" by Ryan Williams, and CIP-0129
+"Governance Identifiers" by Ashish Prajapati, are licensed under the Creative
+Commons Attribution 4.0 International License (CC-BY-4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Source: https://github.com/cardano-foundation/CIPs at commit
+6424b4fd8c76e61b78feb303182a7aa61453e78d, files CIP-0105/test-vectors.md,
+CIP-0105/test-vectors/test-vector-1.md through test-vector-4.md, and
+CIP-0129/README.md.
+
+The files in ../ReferenceSources/cip-*.md are unmodified copies; only their
+file names were changed (cip-0105-<name>.md, cip-0129-README.md). The test
+values ported into CardanoSharp.Wallet.Test/GovernanceKeyTests.cs are copied
+from those files without change. No endorsement by the authors is implied.

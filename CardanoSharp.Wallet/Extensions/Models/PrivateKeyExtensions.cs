@@ -45,7 +45,7 @@ namespace CardanoSharp.Wallet.Extensions.Models
         {
             var sk = new byte[privateKey.Key.Length];
             Buffer.BlockCopy(privateKey.Key, 0, sk, 0, privateKey.Key.Length);
-            var pk = Ed25519.GetPublicKey(sk);
+            var pk = sk.Length == 32 ? Ed25519.PublicKeyFromSeed(sk) : Ed25519.GetPublicKey(sk);
 
             var zero = new byte[] { 0 };
 
