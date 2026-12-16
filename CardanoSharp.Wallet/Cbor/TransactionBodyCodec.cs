@@ -253,7 +253,9 @@ namespace CardanoSharp.Wallet.Cbor
                     var keys = new HashSet<ulong>();
                     Bytes? mapAddress = null;
                     Value? mapAmount = null;
-                    Bytes? datumHash = null, inlineDatum = null, scriptRef = null;
+                    Bytes? datumHash = null;
+                    ScriptRef? scriptRef = null;
+                    PlutusData? inlineDatum = null;
                     while (reader.PeekState() != CborReaderState.EndMap)
                     {
                         var key = reader.ReadUInt64();
@@ -266,11 +268,11 @@ namespace CardanoSharp.Wallet.Cbor
                                 reader.ReadStartArray();
                                 var datumKind = reader.ReadUInt64();
                                 if (datumKind == 0) datumHash = ReadBytes(reader, 32);
-                                else if (datumKind == 1) inlineDatum = ReadEmbedded(reader);
+                                else if (datumKind == 1) inlineDatum = ReadEmbeddedDatum(reader);
                                 else throw new FormatException("Unknown datum option: " + datumKind);
                                 reader.ReadEndArray();
                                 break;
-                            case 3: scriptRef = ReadEmbedded(reader); break;
+                            case 3: scriptRef = ScriptRefCodec.Instance.Read(reader); break;
                             default: throw new FormatException("Unsupported transaction output field: " + key);
                         }
                     }
@@ -287,10 +289,10 @@ namespace CardanoSharp.Wallet.Cbor
             }
             public void Write(CborWriter writer, TransactionOutput value)
             {
-                if (value.InlineDatum.HasValue || value.ScriptRef.HasValue)
+                if (value.InlineDatum != null || value.ScriptRef != null)
                 {
-                    var datum = value.DatumHash.HasValue || value.InlineDatum.HasValue;
-                    writer.WriteStartMap(2 + (datum ? 1 : 0) + (value.ScriptRef.HasValue ? 1 : 0));
+                    var datum = value.DatumHash.HasValue || value.InlineDatum != null;
+                    writer.WriteStartMap(2 + (datum ? 1 : 0) + (value.ScriptRef != null ? 1 : 0));
                     writer.WriteUInt64(0);
                     writer.WriteByteString(value.Address.ToArray());
                     writer.WriteUInt64(1);
@@ -307,14 +309,14 @@ namespace CardanoSharp.Wallet.Cbor
                         else
                         {
                             writer.WriteUInt64(1);
-                            WriteEmbedded(writer, value.InlineDatum!.Value);
+                            WriteEmbedded(writer, new Bytes(value.InlineDatum!.ToBytes()));
                         }
                         writer.WriteEndArray();
                     }
-                    if (value.ScriptRef.HasValue)
+                    if (value.ScriptRef != null)
                     {
                         writer.WriteUInt64(3);
-                        WriteEmbedded(writer, value.ScriptRef.Value);
+                        ScriptRefCodec.Instance.Write(writer, value.ScriptRef);
                     }
                     writer.WriteEndMap();
                     return;
@@ -331,6 +333,9 @@ namespace CardanoSharp.Wallet.Cbor
                 if (reader.ReadTag() != CborTag.EncodedCborDataItem) throw new FormatException("Expected embedded CBOR tag 24.");
                 return new Bytes(reader.ReadByteString());
             }
+
+            private static PlutusData ReadEmbeddedDatum(CborReader reader) =>
+                CborEncoding.FromBytes(ReadEmbedded(reader).ToArray(), PlutusDataCodec.Instance).Value;
 
             private static void WriteEmbedded(CborWriter writer, Bytes payload)
             {

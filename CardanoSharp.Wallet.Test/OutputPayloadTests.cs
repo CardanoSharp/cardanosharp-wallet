@@ -26,6 +26,21 @@ public class OutputPayloadTests
         TransactionBody.FromBytes(("a300800181" + hex + "0200").HexToByteArray()).Value.Outputs[0];
     private static Bytes? OptionalBytes(JsonElement value) =>
         value.ValueKind == JsonValueKind.Null ? null : new Bytes(value.GetString().HexToByteArray());
+    private static PlutusData? OptionalDatum(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Null ? null : PlutusData.FromBytes(value.GetString().HexToByteArray());
+    private static ScriptRef Reference(string payload)
+    {
+        var writer = new CborWriter(CborConformanceMode.Lax);
+        writer.WriteTag(CborTag.EncodedCborDataItem);
+        writer.WriteByteString(payload.HexToByteArray());
+        return new ScriptRef(ScriptRef.FromBytes(writer.Encode()).Script);
+    }
+    private static string Payload(ScriptRef? reference)
+    {
+        var reader = new CborReader(reference!.ToBytes(), CborConformanceMode.Lax);
+        Assert.Equal(CborTag.EncodedCborDataItem, reader.ReadTag());
+        return reader.ReadByteString().ToStringHex();
+    }
     private static string Hex(KeepRaw<TransactionOutput> output) => output.ToBytes().ToStringHex();
     private static TransactionInput Input(byte id, uint index = 0) => new(new Bytes(Enumerable.Repeat(id, 32).ToArray()), index);
 
@@ -43,8 +58,8 @@ public class OutputPayloadTests
         var built = new TransactionOutput(new Bytes(expected.GetProperty("address").GetString().HexToByteArray()),
             new Value(ulong.Parse(expected.GetProperty("coin").GetString())),
             OptionalBytes(expected.GetProperty("datumHash")),
-            OptionalBytes(expected.GetProperty("inlineDatum")),
-            OptionalBytes(expected.GetProperty("scriptRef")));
+            OptionalDatum(expected.GetProperty("inlineDatum")),
+            expected.GetProperty("scriptRef").ValueKind == JsonValueKind.Null ? null : Reference(expected.GetProperty("scriptRef").GetString()));
         Assert.Equal(expected.GetProperty("bytes").GetString(), Hex(built.ToRaw()));
 
         var decoded = Import(expected.GetProperty("bytes").GetString());
@@ -67,8 +82,9 @@ public class OutputPayloadTests
         Assert.Equal(bytes, body.ToBytes());
         Assert.Equal(expected.GetProperty("originalBodyHash").GetString(), body.GetHash().ToString());
         var original = body.Value.Outputs[0];
-        Assert.Equal("9f01ff", original.Value.InlineDatum.ToString());
-        Assert.Equal("820082041a0001e240", original.Value.ScriptRef.ToString());
+        Assert.Equal("9f01ff", original.Value.InlineDatum!.ToBytes().ToStringHex());
+        Assert.Equal("820082041a0001e240", Payload(original.Value.ScriptRef));
+        Assert.Equal(new TimelockStart(123456), original.Value.ScriptRef!.Script);
         Assert.Equal(expected.GetProperty("freshOutput").GetString(), Hex(original.Replace(original.Value)));
 
         var builder = body.ToBuilder();
@@ -87,7 +103,7 @@ public class OutputPayloadTests
         string Expected(string name) => cases.GetProperty(name).GetProperty("bytes").GetString();
         string From(string name) => cases.GetProperty(name).GetProperty("from").GetString();
         var hash = new Bytes(Enumerable.Repeat((byte)0x22, 32).ToArray());
-        var zero = new Bytes(new byte[] { 0 });
+        var zero = PlutusData.Integer(0);
 
         foreach (var name in new[] { "decodedMapPayment", "decodedMapDatumHash", "decodedMapInline" })
         {
@@ -105,7 +121,7 @@ public class OutputPayloadTests
         var array = Import(From("editedArraySetInline"));
         Assert.Equal(Expected("editedArraySetInline"), Hex(array.Replace(new TransactionOutput(array.Value.Address, array.Value.Amount, inlineDatum: zero))));
         Assert.Equal(Expected("editedArraySetScriptRef"), Hex(array.Replace(new TransactionOutput(array.Value.Address, array.Value.Amount,
-            scriptRef: new Bytes("820082041a0001e240".HexToByteArray())))));
+            scriptRef: new ScriptRef(new TimelockStart(123456))))));
     }
 
     [Fact]
@@ -121,7 +137,7 @@ public class OutputPayloadTests
         var lenient = Manifest("cslLenient");
         var indefinite = lenient.GetProperty("nativeScriptIndefinite");
         var output = Import(indefinite.GetProperty("input").GetString());
-        Assert.Equal("9f0082041a0001e240ff", output.Value.ScriptRef.ToString());
+        Assert.Equal("9f0082041a0001e240ff", Payload(output.Value.ScriptRef));
         Assert.Equal(indefinite.GetProperty("input").GetString(), Hex(output.Replace(output.Value)));
         Assert.NotEqual(indefinite.GetProperty("csl").GetString(), Hex(output.Replace(output.Value)));
 
@@ -134,17 +150,13 @@ public class OutputPayloadTests
     public void PayloadConstructionEnforcesTheSameBoundary()
     {
         var hash = new Bytes(Enumerable.Repeat((byte)0x22, 32).ToArray());
-        var zero = new Bytes(new byte[] { 0 });
+        var zero = PlutusData.Integer(0);
         Assert.Throws<ArgumentException>(() => new TransactionOutput(Address, new Value(1), hash, zero));
-        Assert.Throws<ArgumentException>(() => new TransactionOutput(Address, new Value(1), inlineDatum: default(Bytes)));
-        Assert.Throws<ArgumentException>(() => new TransactionOutput(Address, new Value(1), inlineDatum: new Bytes("0000".HexToByteArray())));
-        Assert.Throws<ArgumentException>(() => new TransactionOutput(Address, new Value(1), inlineDatum: new Bytes("9f".HexToByteArray())));
         foreach (var script in new[] { "00", "82044100", "83014100", "820100", "8200820404" + "00" })
-            Assert.Throws<ArgumentException>(() => new TransactionOutput(Address, new Value(1), scriptRef: new Bytes(script.HexToByteArray())));
-        var payload = "d87980".HexToByteArray();
-        var output = new TransactionOutput(Address, new Value(1), inlineDatum: new Bytes(payload));
-        payload[0] = 0;
-        Assert.Equal("d87980", output.InlineDatum.ToString());
+            Assert.Throws<FormatException>(() => Reference(script));
+        Assert.Throws<ArgumentNullException>(() => new ScriptRef(null!));
+        var output = new TransactionOutput(Address, new Value(1), inlineDatum: PlutusData.Constr(0));
+        Assert.Equal("d87980", output.InlineDatum!.ToBytes().ToStringHex());
         Assert.NotEqual(output, new TransactionOutput(Address, new Value(1)));
     }
 
@@ -274,7 +286,7 @@ public class OutputPayloadTests
             { [policy] = new Assets(new Dictionary<Bytes, ulong> { [name] = quantity }) }));
         var expected = new[]
         {
-            new TransactionOutput(new Bytes(datumAddress.HexToByteArray()), Token(1599010, 12), inlineDatum: new Bytes(inlineDatum.HexToByteArray())),
+            new TransactionOutput(new Bytes(datumAddress.HexToByteArray()), Token(1599010, 12), inlineDatum: PlutusData.FromBytes(inlineDatum.HexToByteArray())),
             new TransactionOutput(new Bytes(changeAddress.HexToByteArray()), 6786790345),
             new TransactionOutput(new Bytes(changeAddress.HexToByteArray()), Token(2706249, 605))
         };

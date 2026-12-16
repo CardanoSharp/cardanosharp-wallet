@@ -8,14 +8,20 @@ namespace CardanoSharp.Wallet.Cbor
 {
     public sealed class TransactionWitnessSetCodec : ICborCodec<TransactionWitnessSet>
     {
+        private static readonly (ulong Key, Language Language)[] ScriptFields = { (3, Language.PlutusV1), (6, Language.PlutusV2), (7, Language.PlutusV3) };
+
         public static TransactionWitnessSetCodec Instance { get; } = new TransactionWitnessSetCodec();
 
         public TransactionWitnessSet Read(CborReader reader)
         {
             reader.ReadStartMap();
-            var items = new Dictionary<ulong, Bytes>();
             List<VKeyWitness>? vKeys = null;
             List<BootstrapWitness>? bootstraps = null;
+            List<NativeScript>? nativeScripts = null;
+            List<PlutusScript>? plutusScripts = null;
+            List<PlutusData>? datums = null;
+            Bytes? datumsOriginal = null;
+            Redeemers? redeemers = null;
             var keys = new HashSet<ulong>();
             while (reader.PeekState() != CborReaderState.EndMap)
             {
@@ -23,47 +29,55 @@ namespace CardanoSharp.Wallet.Cbor
                 if (!keys.Add(key)) throw new FormatException("Duplicate witness set field.");
                 switch (key)
                 {
-                    case 0: vKeys = ReadWitnesses(reader, ReadVKeyWitness); break;
-                    case 2: bootstraps = ReadWitnesses(reader, ReadBootstrapWitness); break;
-                    case 1:
+                    case 0: vKeys = ReadSet(reader, ReadVKeyWitness); break;
+                    case 1: nativeScripts = ReadSet(reader, NativeScriptCodec.Instance.Read); break;
+                    case 2: bootstraps = ReadSet(reader, ReadBootstrapWitness); break;
                     case 3:
-                    case 4:
-                    case 5:
                     case 6:
-                    case 7: items[key] = new Bytes(reader.ReadEncodedValue().ToArray()); break;
+                    case 7:
+                        var language = ScriptFields.First(x => x.Key == key).Language;
+                        (plutusScripts ??= new List<PlutusScript>()).AddRange(ReadSet(reader, r => PlutusScript.FromRawBytes(language, r.ReadByteString())));
+                        break;
+                    case 4:
+                        var encoded = reader.ReadEncodedValue().ToArray();
+                        var inner = new CborReader(encoded, CborConformanceMode.Lax);
+                        datums = ReadSet(inner, PlutusDataCodec.Instance.Read);
+                        if (inner.BytesRemaining != 0) throw new FormatException("Plutus data field is not one complete CBOR item.");
+                        datumsOriginal = new Bytes(encoded);
+                        break;
+                    case 5: redeemers = RedeemersCodec.Instance.Read(reader); break;
                     default: throw new FormatException("Unsupported witness set field: " + key);
                 }
             }
             reader.ReadEndMap();
-            Bytes? Item(ulong key) => items.TryGetValue(key, out var value) ? value : (Bytes?)null;
             return new TransactionWitnessSet
             {
                 VKeyWitnesses = vKeys,
+                NativeScripts = nativeScripts,
                 BootstrapWitnesses = bootstraps,
-                NativeScripts = Item(1),
-                PlutusV1Scripts = Item(3),
-                PlutusData = Item(4),
-                Redeemers = Item(5),
-                PlutusV2Scripts = Item(6),
-                PlutusV3Scripts = Item(7)
-            };
+                PlutusScripts = plutusScripts?.OrderBy(x => x.Language).ToList(),
+                PlutusData = datums,
+                Redeemers = redeemers
+            }.WithPlutusDataOriginal(datumsOriginal);
         }
 
         public void Write(CborWriter writer, TransactionWitnessSet value)
         {
-            var fields = new (ulong Key, bool Present, Action Write)[]
+            var scripts = value.PlutusScripts ?? Array.Empty<PlutusScript>();
+            var fields = new List<(ulong Key, Action Write)>();
+            if (value.VKeyWitnesses?.Count > 0) fields.Add((0, () => WriteSet(writer, value.VKeyWitnesses, x => WriteVKeyWitness(writer, x))));
+            if (value.NativeScripts?.Count > 0) fields.Add((1, () => WriteSet(writer, value.NativeScripts, x => NativeScriptCodec.Instance.Write(writer, x))));
+            if (value.BootstrapWitnesses?.Count > 0) fields.Add((2, () => WriteSet(writer, value.BootstrapWitnesses, x => WriteBootstrapWitness(writer, x))));
+            foreach (var (key, language) in ScriptFields)
             {
-                (0, value.VKeyWitnesses != null, () => TransactionBodyCodec.WriteSet(writer, value.VKeyWitnesses!, x => WriteVKeyWitness(writer, x))),
-                (1, value.NativeScripts.HasValue, () => writer.WriteEncodedValue(value.NativeScripts!.Value.ToArray())),
-                (2, value.BootstrapWitnesses != null, () => TransactionBodyCodec.WriteSet(writer, value.BootstrapWitnesses!, x => WriteBootstrapWitness(writer, x))),
-                (3, value.PlutusV1Scripts.HasValue, () => writer.WriteEncodedValue(value.PlutusV1Scripts!.Value.ToArray())),
-                (6, value.PlutusV2Scripts.HasValue, () => writer.WriteEncodedValue(value.PlutusV2Scripts!.Value.ToArray())),
-                (7, value.PlutusV3Scripts.HasValue, () => writer.WriteEncodedValue(value.PlutusV3Scripts!.Value.ToArray())),
-                (4, value.PlutusData.HasValue, () => writer.WriteEncodedValue(value.PlutusData!.Value.ToArray())),
-                (5, value.Redeemers.HasValue, () => writer.WriteEncodedValue(value.Redeemers!.Value.ToArray()))
-            };
-            writer.WriteStartMap(fields.Count(x => x.Present));
-            foreach (var field in fields.Where(x => x.Present))
+                var ofLanguage = scripts.Where(x => x.Language == language).ToList();
+                if (ofLanguage.Count > 0) fields.Add((key, () => WriteSet(writer, ofLanguage, x => writer.WriteByteString(x.Bytes.ToArray()))));
+            }
+            if (value.PlutusDataOriginal.HasValue) fields.Add((4, () => writer.WriteEncodedValue(value.PlutusDataOriginal.Value.ToArray())));
+            else if (value.PlutusData?.Count > 0) fields.Add((4, () => WriteDatums(writer, value.PlutusData)));
+            if (value.Redeemers != null && (value.Redeemers.Count > 0 || value.Redeemers.Original.HasValue)) fields.Add((5, () => RedeemersCodec.Instance.Write(writer, value.Redeemers)));
+            writer.WriteStartMap(fields.Count);
+            foreach (var field in fields)
             {
                 writer.WriteUInt64(field.Key);
                 field.Write();
@@ -71,15 +85,29 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndMap();
         }
 
-        private static List<T> ReadWitnesses<T>(CborReader reader, Func<CborReader, T> read)
+        private static List<T> ReadSet<T>(CborReader reader, Func<CborReader, T> read)
         {
-            TransactionBodyCodec.ReadSetTag(reader);
+            if (reader.PeekState() == CborReaderState.Tag && reader.ReadTag() != (CborTag)258)
+                throw new FormatException("Expected set tag 258.");
             reader.ReadStartArray();
             var result = new List<T>();
             while (reader.PeekState() != CborReaderState.EndArray) result.Add(read(reader));
             reader.ReadEndArray();
-            if (result.Count == 0) throw new FormatException("Witness set field must be non-empty when present.");
             return result;
+        }
+
+        private static void WriteSet<T>(CborWriter writer, IReadOnlyList<T> values, Action<T> write)
+        {
+            writer.WriteTag((CborTag)258);
+            writer.WriteStartArray(values.Count);
+            foreach (var value in values) write(value);
+            writer.WriteEndArray();
+        }
+
+        private static void WriteDatums(CborWriter writer, IReadOnlyList<PlutusData> datums)
+        {
+            writer.WriteTag((CborTag)258);
+            PlutusDataCodec.Instance.Write(writer, PlutusData.List(datums.ToArray()));
         }
 
         private static VKeyWitness ReadVKeyWitness(CborReader reader)
@@ -115,6 +143,15 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteByteString(witness.ChainCode.ToArray());
             writer.WriteByteString(witness.Attributes.ToArray());
             writer.WriteEndArray();
+        }
+    }
+
+    internal static class TransactionWitnessSetOriginals
+    {
+        internal static TransactionWitnessSet WithPlutusDataOriginal(this TransactionWitnessSet set, Bytes? original)
+        {
+            set.PlutusDataOriginal = original;
+            return set;
         }
     }
 }

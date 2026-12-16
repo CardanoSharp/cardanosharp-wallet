@@ -96,11 +96,11 @@ public class EnvelopeWitnessTests
             var fields = MapFields(bytes);
             var languages = expected.GetProperty("languages").EnumerateArray().Select(x => x.GetInt32()).ToArray();
             Assert.Equal(new ulong[] { 0 }.Concat(new[] { (0, 3UL), (1, 6UL), (2, 7UL) }.Where(x => languages.Contains(x.Item1)).Select(x => x.Item2)).Concat(new ulong[] { 4, 5 }), fields.Keys);
-            Assert.Equal(fields[4], decoded.Value.PlutusData.ToString());
-            Assert.Equal(fields[5], decoded.Value.Redeemers.ToString());
-            Assert.Equal(fields.TryGetValue(3, out var v1) ? v1 : null, decoded.Value.PlutusV1Scripts?.ToString());
-            Assert.Equal(fields.TryGetValue(6, out var v2) ? v2 : null, decoded.Value.PlutusV2Scripts?.ToString());
-            Assert.Equal(fields.TryGetValue(7, out var v3) ? v3 : null, decoded.Value.PlutusV3Scripts?.ToString());
+            Assert.Equal("d901029f01ff", fields[4]);
+            Assert.Equal(new PlutusData[] { PlutusData.Integer(1) }, decoded.Value.PlutusData);
+            Assert.Equal(fields[5], decoded.Value.Redeemers!.ToBytes().ToStringHex());
+            Assert.Equal(languages.OrderBy(x => x), (decoded.Value.PlutusScripts ?? Array.Empty<PlutusScript>()).Select(x => (int)x.Language));
+            Assert.All(decoded.Value.PlutusScripts ?? Array.Empty<PlutusScript>(), x => Assert.Equal("4d01000033222220051200120011", x.Bytes.ToString()));
             Assert.Null(decoded.Value.NativeScripts);
             Assert.Equal(bytes, decoded.ToBytes().ToStringHex());
             Assert.Equal(bytes, decoded.Value.ToBytes().ToStringHex());
@@ -134,10 +134,22 @@ public class EnvelopeWitnessTests
     }
 
     [Theory]
-    [InlineData("vkeysEmptyUntagged", true)]
-    [InlineData("vkeysEmptyTagged", true)]
-    [InlineData("bootstrapsEmptyUntagged", true)]
-    [InlineData("bootstrapsEmptyTagged", true)]
+    [InlineData("vkeysEmptyUntagged")]
+    [InlineData("vkeysEmptyTagged")]
+    [InlineData("bootstrapsEmptyUntagged")]
+    [InlineData("bootstrapsEmptyTagged")]
+    public void EmptyWitnessFieldsAreAcceptedAndKeepTheirBytes(string name)
+    {
+        var expected = Manifest("witnessVariants").GetProperty(name);
+        Assert.NotEqual("rejected", expected.GetProperty("csl").GetString());
+        var input = expected.GetProperty("input").GetString();
+        var decoded = TransactionWitnessSet.FromBytes(input.HexToByteArray());
+        Assert.Empty((System.Collections.IEnumerable?)decoded.Value.VKeyWitnesses ?? decoded.Value.BootstrapWitnesses!);
+        Assert.Equal(input, decoded.ToBytes().ToStringHex());
+        Assert.Equal("a0", decoded.Value.ToBytes().ToStringHex());
+    }
+
+    [Theory]
     [InlineData("vkeysTag259", false)]
     [InlineData("bootstrapsTag259", false)]
     [InlineData("unknownKey8", false)]
@@ -271,10 +283,11 @@ public class EnvelopeWitnessTests
         Assert.Throws<ArgumentException>(() => new VKeyWitness(Repeat(1, 31), Repeat(1, 64)));
         Assert.Throws<ArgumentException>(() => new VKeyWitness(Repeat(1, 32), Repeat(1, 63)));
         Assert.Throws<ArgumentException>(() => new BootstrapWitness(Repeat(1, 32), Repeat(1, 64), Repeat(1, 31), Repeat(1, 1)));
-        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { VKeyWitnesses = Array.Empty<VKeyWitness>() });
-        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { BootstrapWitnesses = Array.Empty<BootstrapWitness>() });
-        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { Redeemers = HexBytes("8080") });
-        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { NativeScripts = default(Bytes) });
+        Assert.Equal("a0", new TransactionWitnessSet { VKeyWitnesses = Array.Empty<VKeyWitness>(), BootstrapWitnesses = Array.Empty<BootstrapWitness>() }.ToBytes().ToStringHex());
+        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { VKeyWitnesses = new VKeyWitness[] { null! } });
+        var spend = new KeyValuePair<RedeemerKey, Redeemer>(new RedeemerKey(RedeemerTag.Spend, 0), new Redeemer(PlutusData.Integer(1), new ExUnits(1, 1)));
+        Assert.Throws<ArgumentException>(() => new Redeemers(new[] { spend, spend }));
+        Assert.Throws<ArgumentException>(() => new TransactionWitnessSet { NativeScripts = new NativeScript[] { null! } });
 
         var set = new TransactionWitnessSet { VKeyWitnesses = new[] { FakeVKeyWitness(1), FakeVKeyWitness(1), FakeVKeyWitness(2) } };
         Assert.Equal(new[] { FakeVKeyWitness(1), FakeVKeyWitness(2) }, set.VKeyWitnesses);

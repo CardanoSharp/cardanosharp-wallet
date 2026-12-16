@@ -40,17 +40,27 @@ namespace CardanoSharp.Wallet.Models.Ledger
     public sealed record TransactionWitnessSet
     {
         private IReadOnlyList<VKeyWitness>? vKeyWitnesses;
+        private IReadOnlyList<NativeScript>? nativeScripts;
         private IReadOnlyList<BootstrapWitness>? bootstrapWitnesses;
-        private Bytes? nativeScripts, plutusV1Scripts, plutusData, redeemers, plutusV2Scripts, plutusV3Scripts;
+        private IReadOnlyList<PlutusScript>? plutusScripts;
+        private IReadOnlyList<PlutusData>? plutusData;
 
-        public IReadOnlyList<VKeyWitness>? VKeyWitnesses { get => vKeyWitnesses; init => vKeyWitnesses = WitnessSet(value, nameof(VKeyWitnesses)); }
-        public IReadOnlyList<BootstrapWitness>? BootstrapWitnesses { get => bootstrapWitnesses; init => bootstrapWitnesses = WitnessSet(value, nameof(BootstrapWitnesses)); }
-        public Bytes? NativeScripts { get => nativeScripts; init => nativeScripts = Item(value, nameof(NativeScripts)); }
-        public Bytes? PlutusV1Scripts { get => plutusV1Scripts; init => plutusV1Scripts = Item(value, nameof(PlutusV1Scripts)); }
-        public Bytes? PlutusData { get => plutusData; init => plutusData = Item(value, nameof(PlutusData)); }
-        public Bytes? Redeemers { get => redeemers; init => redeemers = Item(value, nameof(Redeemers)); }
-        public Bytes? PlutusV2Scripts { get => plutusV2Scripts; init => plutusV2Scripts = Item(value, nameof(PlutusV2Scripts)); }
-        public Bytes? PlutusV3Scripts { get => plutusV3Scripts; init => plutusV3Scripts = Item(value, nameof(PlutusV3Scripts)); }
+        public IReadOnlyList<VKeyWitness>? VKeyWitnesses { get => vKeyWitnesses; init => vKeyWitnesses = Distinct(value, x => x, nameof(VKeyWitnesses)); }
+        public IReadOnlyList<NativeScript>? NativeScripts { get => nativeScripts; init => nativeScripts = Distinct(value, x => x.Hash(), nameof(NativeScripts)); }
+        public IReadOnlyList<BootstrapWitness>? BootstrapWitnesses { get => bootstrapWitnesses; init => bootstrapWitnesses = Distinct(value, x => x, nameof(BootstrapWitnesses)); }
+        public IReadOnlyList<PlutusScript>? PlutusScripts { get => plutusScripts; init => plutusScripts = Distinct(value, x => x, nameof(PlutusScripts)); }
+        public IReadOnlyList<PlutusData>? PlutusData
+        {
+            get => plutusData;
+            init
+            {
+                plutusData = Distinct(value, x => x.Hash(), nameof(PlutusData));
+                PlutusDataOriginal = null;
+            }
+        }
+        public Redeemers? Redeemers { get; init; }
+
+        internal Bytes? PlutusDataOriginal { get; set; }
 
         public static KeepRaw<TransactionWitnessSet> FromBytes(byte[] bytes, ICborCodec<TransactionWitnessSet>? codec = null) =>
             CborEncoding.FromBytes(bytes, codec ?? TransactionWitnessSetCodec.Instance);
@@ -59,9 +69,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
             new KeepRaw<TransactionWitnessSet>(this, codec ?? TransactionWitnessSetCodec.Instance).ToBytes();
 
         public bool Equals(TransactionWitnessSet? other) => other != null &&
-            SameItems(VKeyWitnesses, other.VKeyWitnesses) && SameItems(BootstrapWitnesses, other.BootstrapWitnesses) &&
-            NativeScripts == other.NativeScripts && PlutusV1Scripts == other.PlutusV1Scripts && PlutusData == other.PlutusData &&
-            Redeemers == other.Redeemers && PlutusV2Scripts == other.PlutusV2Scripts && PlutusV3Scripts == other.PlutusV3Scripts;
+            SameItems(VKeyWitnesses, other.VKeyWitnesses) && SameItems(NativeScripts, other.NativeScripts) &&
+            SameItems(BootstrapWitnesses, other.BootstrapWitnesses) && SameItems(PlutusScripts, other.PlutusScripts) &&
+            SameItems(PlutusData, other.PlutusData) && Equals(Redeemers, other.Redeemers);
 
         public override int GetHashCode()
         {
@@ -69,28 +79,22 @@ namespace CardanoSharp.Wallet.Models.Ledger
             {
                 var hash = 17;
                 foreach (var witness in VKeyWitnesses ?? Array.Empty<VKeyWitness>()) hash = hash * 397 ^ witness.GetHashCode();
+                foreach (var script in NativeScripts ?? Array.Empty<NativeScript>()) hash = hash * 397 ^ script.GetHashCode();
                 foreach (var witness in BootstrapWitnesses ?? Array.Empty<BootstrapWitness>()) hash = hash * 397 ^ witness.GetHashCode();
-                foreach (var item in new[] { NativeScripts, PlutusV1Scripts, PlutusData, Redeemers, PlutusV2Scripts, PlutusV3Scripts })
-                    hash = hash * 397 ^ item.GetHashCode();
-                return hash;
+                foreach (var script in PlutusScripts ?? Array.Empty<PlutusScript>()) hash = hash * 397 ^ script.GetHashCode();
+                foreach (var datum in PlutusData ?? Array.Empty<PlutusData>()) hash = hash * 397 ^ datum.GetHashCode();
+                return hash * 397 ^ (Redeemers?.GetHashCode() ?? 0);
             }
         }
 
-        private static IReadOnlyList<T>? WitnessSet<T>(IEnumerable<T>? witnesses, string name) where T : class
+        private static IReadOnlyList<T>? Distinct<T, TKey>(IEnumerable<T>? items, Func<T, TKey> key, string name) where T : class
         {
-            if (witnesses == null) return null;
-            var array = witnesses.ToArray();
+            if (items == null) return null;
+            var array = items.ToArray();
             if (array.Any(x => x == null)) throw new ArgumentException(name + " must contain non-null values.", name);
-            var seen = new HashSet<T>();
-            var result = array.Where(x => seen.Add(x)).ToArray();
-            if (result.Length == 0) throw new ArgumentException(name + " must be null or non-empty.", name);
-            return new ReadOnlyCollection<T>(result);
+            var seen = new HashSet<TKey>();
+            return new ReadOnlyCollection<T>(array.Where(x => seen.Add(key(x))).ToArray());
         }
-
-        private static Bytes? Item(Bytes? value, string name) =>
-            value.HasValue && !OutputPayload.IsSingleItem(value.Value)
-                ? throw new ArgumentException(name + " must be one complete CBOR item.", name)
-                : value;
 
         private static bool SameItems<T>(IEnumerable<T>? left, IEnumerable<T>? right) =>
             left == null || right == null ? left == null && right == null : left.SequenceEqual(right);

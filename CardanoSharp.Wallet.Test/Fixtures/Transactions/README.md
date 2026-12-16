@@ -108,19 +108,21 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
 - Mint with a zero quantity, an empty asset map, a repeated policy, or an
   amount outside Int64.
 - Donation of zero.
-- Present-empty witness fields 0 and 2. CSL re-encodes an empty vkey field as
-  the map header `a1` with no entry, which is not valid CBOR.
 - A bootstrap chain code that is not 32 bytes.
 - A four-item envelope whose third item is not a boolean, and a five-item
   envelope.
 
 Constructed values follow CSL's construction instead: later duplicates in
 inputs, collateral, reference inputs, required signers and witness sets are dropped,
-as CSL's `add` does. Empty collections are refused, because an absent field is
-`null`.
+as CSL's `add` does. Empty body collections are refused, because an absent
+field is `null`.
 
-Witness duplicates are tolerated on decode in both CSL and the ledger before
-protocol version 12; the original bytes are kept.
+Witness-set fields 0-7 decode tolerantly, following the 2026-12-16 decision
+recorded in `../Plutus/README.md`: an optional tag 258, an empty field
+accepted, later duplicates dropped from the model and the original bytes kept.
+A present-empty field 0 or 2 is therefore accepted; CSL re-encodes an empty
+vkey field as the map header `a1` with no entry, which is not valid CBOR, and
+v6 writes no field instead.
 
 ## Envelopes
 
