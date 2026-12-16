@@ -224,7 +224,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             return new ReadOnlyDictionary<Bytes, ulong>(map);
         }
 
-        internal static bool IsRewardAccount(Bytes account) => account.Length == 29 && account.ToArray()[0] >> 4 is 0xE or 0xF;
+        internal static bool IsRewardAccount(Bytes account) => account.Length == 29 && (account.ToArray()[0] & 0xEE) == 0xE0;
 
         private static bool SameEntries(IReadOnlyDictionary<Bytes, ulong>? left, IReadOnlyDictionary<Bytes, ulong>? right) =>
             left == null || right == null ? left == right : left.SequenceEqual(right);

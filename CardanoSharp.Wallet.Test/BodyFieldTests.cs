@@ -268,6 +268,8 @@ public class BodyFieldTests
     [InlineData("mintShortPolicy", false)]
     [InlineData("mintLongAssetName", false)]
     [InlineData("networkIdTwo", false)]
+    [InlineData("withdrawalsReservedNetwork", true)]
+    [InlineData("withdrawalsScriptReservedNetwork", true)]
     [InlineData("donationZero", true)]
     [InlineData("donationNegative", false)]
     public void FieldVariantsOutsideTheLedgerDomainAreRejected(string name, bool cslAccepts)
@@ -281,6 +283,12 @@ public class BodyFieldTests
         var empty = new TransactionBody(Array.Empty<KeepRaw<TransactionInput>>(), Array.Empty<KeepRaw<TransactionOutput>>(), 0);
         Assert.Throws<ArgumentException>(() => empty with { Withdrawals = new Dictionary<Bytes, ulong>() });
         Assert.Throws<ArgumentException>(() => empty with { Withdrawals = WithdrawalsOf((new Bytes(new byte[] { 0x60 }.Concat(KeyHash(9).ToArray()).ToArray()), 1)) });
+        var headers = Enumerable.Range(0, 256).Where(h =>
+        {
+            try { _ = empty with { Withdrawals = WithdrawalsOf((new Bytes(new[] { (byte)h }.Concat(KeyHash(9).ToArray()).ToArray()), 1)) }; return true; }
+            catch (ArgumentException) { return false; }
+        });
+        Assert.Equal(new[] { 0xe0, 0xe1, 0xf0, 0xf1 }, headers);
         Assert.Throws<ArgumentException>(() => empty with { Collateral = Array.Empty<KeepRaw<TransactionInput>>() });
         Assert.Throws<ArgumentException>(() => empty with { ReferenceInputs = Array.Empty<KeepRaw<TransactionInput>>() });
         Assert.Throws<ArgumentException>(() => empty with { RequiredSigners = Array.Empty<Bytes>() });

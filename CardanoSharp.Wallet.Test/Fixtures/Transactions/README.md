@@ -28,6 +28,8 @@ Source pins: Emurgo/cardano-serialization-lib
   rejection from protocol version 9 for sets and maps.
 - `ledger-Mary-Value.hs`: mint is nonzero Int64 in non-empty maps without
   duplicates from protocol version 9.
+- `ledger-core-Address.hs`: reward-account header check
+  (`headerIsAccountAddress`).
 - `ledger-Alonzo-TxWits.hs`: witness fields 0 and 2 non-empty when present,
   duplicates tolerated before protocol version 12.
 
@@ -100,6 +102,9 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
   drops later duplicates. Key 0 inputs keep the 02b2 decision (CSL: later
   duplicates dropped), although the ledger rejects those too; see the open
   question in the PR.
+- Withdrawal keys whose header has reserved network bits set (`e2`, `ff`).
+  CSL checks only the address type; the ledger's `headerIsAccountAddress`
+  (`ledger-core-Address.hs`) allows only `e0`, `e1`, `f0` and `f1`.
 - Mint with a zero quantity, an empty asset map, a repeated policy, or an
   amount outside Int64.
 - Donation of zero.

@@ -172,6 +172,8 @@ const variants = {
     withdrawalsDuplicate: decodeCase(base('05', 'a2' + account9 + '01' + account9 + '02')),
     withdrawalsEnterpriseKey: decodeCase(base('05', 'a1581d60' + fakeKeyHash(9).to_hex() + '01')),
     withdrawalsShortKey: decodeCase(base('05', 'a1581ce0' + fakeKeyHash(9).to_hex().slice(2) + '01')),
+    withdrawalsReservedNetwork: decodeCase(base('05', 'a1581de2' + fakeKeyHash(9).to_hex() + '01')),
+    withdrawalsScriptReservedNetwork: decodeCase(base('05', 'a1581dff' + fakeKeyHash(9).to_hex() + '01')),
     withdrawalsNegative: decodeCase(base('05', 'a1' + account9 + '20')),
     mintWireOrder: decodeCase(base('09', 'a2' + policy3 + 'a2420101' + '01' + '4102' + '20' + policy2 + 'a1' + '40' + '3b7fffffffffffffff')),
     mintInt64Max: decodeCase(base('09', 'a1' + policy3 + 'a1' + '40' + '1b7fffffffffffffff')),

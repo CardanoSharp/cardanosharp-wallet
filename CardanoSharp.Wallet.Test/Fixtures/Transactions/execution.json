@@ -1,7 +1,7 @@
 {
   "package": "@emurgo/cardano-serialization-lib-nodejs",
   "version": "17.0.0",
-  "runDate": "2026-12-16T17:27:51.805Z",
+  "runDate": "2026-12-16T18:17:02.379Z",
   "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
   "ledgerCommit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
   "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
@@ -804,6 +804,56 @@
       "input": "a400800180020005a1581ce0efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
       "csl": "rejected"
     },
+    "withdrawalsReservedNetwork": {
+      "input": "a400800180020005a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "a400d90102800180020005a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "fields": {
+        "withdrawals": [
+          [
+            "e209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "6268b86d56cf5ff20b1b0d5f5d73821a85ea569a03cfedebe86999984d0c182b",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a1581de209efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401"
+    },
+    "withdrawalsScriptReservedNetwork": {
+      "input": "a400800180020005a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "csl": "a400d90102800180020005a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401",
+      "fields": {
+        "withdrawals": [
+          [
+            "ff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164",
+            "1"
+          ]
+        ],
+        "validityIntervalStart": null,
+        "mint": null,
+        "collateral": null,
+        "requiredSigners": null,
+        "networkId": null,
+        "collateralReturn": null,
+        "totalCollateral": null,
+        "referenceInputs": null,
+        "currentTreasuryValue": null,
+        "donation": null
+      },
+      "inputHash": "8ea79fb92c91041298119453b4574d8d9b377e48cf55110f3c94cc2d13caff20",
+      "editedFee": "1",
+      "editedBody": "a400d90102800180020105a1581dff09efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16401"
+    },
     "withdrawalsNegative": {
       "input": "a400800180020005a1581de009efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee16420",
       "csl": "rejected"
@@ -1557,9 +1607,10 @@
     "ReferenceSources/ledger-Alonzo-TxWits.hs": "314b9e24ca85ebf1aba89a4c7bd83a729932c37fdf3414c61838c67cb82c39e7",
     "ReferenceSources/ledger-Binary-Decoder.hs": "2547110ebe97695f6fb9d6765e2ae41058f854ccb419c626f4f2ef7170e6e9b0",
     "ReferenceSources/ledger-Conway-TxBody.hs": "f5658b72cfd6bb5bcff94122c8c5a28bb5000f66c64dfbc48c21657713bd84a9",
+    "ReferenceSources/ledger-core-Address.hs": "5c9942443595ed2f5c8db88e46505fc4e4ff475bdbfc9e7a208e4936de83cda6",
     "ReferenceSources/ledger-Mary-Value.hs": "e982f4e74ba5bcd252701f2e8ff17f3d15424da68326aade5055325352c4953b",
     "Notices/cardano-ledger-Apache-2.0.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
     "Notices/cardano-ledger-NOTICE.txt": "58721f8b6ca67f0fcbe1cd739b384fec3126a35f7d79951aedaa2bc3863a3162"
   },
-  "generatorSha256": "fb362b401db550057d7a5326ccb2f8a44a17d4cebfea849cc0ed7f4e3d360ec7"
+  "generatorSha256": "1e78a361a1cc8bd9d73d810f8cc04b7869e6e76e83de9a3be41ffbf90575686b"
 }
