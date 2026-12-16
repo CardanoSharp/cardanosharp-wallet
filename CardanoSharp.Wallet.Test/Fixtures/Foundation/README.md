@@ -69,7 +69,9 @@ The two CSL `fixed_tx.rs` cases retain their exact full envelopes and body liter
 Their C# ports test only the original-body wrapper boundary through an explicit
 fee-projection codec, which skips deferred fields. They assert the original body,
 its independently executed CSL hash, and the extracted envelope boundary. The
-built-in body codec still rejects their unsupported keys. This earns no semantic
+built-in body codec now decodes both bodies, including their present-empty
+collateral and required-signer sets, and a rebuild matches CSL's re-encoding,
+which omits those sets. This earns no semantic
 coverage for withdrawals, mint, or collateral in ticket 03. Full envelope and
 witness assertions remain with ticket 04, and signatures remain with ticket 37.
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Formats.Cbor;
 using System.Linq;
+using CardanoSharp.Wallet.Models.Governance;
 using CardanoSharp.Wallet.Models.Ledger;
 
 namespace CardanoSharp.Wallet.Cbor
@@ -23,13 +24,14 @@ namespace CardanoSharp.Wallet.Cbor
             List<Bytes>? requiredSigners = null;
             byte? networkId = null;
             KeepRaw<TransactionOutput>? collateralReturn = null;
+            List<KeepRaw<ProposalProcedure>>? proposals = null;
             while (reader.PeekState() != CborReaderState.EndMap)
             {
                 var key = reader.ReadUInt64();
                 if (!keys.Add(key)) throw new FormatException("Duplicate transaction body field.");
                 switch (key)
                 {
-                    case 0: inputs = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value, allowEmpty: true); break;
+                    case 0: inputs = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
@@ -37,8 +39,8 @@ namespace CardanoSharp.Wallet.Cbor
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
                     case 8: validityStart = reader.ReadUInt64(); break;
                     case 9: mint = ReadMint(reader); break;
-                    case 13: collateral = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
-                    case 14: requiredSigners = ReadStrictSet(reader, r => ReadBytes(r, 28), x => x); break;
+                    case 13: collateral = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 14: requiredSigners = ReadSet(reader, r => ReadBytes(r, 28), x => x); break;
                     case 15:
                         var network = reader.ReadUInt64();
                         if (network > 1) throw new FormatException("Network ID must be 0 or 1.");
@@ -46,7 +48,8 @@ namespace CardanoSharp.Wallet.Cbor
                         break;
                     case 16: collateralReturn = CborEncoding.Read(reader, OutputCodec.Instance); break;
                     case 17: totalCollateral = reader.ReadUInt64(); break;
-                    case 18: referenceInputs = ReadStrictSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 18: referenceInputs = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 20: proposals = ReadSet(reader, r => CborEncoding.Read(r, ProposalProcedureCodec.Instance), x => x.Value); break;
                     case 21: treasury = reader.ReadUInt64(); break;
                     case 22:
                         donation = reader.ReadUInt64();
@@ -69,7 +72,8 @@ namespace CardanoSharp.Wallet.Cbor
                 TotalCollateral = totalCollateral,
                 ReferenceInputs = referenceInputs,
                 CurrentTreasuryValue = treasury,
-                Donation = donation
+                Donation = donation,
+                ProposalProcedures = proposals
             };
         }
 
@@ -82,12 +86,13 @@ namespace CardanoSharp.Wallet.Cbor
                 (value.Update != null, 6, () => value.Update!.Write(writer)),
                 (value.ValidityIntervalStart.HasValue, 8, () => writer.WriteUInt64(value.ValidityIntervalStart!.Value)),
                 (value.Mint != null, 9, () => WriteMint(writer, value.Mint!)),
-                (value.Collateral != null, 13, () => WriteSet(writer, value.Collateral!, x => x.Write(writer))),
-                (value.RequiredSigners != null, 14, () => WriteSet(writer, value.RequiredSigners!, x => writer.WriteByteString(x.ToArray()))),
+                (value.Collateral is { Count: > 0 }, 13, () => WriteSet(writer, value.Collateral!, x => x.Write(writer))),
+                (value.RequiredSigners is { Count: > 0 }, 14, () => WriteSet(writer, value.RequiredSigners!, x => writer.WriteByteString(x.ToArray()))),
                 (value.NetworkId.HasValue, 15, () => writer.WriteUInt64(value.NetworkId!.Value)),
                 (value.CollateralReturn != null, 16, () => value.CollateralReturn!.Write(writer)),
                 (value.TotalCollateral.HasValue, 17, () => writer.WriteUInt64(value.TotalCollateral!.Value)),
-                (value.ReferenceInputs != null, 18, () => WriteSet(writer, value.ReferenceInputs!, x => x.Write(writer))),
+                (value.ReferenceInputs is { Count: > 0 }, 18, () => WriteSet(writer, value.ReferenceInputs!, x => x.Write(writer))),
+                (value.ProposalProcedures is { Count: > 0 }, 20, () => WriteSet(writer, value.ProposalProcedures!, x => x.Write(writer))),
                 (value.CurrentTreasuryValue.HasValue, 21, () => writer.WriteUInt64(value.CurrentTreasuryValue!.Value)),
                 (value.Donation.HasValue, 22, () => writer.WriteUInt64(value.Donation!.Value))
             };
@@ -120,7 +125,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static List<T> ReadStrictSet<T, TKey>(CborReader reader, Func<CborReader, T> read, Func<T, TKey> key, bool allowEmpty = false)
+        internal static List<T> ReadSet<T, TKey>(CborReader reader, Func<CborReader, T> read, Func<T, TKey> key)
         {
             ReadSetTag(reader);
             reader.ReadStartArray();
@@ -129,11 +134,9 @@ namespace CardanoSharp.Wallet.Cbor
             while (reader.PeekState() != CborReaderState.EndArray)
             {
                 var item = read(reader);
-                if (!seen.Add(key(item))) throw new FormatException("Duplicate set element.");
-                result.Add(item);
+                if (seen.Add(key(item))) result.Add(item);
             }
             reader.ReadEndArray();
-            if (result.Count == 0 && !allowEmpty) throw new FormatException("Set must be non-empty when present.");
             return result;
         }
 

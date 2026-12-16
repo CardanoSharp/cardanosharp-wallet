@@ -137,7 +137,11 @@ public class ReferenceWrapperTests
         Assert.Equal(hash, HashUtility.Blake2b256(wrapped.ToBytes()).ToStringHex());
         Assert.Equal(bytes, KeepRaw<ulong>.FromBytes(wrapped.ToBytes(), new BodyFeeProjectionCodec()).ToBytes());
         Assert.NotEqual(Fixture(name + ".csl-fresh.body.cbor"), wrapped.ToBytes());
-        Assert.Throws<FormatException>(() => TransactionBody.FromBytes(bytes));
+        var decoded = TransactionBody.FromBytes(bytes);
+        Assert.Equal(bytes, decoded.ToBytes());
+        Assert.Empty(decoded.Value.Collateral);
+        Assert.Empty(decoded.Value.RequiredSigners);
+        Assert.Equal(Fixture(name + ".csl-fresh.body.cbor"), decoded.Value.ToBytes());
     }
 
     [Fact]
