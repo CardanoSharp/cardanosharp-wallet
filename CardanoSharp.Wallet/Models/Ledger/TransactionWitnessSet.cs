@@ -48,7 +48,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public IReadOnlyList<VKeyWitness>? VKeyWitnesses { get => vKeyWitnesses; init => vKeyWitnesses = Distinct(value, x => x, nameof(VKeyWitnesses)); }
         public IReadOnlyList<NativeScript>? NativeScripts { get => nativeScripts; init => nativeScripts = Distinct(value, x => x.Hash(), nameof(NativeScripts)); }
         public IReadOnlyList<BootstrapWitness>? BootstrapWitnesses { get => bootstrapWitnesses; init => bootstrapWitnesses = Distinct(value, x => x, nameof(BootstrapWitnesses)); }
-        public IReadOnlyList<PlutusScript>? PlutusScripts { get => plutusScripts; init => plutusScripts = Distinct(value, x => x, nameof(PlutusScripts)); }
+        public IReadOnlyList<PlutusScript>? PlutusScripts { get => plutusScripts; init => plutusScripts = Distinct(value?.OrderBy(x => x?.Language ?? default), x => x, nameof(PlutusScripts)); }
         public IReadOnlyList<PlutusData>? PlutusData
         {
             get => plutusData;

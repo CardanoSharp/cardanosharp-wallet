@@ -142,6 +142,50 @@ public class PlutusDataCodecTests
     }
 
     [Theory]
+    [InlineData("integerEncodings")]
+    [InlineData("bytesChunking")]
+    [InlineData("constrTagForms")]
+    [InlineData("emptyListEncodings")]
+    [InlineData("listEncodings")]
+    [InlineData("nestedListEncodings")]
+    [InlineData("constrFieldEncodings")]
+    [InlineData("mapEncodings")]
+    public void MapKeysGroupByValueAndListEncodingLikeCsl(string name)
+    {
+        var expected = Data("maps").GetProperty("keyIdentity").GetProperty(name);
+        var input = expected.GetProperty("input").GetString();
+        var map = Assert.IsType<PlutusMap>(Decode(input));
+        Assert.Equal(input, Hex(map.ToBytes()));
+        Assert.Equal(expected.GetProperty("keys").GetInt32(), map.Entries.Count);
+        Assert.Equal(expected.GetProperty("rebuiltMap").GetString(), Hex(new PlutusMap(map.Entries).ToBytes()));
+        Assert.Equal(expected.GetProperty("rebuiltMap").GetString(), Hex(PlutusData.Map(RawPairs(input)).ToBytes()));
+    }
+
+    [Fact]
+    public void MapConstructionRejectsOnlyKeysCslWouldGroup()
+    {
+        var definite = Decode("80");
+        var indefinite = Decode("9fff");
+        Assert.Equal(definite, indefinite);
+        var map = new PlutusMap(new[] { Group(definite, PlutusData.Integer(1)), Group(indefinite, PlutusData.Integer(2)) });
+        Assert.Equal("a280019fff02", Hex(map.ToBytes()));
+        Assert.Throws<ArgumentException>(() => new PlutusMap(new[] { Group(Decode("01"), PlutusData.Integer(1)), Group(Decode("1801"), PlutusData.Integer(2)) }));
+    }
+
+    private static KeyValuePair<PlutusData, IReadOnlyList<PlutusData>> Group(PlutusData key, params PlutusData[] values) => new(key, values);
+
+    private static KeyValuePair<PlutusData, PlutusData>[] RawPairs(string mapHex)
+    {
+        var reader = new System.Formats.Cbor.CborReader(mapHex.HexToByteArray(), System.Formats.Cbor.CborConformanceMode.Lax);
+        reader.ReadStartMap();
+        var pairs = new List<KeyValuePair<PlutusData, PlutusData>>();
+        while (reader.PeekState() != System.Formats.Cbor.CborReaderState.EndMap)
+            pairs.Add(new(PlutusData.FromBytes(reader.ReadEncodedValue().ToArray()), PlutusData.FromBytes(reader.ReadEncodedValue().ToArray())));
+        reader.ReadEndMap();
+        return pairs.ToArray();
+    }
+
+    [Theory]
     [InlineData("constrGeneralFormSmall")]
     [InlineData("constrGeneralFormIndefinite")]
     [InlineData("constrGeneralFormIndefiniteFields")]

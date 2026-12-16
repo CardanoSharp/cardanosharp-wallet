@@ -59,6 +59,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public ulong Alternative { get; }
         public IReadOnlyList<PlutusData> Fields { get; }
 
+        internal bool? DefiniteList { get; set; }
+
         public PlutusConstr(ulong alternative, IEnumerable<PlutusData> fields)
         {
             Alternative = alternative;
@@ -73,6 +75,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
     {
         public IReadOnlyList<PlutusData> Items { get; }
 
+        internal bool? DefiniteList { get; set; }
+
         public PlutusList(IEnumerable<PlutusData> items) => Items = ReadOnly(items, nameof(items));
 
         public bool Equals(PlutusList? other) => other != null && Items.SequenceEqual(other.Items);
@@ -86,7 +90,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public PlutusMap(IEnumerable<KeyValuePair<PlutusData, IReadOnlyList<PlutusData>>> entries)
         {
             if (entries == null) throw new ArgumentNullException(nameof(entries));
-            var keys = new HashSet<PlutusData>();
+            var keys = new HashSet<PlutusData>(MapKeyComparer.Instance);
             var result = new List<KeyValuePair<PlutusData, IReadOnlyList<PlutusData>>>();
             foreach (var entry in entries)
             {
@@ -102,16 +106,18 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public static PlutusMap FromPairs(IEnumerable<KeyValuePair<PlutusData, PlutusData>> pairs)
         {
             if (pairs == null) throw new ArgumentNullException(nameof(pairs));
-            var grouped = new OrderedMap<PlutusData, List<PlutusData>>();
+            var order = new LinkedList<KeyValuePair<PlutusData, List<PlutusData>>>();
+            var groups = new Dictionary<PlutusData, LinkedListNode<KeyValuePair<PlutusData, List<PlutusData>>>>(MapKeyComparer.Instance);
             foreach (var pair in pairs)
             {
                 if (pair.Key == null || pair.Value == null) throw new ArgumentException("Map keys and values must be non-null.", nameof(pairs));
-                if (grouped.TryGetValue(pair.Key, out var values)) grouped.Remove(pair.Key);
-                else values = new List<PlutusData>();
-                values.Add(pair.Value);
-                grouped.Add(pair.Key, values);
+                if (groups.TryGetValue(pair.Key, out var node)) order.Remove(node);
+                else node = new LinkedListNode<KeyValuePair<PlutusData, List<PlutusData>>>(new KeyValuePair<PlutusData, List<PlutusData>>(pair.Key, new List<PlutusData>()));
+                node.Value.Value.Add(pair.Value);
+                order.AddLast(node);
+                groups[pair.Key] = node;
             }
-            return new PlutusMap(grouped.Select(x => new KeyValuePair<PlutusData, IReadOnlyList<PlutusData>>(x.Key, x.Value)));
+            return new PlutusMap(order.Select(x => new KeyValuePair<PlutusData, IReadOnlyList<PlutusData>>(x.Key, x.Value)));
         }
 
         public bool Equals(PlutusMap? other) => other != null && Entries.Count == other.Entries.Count &&
@@ -126,6 +132,24 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 return hash;
             }
         }
+    }
+
+    internal sealed class MapKeyComparer : IEqualityComparer<PlutusData>
+    {
+        public static MapKeyComparer Instance { get; } = new MapKeyComparer();
+
+        public bool Equals(PlutusData? x, PlutusData? y) =>
+            x == null || y == null ? x == null && y == null : x.Equals(y) && SameListEncodings(x, y);
+
+        public int GetHashCode(PlutusData obj) => obj.GetHashCode();
+
+        private static bool SameListEncodings(PlutusData x, PlutusData y) => (x, y) switch
+        {
+            (PlutusList a, PlutusList b) => a.DefiniteList == b.DefiniteList && a.Items.Zip(b.Items, SameListEncodings).All(same => same),
+            (PlutusConstr a, PlutusConstr b) => a.DefiniteList == b.DefiniteList && a.Fields.Zip(b.Fields, SameListEncodings).All(same => same),
+            (PlutusMap a, PlutusMap b) => a.Entries.Zip(b.Entries, (l, r) => SameListEncodings(l.Key, r.Key) && l.Value.Zip(r.Value, SameListEncodings).All(same => same)).All(same => same),
+            _ => true
+        };
     }
 
     public sealed record PlutusInteger : PlutusData

@@ -57,7 +57,8 @@ namespace CardanoSharp.Wallet.Cbor
                     result = ReadMap(reader, source);
                     break;
                 case CborReaderState.StartArray:
-                    result = new PlutusList(ReadItems(reader, source));
+                    var (items, definite) = ReadItems(reader, source);
+                    result = new PlutusList(items) { DefiniteList = definite };
                     break;
                 case CborReaderState.UnsignedInteger:
                     result = new PlutusInteger(reader.ReadUInt64());
@@ -73,15 +74,22 @@ namespace CardanoSharp.Wallet.Cbor
                     throw new FormatException("Plutus data must be a constructor, map, list, integer or bytes.");
             }
             var end = source.Length - reader.BytesRemaining;
-            result.Original = new Bytes(source.Skip(start).Take(end - start).ToArray());
+            result.Original = Slice(source, start, end);
             return result;
+        }
+
+        internal static Bytes Slice(byte[] source, int start, int end)
+        {
+            var slice = new byte[end - start];
+            Buffer.BlockCopy(source, start, slice, 0, slice.Length);
+            return new Bytes(slice);
         }
 
         private static PlutusData ReadTagged(CborReader reader, byte[] source)
         {
             var tag = (ulong)reader.ReadTag();
-            if (tag >= 121 && tag <= 127) return new PlutusConstr(tag - 121, ReadItems(reader, source));
-            if (tag >= 1280 && tag <= 1400) return new PlutusConstr(tag - 1280 + 7, ReadItems(reader, source));
+            if (tag >= 121 && tag <= 127) return Constr(tag - 121, ReadItems(reader, source));
+            if (tag >= 1280 && tag <= 1400) return Constr(tag - 1280 + 7, ReadItems(reader, source));
             if (tag == 102)
             {
                 var length = reader.ReadStartArray();
@@ -89,7 +97,7 @@ namespace CardanoSharp.Wallet.Cbor
                 var alternative = reader.ReadUInt64();
                 var fields = ReadItems(reader, source);
                 reader.ReadEndArray();
-                return new PlutusConstr(alternative, fields);
+                return Constr(alternative, fields);
             }
             if (tag == 2 || tag == 3)
             {
@@ -99,13 +107,16 @@ namespace CardanoSharp.Wallet.Cbor
             throw new FormatException("Unsupported Plutus data tag: " + tag);
         }
 
-        private static List<PlutusData> ReadItems(CborReader reader, byte[] source)
+        private static PlutusConstr Constr(ulong alternative, (List<PlutusData> Items, bool Definite) fields) =>
+            new PlutusConstr(alternative, fields.Items) { DefiniteList = fields.Definite };
+
+        private static (List<PlutusData> Items, bool Definite) ReadItems(CborReader reader, byte[] source)
         {
-            reader.ReadStartArray();
+            var definite = reader.ReadStartArray().HasValue;
             var items = new List<PlutusData>();
             while (reader.PeekState() != CborReaderState.EndArray) items.Add(ReadNode(reader, source));
             reader.ReadEndArray();
-            return items;
+            return (items, definite);
         }
 
         private static PlutusMap ReadMap(CborReader reader, byte[] source)

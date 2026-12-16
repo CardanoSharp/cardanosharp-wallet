@@ -90,6 +90,21 @@ const maps = {
     constrKey: fresh(mapOf([[constr(0, integer(1)), [CSL.PlutusData.new_list(CSL.PlutusList.new())]]])),
     interleaved: { ...decodeDatum(interleavedInput), keys: interleaved.as_map().len(), rebuiltMap: CSL.PlutusData.new_map(interleaved.as_map()).to_hex() }
 };
+const keyIdentity = {};
+for (const [name, input] of Object.entries({
+    integerEncodings: 'a301010202180103',
+    bytesChunking: 'a24100015f4100ff02',
+    constrTagForms: 'a2d8798001d86682008002',
+    emptyListEncodings: 'a280019fff02',
+    listEncodings: 'a28101019f01ff02',
+    nestedListEncodings: 'a2818001819fff02',
+    constrFieldEncodings: 'a2d8798001d8799fff02',
+    mapEncodings: 'a2a001bfff02'
+})) {
+    const d = outcome(() => CSL.PlutusData.from_hex(input));
+    keyIdentity[name] = d === 'rejected' ? { input, csl: 'rejected' } : { input, csl: d.to_hex(), keys: d.as_map().len(), rebuiltMap: CSL.PlutusData.new_map(d.as_map()).to_hex() };
+}
+maps.keyIdentity = keyIdentity;
 
 const variants = {};
 for (const [name, input] of Object.entries({
@@ -206,6 +221,10 @@ for (const [name, input] of Object.entries({
     startNonMinimal: '82041a00000064',
     nOfKAboveUInt32: '8303' + '1b0000000100000000' + '80',
     nOfKNegative: '830320' + '80',
+    nOfKInt64Max: '8303' + '1b7fffffffffffffff' + '80',
+    nOfKInt64Min: '8303' + '3b7fffffffffffffff' + '80',
+    nOfKAboveInt64: '8303' + '1b8000000000000000' + '80',
+    nOfKBelowInt64: '8303' + '3b8000000000000000' + '80',
     pubkeyShortHash: '8200581b' + fakeKeyHash(1).to_hex().slice(2),
     pubkeyThreeItems: '8300' + kh + '00',
     unknownType: '820600',
@@ -372,6 +391,8 @@ for (const [name, input] of Object.entries({
     mapEmpty: 'a0',
     listDuplicate: '83' + '84' + e('00', '00', '01') + '84' + e('01', '00', '02') + '84' + e('00', '00', '03'),
     mapDuplicate: 'a3' + '820000' + '8201820a0b' + '820100' + '8202820a0b' + '820000' + '8203820a0b',
+    listDuplicateUnits: '82' + '84' + e('00', '00', '01', '02', '03') + '84' + e('00', '00', '03', '04', '05'),
+    mapDuplicateUnits: 'a2' + '820000' + '8201820203' + '820000' + '8203820405',
     listTagged: 'd90102' + '81' + '84' + e('00', '00'),
     tag6: '81' + '84' + e('06', '00'),
     indexAboveUInt32: '81' + '84' + e('00', '1b0000000100000000'),

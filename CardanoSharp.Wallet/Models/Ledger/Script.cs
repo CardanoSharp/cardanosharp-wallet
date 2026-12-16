@@ -138,9 +138,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
 
     public sealed record ScriptNOfK : NativeScript
     {
-        public uint N { get; }
+        public long N { get; }
         public IReadOnlyList<NativeScript> Scripts { get; }
-        public ScriptNOfK(uint n, IEnumerable<NativeScript> scripts)
+        public ScriptNOfK(long n, IEnumerable<NativeScript> scripts)
         {
             N = n;
             Scripts = ReadOnly(scripts, nameof(scripts));

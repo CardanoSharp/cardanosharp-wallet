@@ -14,10 +14,16 @@ namespace CardanoSharp.Wallet.Cbor
             var original = reader.ReadEncodedValue().ToArray();
             var inner = new CborReader(original, CborConformanceMode.Lax);
             var entries = new List<KeyValuePair<RedeemerKey, Redeemer>>();
-            var seen = new HashSet<RedeemerKey>();
+            var positions = new Dictionary<RedeemerKey, int>();
             void Add(RedeemerKey key, Redeemer value)
             {
-                if (seen.Add(key)) entries.Add(new KeyValuePair<RedeemerKey, Redeemer>(key, value));
+                var entry = new KeyValuePair<RedeemerKey, Redeemer>(key, value);
+                if (positions.TryGetValue(key, out var position)) entries[position] = entry;
+                else
+                {
+                    positions.Add(key, entries.Count);
+                    entries.Add(entry);
+                }
             }
             switch (inner.PeekState())
             {

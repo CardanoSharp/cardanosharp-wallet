@@ -82,8 +82,8 @@ public class ScriptCodecTests
     [InlineData("startNonMinimal", true)]
     [InlineData("allTaggedList", false)]
     [InlineData("pubkeyThreeItems", false)]
-    [InlineData("nOfKAboveUInt32", false)]
-    [InlineData("nOfKNegative", false)]
+    [InlineData("nOfKAboveInt64", false)]
+    [InlineData("nOfKBelowInt64", false)]
     [InlineData("pubkeyShortHash", false)]
     [InlineData("unknownType", false)]
     [InlineData("startNegative", false)]
@@ -112,7 +112,23 @@ public class ScriptCodecTests
         var variants = Scripts("nativeVariants");
         Assert.NotEqual("rejected", variants.GetProperty("allTaggedList").GetProperty("csl").GetString());
         Assert.NotEqual("rejected", variants.GetProperty("pubkeyThreeItems").GetProperty("csl").GetString());
-        Assert.Equal("rejected", variants.GetProperty("nOfKAboveUInt32").GetProperty("csl").GetString());
+    }
+
+    [Theory]
+    [InlineData("nOfKAboveUInt32", 4294967296L)]
+    [InlineData("nOfKNegative", -1L)]
+    [InlineData("nOfKInt64Max", long.MaxValue)]
+    [InlineData("nOfKInt64Min", long.MinValue)]
+    public void ThresholdsCoverTheLedgerInt64RangeThatCslRejects(string name, long n)
+    {
+        var expected = Scripts("nativeVariants").GetProperty(name);
+        Assert.Equal("rejected", expected.GetProperty("csl").GetString());
+        var input = expected.GetProperty("input").GetString();
+        var decoded = Assert.IsType<ScriptNOfK>(NativeScript.FromBytes(input.HexToByteArray()));
+        Assert.Equal(n, decoded.N);
+        Assert.Empty(decoded.Scripts);
+        Assert.Equal(input, Hex(decoded.ToBytes()));
+        Assert.Equal(input, Hex(new ScriptNOfK(n, Array.Empty<NativeScript>()).ToBytes()));
     }
 
     [Fact]
@@ -250,6 +266,20 @@ public class ScriptCodecTests
         Assert.Equal(new ulong[] { 1, 3, 6, 7 }, MapKeys(set.ToBytes()));
         var decoded = TransactionWitnessSet.FromBytes(set.ToBytes());
         Assert.Equal(new[] { Language.PlutusV1, Language.PlutusV2, Language.PlutusV3 }, decoded.Value.PlutusScripts!.Select(x => x.Language));
+    }
+
+    [Fact]
+    public void ConstructedPlutusScriptsAreOrderedByLanguageLikeDecodedOnes()
+    {
+        var v1 = PlutusScript.FromRawBytes(Language.PlutusV1, new byte[] { 1 });
+        var v3 = PlutusScript.FromRawBytes(Language.PlutusV3, new byte[] { 2 });
+        var v1Again = PlutusScript.FromRawBytes(Language.PlutusV1, new byte[] { 3 });
+        var built = new TransactionWitnessSet { PlutusScripts = new[] { v3, v1, v1Again } };
+        Assert.Equal(new[] { v1, v1Again, v3 }, built.PlutusScripts);
+        var decoded = TransactionWitnessSet.FromBytes(built.ToBytes());
+        Assert.Equal(built.ToBytes(), decoded.ToBytes());
+        Assert.Equal(built, decoded.Value);
+        Assert.Equal(built.GetHashCode(), decoded.Value.GetHashCode());
     }
 
     [Theory]

@@ -47,7 +47,7 @@ namespace CardanoSharp.Wallet.Cbor
                 case ScriptNOfK x:
                     writer.WriteStartArray(3);
                     writer.WriteUInt64(3);
-                    writer.WriteUInt64(x.N);
+                    writer.WriteInt64(x.N);
                     WriteScripts(writer, x.Scripts);
                     break;
                 case TimelockStart x:
@@ -76,7 +76,7 @@ namespace CardanoSharp.Wallet.Cbor
                 case 1: result = new ScriptAll(ReadScripts(reader, source)); break;
                 case 2: result = new ScriptAny(ReadScripts(reader, source)); break;
                 case 3:
-                    var n = checked((uint)reader.ReadUInt64());
+                    var n = reader.ReadInt64();
                     result = new ScriptNOfK(n, ReadScripts(reader, source));
                     break;
                 case 4: result = new TimelockStart(reader.ReadUInt64()); break;
@@ -85,7 +85,7 @@ namespace CardanoSharp.Wallet.Cbor
             }
             reader.ReadEndArray();
             var end = source.Length - reader.BytesRemaining;
-            result.Original = new Bytes(source.Skip(start).Take(end - start).ToArray());
+            result.Original = PlutusDataCodec.Slice(source, start, end);
             return result;
         }
 

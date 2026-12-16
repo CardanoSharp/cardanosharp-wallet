@@ -23,6 +23,8 @@ upstream CRLF line endings):
 - `pallas-primitives-plutus_data.rs`, `pallas-primitives-conway-model.rs`:
   Pallas Plutus data, the Conway witness set (`KeepRaw` native scripts and
   datums, list or map redeemers with a `u32` index).
+- `pallas-primitives-alonzo-model.rs`: Pallas native scripts, with an `i64`
+  `n of k` threshold (line 339).
 - `pallas-traverse-hashes.rs`: `OriginalHash` for `KeepRaw<NativeScript>`
   hashes the raw bytes (line 76).
 - `ledger-conway.cddl`: Conway grammar for `plutus_data`, `native_script`,
@@ -78,7 +80,18 @@ time inside a body. The UTxO port asserts the output's V3 language and hash;
   map with repeated keys by moving the key to the back on each repeat:
   `(A,1),(B,2),(A,3)` rebuilds as `(B,2),(A,1),(A,3)`. ADR 0009 inferred
   first-occurrence order; the `maps` controls in `execution.json` show the
-  executed order, and v6 follows it.
+  executed order, and v6 follows it. The group keeps its first key, so the
+  rebuild writes the first key's bytes once per value
+  (`a301010202180103` rebuilds as `a3020201010103`).
+- **Map keys group the way CSL's `LinkedHashMap` does.** CSL's `PlutusData`
+  equality ignores encoding, but `PlutusList` hashes its `definite_encoding`
+  flag (`csl-protocol_types-plutus-plutus_data.rs` lines 890-895), so a
+  definite and an indefinite list are different keys, including lists nested
+  in a key and a constructor's field list. Integer forms, byte-string
+  chunking, constructor tag forms and map encodings group by value. v6 uses
+  the same identity when grouping and when checking `PlutusMap` keys; a freshly
+  built list matches neither decoded form, as CSL's `None` flag does
+  (`MapKeysGroupByValueAndListEncodingLikeCsl`, `maps.keyIdentity`).
 - **Native scripts hash their original bytes,** as the ledger (`hashScript`)
   and Pallas (`OriginalHash`) do. CSL hashes its re-encoding, so an
   indefinite or non-minimal native script gets a different hash in CSL
@@ -99,12 +112,16 @@ time inside a body. The UTxO port asserts the output's V3 language and hash;
   witness set" (`ledger-conway.cddl` script data hash comment).
 - **Redeemers (key 5)** keep their list or map container bytes until a new
   `Redeemers` value is built; fresh output is a definite CSL map in entry
-  order. For key 5, item 1 is read as: empty accepted, later duplicate keys
-  dropped from the model with the bytes kept. Tag 258 is rejected there,
+  order. Empty containers are accepted (decision item 1). Tag 258 is rejected,
   because key 5 is not a set in CSL, Pallas or the CDDL and none of them
-  accepts a tag. CSL keeps every duplicate entry; Pallas's map form and the
-  ledger before protocol version 12 keep the last. The ledger also rejects
-  empty redeemers in Conway.
+  accepts a tag. A repeated key takes the last data and execution units, in
+  the position of its first entry, as the ledger does before protocol version
+  12: both containers go through `Map.fromList`
+  (`../Transactions/ReferenceSources/ledger-Alonzo-TxWits.hs` lines 566-612,
+  "a duplicate key overwrites the earlier entry"). Pallas's map form also
+  keeps the last; CSL keeps every entry. From protocol version 12 the ledger
+  rejects duplicates, the list form and empty redeemers; that is validation,
+  not decoding.
 - **Bool and option helpers** follow Mesh: `Bool(false)` is constructor 0,
   `Bool(true)` constructor 1, `Some(x)` constructor 0 with one field, `None()`
   constructor 1 with none.
@@ -123,8 +140,10 @@ Each case records CSL's outcome in `execution.json`, and the tests assert it.
   truncates), execution units above Int64.
 - Script references: trailing bytes inside tag 24 (see Decisions).
 
-`n of k` uses a `u32` threshold, as CSL and Pallas do; the CDDL allows any
-int64, so a negative or larger threshold is rejected by v6, CSL and Pallas.
+The other way round, CSL17 rejects `n of k` thresholds outside u32, including
+negative ones, while the CDDL (`n : int64`) and Pallas (`i64`) accept the
+whole Int64 range. v6 reads and writes the threshold as a `long`
+(`ThresholdsCoverTheLedgerInt64RangeThatCslRejects`).
 
 ## Evidence limits
 

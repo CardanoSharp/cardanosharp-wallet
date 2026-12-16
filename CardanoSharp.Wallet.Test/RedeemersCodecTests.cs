@@ -126,14 +126,29 @@ public class RedeemersCodecTests
     [Theory]
     [InlineData("listDuplicate")]
     [InlineData("mapDuplicate")]
-    public void LaterDuplicateKeysAreDroppedFromTheModelAndKeptInTheBytes(string name)
+    public void RepeatedKeysTakeTheLastValueLikeTheLedgerBeforePv12(string name)
     {
         var expected = Section("variants").GetProperty(name);
         var input = expected.GetProperty("input").GetString();
         Assert.Equal(3, expected.GetProperty("entries").GetArrayLength());
         var decoded = Redeemers.FromBytes(input.HexToByteArray());
-        Assert.Equal(new[] { Entry(RedeemerTag.Spend, 0, PlutusData.Integer(1), 10, 11), Entry(RedeemerTag.Mint, 0, PlutusData.Integer(2), 10, 11) }, decoded.Entries);
+        Assert.Equal(new[] { Entry(RedeemerTag.Spend, 0, PlutusData.Integer(3), 10, 11), Entry(RedeemerTag.Mint, 0, PlutusData.Integer(2), 10, 11) }, decoded.Entries);
         Assert.Equal(input, Hex(decoded.ToBytes()));
+    }
+
+    [Theory]
+    [InlineData("listDuplicateUnits")]
+    [InlineData("mapDuplicateUnits")]
+    public void RepeatedKeysTakeTheLastDataAndUnitsTogether(string name)
+    {
+        var expected = Section("variants").GetProperty(name);
+        var input = expected.GetProperty("input").GetString();
+        Assert.Equal(2, expected.GetProperty("entries").GetArrayLength());
+        var decoded = Redeemers.FromBytes(input.HexToByteArray());
+        var spend = Assert.Single(decoded.Entries);
+        Assert.Equal(Entry(RedeemerTag.Spend, 0, PlutusData.Integer(3), 4, 5), spend);
+        Assert.Equal(input, Hex(decoded.ToBytes()));
+        Assert.Equal("a18200008203820405", Hex(new Redeemers(decoded.Entries).ToBytes()));
     }
 
     [Theory]

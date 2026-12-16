@@ -55,7 +55,7 @@ namespace CardanoSharp.Wallet.Cbor
                 VKeyWitnesses = vKeys,
                 NativeScripts = nativeScripts,
                 BootstrapWitnesses = bootstraps,
-                PlutusScripts = plutusScripts?.OrderBy(x => x.Language).ToList(),
+                PlutusScripts = plutusScripts,
                 PlutusData = datums,
                 Redeemers = redeemers
             }.WithPlutusDataOriginal(datumsOriginal);

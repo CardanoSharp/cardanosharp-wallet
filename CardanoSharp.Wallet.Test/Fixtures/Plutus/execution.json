@@ -1,7 +1,7 @@
 {
   "package": "@emurgo/cardano-serialization-lib-nodejs",
   "version": "17.0.0",
-  "runDate": "2026-12-16T19:33:08.296Z",
+  "runDate": "2026-12-16T19:58:08.363Z",
   "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
   "ledgerCommit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
   "pallasCommit": "2b111ca808d259510856d180272a7641d60e9cd2",
@@ -329,6 +329,56 @@
         "rebuilt": "a3414202414101414103",
         "keys": 2,
         "rebuiltMap": "a3414202414101414103"
+      },
+      "keyIdentity": {
+        "integerEncodings": {
+          "input": "a301010202180103",
+          "csl": "a301010202180103",
+          "keys": 2,
+          "rebuiltMap": "a3020201010103"
+        },
+        "bytesChunking": {
+          "input": "a24100015f4100ff02",
+          "csl": "a24100015f4100ff02",
+          "keys": 1,
+          "rebuiltMap": "a2410001410002"
+        },
+        "constrTagForms": {
+          "input": "a2d8798001d86682008002",
+          "csl": "a2d8798001d86682008002",
+          "keys": 1,
+          "rebuiltMap": "a2d8798001d8798002"
+        },
+        "emptyListEncodings": {
+          "input": "a280019fff02",
+          "csl": "a280019fff02",
+          "keys": 2,
+          "rebuiltMap": "a280019fff02"
+        },
+        "listEncodings": {
+          "input": "a28101019f01ff02",
+          "csl": "a28101019f01ff02",
+          "keys": 2,
+          "rebuiltMap": "a28101019f01ff02"
+        },
+        "nestedListEncodings": {
+          "input": "a2818001819fff02",
+          "csl": "a2818001819fff02",
+          "keys": 2,
+          "rebuiltMap": "a2818001819fff02"
+        },
+        "constrFieldEncodings": {
+          "input": "a2d8798001d8799fff02",
+          "csl": "a2d8798001d8799fff02",
+          "keys": 2,
+          "rebuiltMap": "a2d8798001d8799fff02"
+        },
+        "mapEncodings": {
+          "input": "a2a001bfff02",
+          "csl": "a2a001bfff02",
+          "keys": 1,
+          "rebuiltMap": "a2a001a002"
+        }
       }
     },
     "variants": {
@@ -665,6 +715,22 @@
       },
       "nOfKNegative": {
         "input": "83032080",
+        "csl": "rejected"
+      },
+      "nOfKInt64Max": {
+        "input": "83031b7fffffffffffffff80",
+        "csl": "rejected"
+      },
+      "nOfKInt64Min": {
+        "input": "83033b7fffffffffffffff80",
+        "csl": "rejected"
+      },
+      "nOfKAboveInt64": {
+        "input": "83031b800000000000000080",
+        "csl": "rejected"
+      },
+      "nOfKBelowInt64": {
+        "input": "83033b800000000000000080",
         "csl": "rejected"
       },
       "pubkeyShortHash": {
@@ -1050,6 +1116,46 @@
           ]
         ]
       },
+      "listDuplicateUnits": {
+        "input": "828400000182020384000003820405",
+        "csl": "828400000182020384000003820405",
+        "entries": [
+          [
+            0,
+            "0",
+            "01",
+            "2",
+            "3"
+          ],
+          [
+            0,
+            "0",
+            "03",
+            "4",
+            "5"
+          ]
+        ]
+      },
+      "mapDuplicateUnits": {
+        "input": "a282000082018202038200008203820405",
+        "csl": "a282000082018202038200008203820405",
+        "entries": [
+          [
+            0,
+            "0",
+            "01",
+            "2",
+            "3"
+          ],
+          [
+            0,
+            "0",
+            "03",
+            "4",
+            "5"
+          ]
+        ]
+      },
       "listTagged": {
         "input": "d901028184000001820a0b",
         "csl": "rejected"
@@ -1175,10 +1281,11 @@
     "ReferenceSources/ledger-core-Core.hs": "92d93657961f3c8c1061519704e3640844913855e7429eba8e0acd2853aa70e3",
     "ReferenceSources/mesh-data-mesh-aliases.ts": "3b742f0f812a480b72eb56068f67f12ef05c1fea3b24f6636a141fa796972242",
     "ReferenceSources/mesh-data-mesh-primitives.ts": "de60f2b08f3a10c8391ad7f2ab73cfcb91d092d064c9bdb291bf90e93b0d648b",
+    "ReferenceSources/pallas-primitives-alonzo-model.rs": "96ded775352f891839e6bfc3de178b9d9b0abec4186de61cba47c165c31b638b",
     "ReferenceSources/pallas-primitives-conway-model.rs": "589ab8d2c615aa283a7413d0c4f0ce0641055fcf85bfdc7d055060cda25c5def",
     "ReferenceSources/pallas-primitives-plutus_data.rs": "0f318eafe402ee76eba6e9bbf169e17efff75544f5850bd9d8e68e9800558b9e",
     "ReferenceSources/pallas-traverse-hashes.rs": "7a2eff5a8577a361793c2d8754a6a67228b9853a7ec9661fd52305710ea88ecf",
     "Notices/Mesh-Apache-2.0.txt": "062a5f136e8245e1b515fee07655eaa72a9cb332b7e951f36a88338a776e2fba"
   },
-  "generatorSha256": "2147ef5a4ff711581bdcc450b68bb2d0442b916c50bd47d262be5dcb7b2553e2"
+  "generatorSha256": "4d9c02a9e0743ee371fbaa70e7bbf7e4b6b66edb28bab5b9d56180740adbb445"
 }
