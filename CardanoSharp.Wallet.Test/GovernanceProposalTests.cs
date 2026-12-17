@@ -398,6 +398,19 @@ public class GovernanceProposalTests
         Assert.Equal(3UL, treasury.Withdrawals[Reward(0xe1, 1)]);
     }
 
+    [Fact]
+    public void CredentialKindsAreClosedToOtherAssemblies()
+    {
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        var abstractMembers = typeof(Credential).GetProperties(flags).Select(x => x.GetMethod!).Where(x => x.IsAbstract).ToList();
+        Assert.NotEmpty(abstractMembers);
+        Assert.All(abstractMembers, x => Assert.True(x.IsAssembly || x.IsFamilyAndAssembly));
+        Assert.Equal(
+            new[] { typeof(Credential.KeyHash), typeof(Credential.ScriptHash) },
+            typeof(Credential).Assembly.GetTypes().Where(x => x.IsSubclassOf(typeof(Credential))).OrderBy(x => x.Name));
+        Assert.True(typeof(Credential.KeyHash).IsSealed && typeof(Credential.ScriptHash).IsSealed);
+    }
+
     internal static void AssertProposals(JsonElement expected, TransactionBody body)
     {
         if (expected.ValueKind == JsonValueKind.Null)

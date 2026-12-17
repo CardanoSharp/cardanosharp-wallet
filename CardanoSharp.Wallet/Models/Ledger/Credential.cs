@@ -12,21 +12,24 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Hash = hash;
         }
 
+        internal abstract uint Kind { get; }
+
         public sealed record KeyHash : Credential
         {
             public KeyHash(Bytes hash) : base(hash) { }
+            internal override uint Kind => 0;
         }
 
         public sealed record ScriptHash : Credential
         {
             public ScriptHash(Bytes hash) : base(hash) { }
+            internal override uint Kind => 1;
         }
 
         public int CompareTo(Credential? other)
         {
             if (other is null) return 1;
-            var script = this is ScriptHash;
-            if (script != other is ScriptHash) return script ? -1 : 1;
+            if (Kind != other.Kind) return other.Kind.CompareTo(Kind);
             return LedgerOrder.Compare(Hash, other.Hash);
         }
     }

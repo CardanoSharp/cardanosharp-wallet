@@ -99,7 +99,7 @@ namespace CardanoSharp.Wallet.Cbor
         internal static void WriteCredential(CborWriter writer, Credential credential)
         {
             writer.WriteStartArray(2);
-            writer.WriteUInt64(credential is Credential.ScriptHash ? 1UL : 0UL);
+            writer.WriteUInt64(credential.Kind);
             writer.WriteByteString(credential.Hash.ToArray());
             writer.WriteEndArray();
         }
