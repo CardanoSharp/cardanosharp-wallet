@@ -23,7 +23,12 @@ for (const name of ['basic', 'detailed', 'detailed_complex_key']) {
   const data = c.encode_json_str_to_metadatum(input, schema[mode]);
   json.push({name, input, mode, cbor: data.to_hex(), output: c.decode_metadatum_to_json_str(data, schema[mode])});
 }
-for (const input of ['{"z":0,"01":2,"1":3}', '{"\u{10000}":1,"\ue000":2}']) {
+for (const input of [
+  '{"z":0,"01":2,"1":3}',
+  '{"\u{10000}":1,"\ue000":2}',
+  '{"1":1,"1\\u0000":2}',
+  '{"+02":1,"-03":2,"+2\\u0000":3,"-3\\u0000\\u0000":4,"+":5,"":6}'
+]) {
   const data = c.encode_json_str_to_metadatum(input, schema.BasicConversions);
   json.push({name:'ordering', input, mode:'BasicConversions', cbor:data.to_hex(),
     output:c.decode_metadatum_to_json_str(data, schema.BasicConversions)});

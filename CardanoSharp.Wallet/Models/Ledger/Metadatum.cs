@@ -9,6 +9,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
 {
     public abstract record Metadatum
     {
+        internal const int MaxScalarBytes = 64;
+
         private protected Metadatum() { }
         internal abstract int ChildCount { get; }
         public static implicit operator Metadatum(int value) => new MetadatumInt(value);
@@ -23,7 +25,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var chunks = new List<Metadatum>();
             for (var offset = 0; offset < bytes.Length;)
             {
-                var chunk = new byte[Math.Min(64, bytes.Length - offset)];
+                var chunk = new byte[Math.Min(MaxScalarBytes, bytes.Length - offset)];
                 Array.Copy(bytes, offset, chunk, 0, chunk.Length);
                 chunks.Add(chunk);
                 offset += chunk.Length;
@@ -66,7 +68,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public MetadatumBytes(Bytes value) : this(value, false) { }
         internal MetadatumBytes(Bytes value, bool historical)
         {
-            if (!historical && value.Length > 64) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!historical && value.Length > MaxScalarBytes) throw new ArgumentOutOfRangeException(nameof(value));
             Value = value;
         }
     }
@@ -79,7 +81,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public MetadatumText(string value) : this(value, false) { }
         internal MetadatumText(string value, bool historical)
         {
-            if (!historical && Utf8.GetByteCount(value) > 64) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!historical && Utf8.GetByteCount(value) > MaxScalarBytes) throw new ArgumentOutOfRangeException(nameof(value));
             Value = value;
         }
     }
