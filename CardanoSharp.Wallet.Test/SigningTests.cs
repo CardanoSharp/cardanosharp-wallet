@@ -10,6 +10,7 @@ using CardanoSharp.Wallet.Models.Addresses;
 using Newtonsoft.Json.Linq;
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using CardanoSharp.Wallet.Extensions.Models;
@@ -21,6 +22,89 @@ namespace CardanoSharp.Wallet.Test;
 
 public class SigningTests
 {
+    private sealed class CustomSigner : ICoseSigner
+    {
+        public byte[] Received { get; private set; }
+
+        public CIP8Models.CoseSign1 BuildCoseSign1(byte[] payload, PrivateKey signingKey,
+            byte[] externalAad = null, byte[] address = null, bool hashed = false)
+        {
+            Received = payload;
+            return new EdDsaCoseSigner().BuildCoseSign1(payload, signingKey, externalAad, address, hashed);
+        }
+
+        public bool VerifyCoseSign1(CIP8Models.CoseSign1 message, PublicKey key,
+            byte[] externalAad = null, byte[] address = null) =>
+            new EdDsaCoseSigner().VerifyCoseSign1(message, key, externalAad, address);
+    }
+
+    [Fact]
+    public void UtilitySuppliesPreparedDigestToCustomSigner()
+    {
+        var signer = new CustomSigner();
+        var key = PrivateKey.FromBytes(new byte[32]);
+        var pub = key.GetPublicKey(false);
+        var data = SignDataUtility.SignData(signer, "Hello Cardano!", pub, key, hash: true);
+        var digest = Convert.FromHexString("842b2efe1443bf2e703f9492f758e217f12da1a26f7028c5094fd3e8");
+        Assert.Equal(digest, signer.Received);
+        Assert.Equal(digest, data.GetCoseSign1().Payload);
+        Assert.True(data.Verify(AddressUtility.GetBaseAddress(pub, pub, NetworkType.Mainnet),
+            System.Text.Encoding.UTF8.GetBytes("Hello Cardano!"), hashed: true));
+    }
+
+    [Fact]
+    public void DirectSignerLeavesPreparedDigestIntact()
+    {
+        var digest = Convert.FromHexString("842b2efe1443bf2e703f9492f758e217f12da1a26f7028c5094fd3e8");
+        var key = PrivateKey.FromBytes(new byte[32]);
+        var signer = new EdDsaCoseSigner();
+        var message = signer.BuildCoseSign1(digest.ToArray(), key, hashed: true);
+        Assert.Equal(digest, message.Payload);
+        Assert.True(signer.VerifyCoseSign1(message, key.GetPublicKey(false)));
+    }
+
+    [Fact]
+    public void ByronComparerFindsSameAndEquivalentAddress()
+    {
+        var vectors = JObject.Parse(File.ReadAllText(Path.Combine(Folder, "vectors.json")));
+        var row = vectors["byron"][0];
+        var address = Address.FromBase58((string)row["base58"]);
+        var other = Address.FromBytes(Convert.FromHexString((string)row["bytes"]));
+        var set = new HashSet<Address>(address) { address };
+        address.GetBytes()[1] ^= 1;
+        Assert.True(set.TryGetValue(address, out var same));
+        Assert.True(set.TryGetValue(other, out var equivalent));
+        Assert.Same(address, same);
+        Assert.Same(address, equivalent);
+        Assert.False(set.Add(other));
+        Assert.False(new HashSet<Address> { address }.Add(other));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void InsertBeforeExistingWitnessFieldsMatchesCsl(int index)
+    {
+        var vectors = JObject.Parse(File.ReadAllText(Path.Combine(Folder, "vectors.json")));
+        var row = vectors["insertions"][index];
+        var tx = Transaction.FromBytes(Convert.FromHexString((string)row["input"])).Value;
+        var signed = tx.Sign(PrivateKey.FromBytes(new byte[32]));
+        if (index == 1)
+            signed = signed.SignBootstrap(PrivateKey.FromHex((string)vectors["keys"][0]),
+                Address.FromBase58((string)vectors["byron"][0]["base58"]));
+        Assert.Equal(Convert.FromHexString((string)row["witnesses"]), signed.WitnessSet.ToBytes());
+        Assert.Equal(tx.Id, signed.Id);
+    }
+
+    [Fact]
+    public void SigningRetainsNonminimalNativeScriptKeyAndValue()
+    {
+        var tx = Transaction.FromBytes(Convert.FromHexString("84a3008001800201a118018182041800f5f6")).Value;
+        var signed = tx.Sign(PrivateKey.FromBytes(new byte[32]));
+        Assert.Contains("18018182041800", Convert.ToHexString(signed.WitnessSet.ToBytes()));
+        Assert.Equal(tx.Id, signed.Id);
+    }
+
     private static byte[] Fixture(string name) =>
         File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Foundation", name + ".tx.cbor"));
 
@@ -258,7 +342,9 @@ public class SigningTests
         var tx = Transaction.FromBytes(bytes).Value;
         var first = tx.Sign(PrivateKey.FromBytes(new byte[32]));
         var second = first.Sign(PrivateKey.FromBytes(Enumerable.Repeat((byte)1, 32).ToArray()));
-        Assert.StartsWith("a7" + raw + "0082", Convert.ToHexString(second.WitnessSet.ToBytes()).ToLowerInvariant());
+        var witnesses = Convert.ToHexString(second.WitnessSet.ToBytes()).ToLowerInvariant();
+        Assert.StartsWith("a70082", witnesses);
+        Assert.EndsWith("019f9f041800ffff039f5f4101ffff069f4102ff079f4103ff049f1801ff059fff", witnesses);
         Assert.EndsWith("F4BF011801FF", Convert.ToHexString(second.ToBytes()));
         Assert.Equal(tx.Id, second.Id);
     }

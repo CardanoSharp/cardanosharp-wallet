@@ -7,9 +7,9 @@
   "mesh": "208f4a235f6f8e055544f43cf24f886591db3957",
   "wallet": "e0260ee2e12645c7eb1a5f3d14c1741ad4294cb2",
   "hashes": {
-    "regenerate.cjs": "c43021f5809f69ec1432300494776a548df46d73e5f79ac21f49dfd0cf19187d",
+    "regenerate.cjs": "dac227b4e980f56686c090a1c8a3e0e7e81050b9fd623926864b7ddec1c9304e",
     "../Foundation/ReferenceSources/fixed_tx.rs": "03f9edbdb39cb512348204860a33ed862c2ff48b5fedd9d3568ea6c32067e1a6",
     "../Foundation/chain-h14.tx.cbor": "e47649a59d2bdfe92c23e7387d0ea2a0db4e95d3e34a2774e790de93f8348d48",
-    "vectors.json": "6c36fec9038fb2af57209d1507e4372c55d363cb39230d85e0e037a1cf709959"
+    "vectors.json": "b22838f9fa08bb417826eed97b39c3e0871c8c75bea51af2d079782cd2de4b61"
   }
 }

@@ -56,7 +56,17 @@ const byron = [
   c.ByronAddress.from_base58('DdzFFzCqrhsrcTVhLygT24QwTnNqQqQ8mZrq5jykUzMveU26sxaH529kMpo7VhPrt5pwW3dXeB2k3EEvKcNBRmzCfcQ7dTkyGzTs658C'),
   c.ByronAddress.icarus_from_key(keys[0].to_public(), 1)
 ].map(a => ({base58: a.to_base58(), bytes: hex(a.to_bytes()), attributes: hex(a.attributes())}));
-const vectors = JSON.stringify({keys: keys.map(k => hex(k.as_bytes())), cases, fresh, byron}, null, 2) + '\n';
+const insertions = [
+  '84a300d901028001800201a101d9010281820400f5f6',
+  '84a3008001800201a60581840000018201020781410306814102048101038141010181820400f5f6'
+].map((input, index) => {
+  const fixed = c.FixedTransaction.from_hex(input);
+  fixed.sign_and_add_vkey_signature(c.PrivateKey.from_normal_bytes(Buffer.alloc(32)));
+  if (index === 1)
+    fixed.sign_and_add_icarus_bootstrap_signature(c.ByronAddress.from_base58(byron[0].base58), keys[0]);
+  return {input, witnesses: hex(fixed.raw_witness_set())};
+});
+const vectors = JSON.stringify({keys: keys.map(k => hex(k.as_bytes())), cases, fresh, byron, insertions}, null, 2) + '\n';
 fs.writeFileSync('vectors.json', vectors);
 hashes['vectors.json'] = sha(vectors);
 fs.writeFileSync('execution.json', JSON.stringify({
