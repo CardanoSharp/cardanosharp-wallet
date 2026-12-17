@@ -182,11 +182,17 @@ public class OutputPayloadTests
     [Theory]
     [InlineData("duplicateTagged", 3)]
     [InlineData("duplicateUntagged", 3)]
-    public void DuplicateInputsAreRejectedThoughCslDropsThem(string name, int wireCount)
+    public void DuplicateInputsDecodeLikeCslAndKeepOriginalBytes(string name, int wireCount)
     {
         var csl = Manifest("inputSets").GetProperty(name);
-        Assert.Equal(wireCount - 1, csl.GetProperty("inputs").GetArrayLength());
-        Assert.Throws<FormatException>(() => TransactionBody.FromBytes(csl.GetProperty("body").GetString().HexToByteArray()));
+        var bytes = csl.GetProperty("body").GetString().HexToByteArray();
+        var body = TransactionBody.FromBytes(bytes);
+        Assert.Equal(wireCount - 1, body.Value.Inputs.Count);
+        Assert.Equal(csl.GetProperty("inputs").EnumerateArray().Select(x => x.GetString()),
+            body.Value.Inputs.Select(x => x.ToBytes().ToStringHex()));
+        Assert.Equal(bytes, body.ToBytes());
+        Assert.Equal(csl.GetProperty("originalBodyHash").GetString(), body.GetHash().ToString());
+        Assert.Equal(csl.GetProperty("fresh").GetString(), body.ToBuilder().Build().ToBytes().ToStringHex());
     }
 
     [Fact]

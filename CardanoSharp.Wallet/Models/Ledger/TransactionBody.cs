@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CardanoSharp.Wallet.Cbor;
+using CardanoSharp.Wallet.Models.Governance;
 using CardanoSharp.Wallet.Utilities;
 
 namespace CardanoSharp.Wallet.Models.Ledger
@@ -97,6 +98,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         private byte? networkId;
         private IReadOnlyList<KeepRaw<TransactionInput>>? referenceInputs;
         private ulong? donation;
+        private IReadOnlyList<KeepRaw<ProposalProcedure>>? proposalProcedures;
 
         public IReadOnlyList<KeepRaw<TransactionInput>> Inputs { get; }
         public IReadOnlyList<KeepRaw<TransactionOutput>> Outputs { get; }
@@ -121,6 +123,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
         {
             get => donation;
             init => donation = value == 0 ? throw new ArgumentException("Donation must be positive.", nameof(Donation)) : value;
+        }
+        public IReadOnlyList<KeepRaw<ProposalProcedure>>? ProposalProcedures
+        {
+            get => proposalProcedures;
+            init => proposalProcedures = ProposalSet(value);
         }
 
         public TransactionBody(IEnumerable<KeepRaw<TransactionInput>> inputs, IEnumerable<KeepRaw<TransactionOutput>> outputs,
@@ -158,7 +165,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
             TotalCollateral == other.TotalCollateral &&
             SameItems(ReferenceInputs?.Select(x => x.Value), other.ReferenceInputs?.Select(x => x.Value)) &&
             CurrentTreasuryValue == other.CurrentTreasuryValue &&
-            Donation == other.Donation;
+            Donation == other.Donation &&
+            SameItems(ProposalProcedures?.Select(x => x.Value), other.ProposalProcedures?.Select(x => x.Value));
 
         public override int GetHashCode()
         {
@@ -176,7 +184,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 hash = (hash * 397 ^ NetworkId.GetHashCode()) * 397 ^ (CollateralReturn?.Value.GetHashCode() ?? 0);
                 hash = hash * 397 ^ TotalCollateral.GetHashCode();
                 foreach (var input in ReferenceInputs ?? Array.Empty<KeepRaw<TransactionInput>>()) hash = hash * 397 ^ input.Value.GetHashCode();
-                return (hash * 397 ^ CurrentTreasuryValue.GetHashCode()) * 397 ^ Donation.GetHashCode();
+                hash = (hash * 397 ^ CurrentTreasuryValue.GetHashCode()) * 397 ^ Donation.GetHashCode();
+                foreach (var proposal in ProposalProcedures ?? Array.Empty<KeepRaw<ProposalProcedure>>()) hash = hash * 397 ^ proposal.Value.GetHashCode();
+                return hash;
             }
         }
 
@@ -188,22 +198,25 @@ namespace CardanoSharp.Wallet.Models.Ledger
             return new ReadOnlyCollection<KeepRaw<TransactionInput>>(array.Where(x => seen.Add(x.Value)).ToArray());
         }
 
-        private static IReadOnlyList<KeepRaw<TransactionInput>>? InputSet(IEnumerable<KeepRaw<TransactionInput>>? inputs, string name)
-        {
-            if (inputs == null) return null;
-            var result = Distinct(inputs, name);
-            if (result.Count == 0) throw new ArgumentException(name + " must be null or non-empty.", name);
-            return result;
-        }
+        private static IReadOnlyList<KeepRaw<TransactionInput>>? InputSet(IEnumerable<KeepRaw<TransactionInput>>? inputs, string name) =>
+            inputs == null ? null : Distinct(inputs, name);
 
         private static IReadOnlyList<Bytes>? SignerSet(IEnumerable<Bytes>? signers)
         {
             if (signers == null) return null;
             var seen = new HashSet<Bytes>();
             var result = signers.Where(x => seen.Add(x)).ToArray();
-            if (result.Length == 0) throw new ArgumentException("Required signers must be null or non-empty.", nameof(RequiredSigners));
             if (result.Any(x => x.Length != 28)) throw new ArgumentException("Required signers are 28-byte key hashes.", nameof(RequiredSigners));
             return new ReadOnlyCollection<Bytes>(result);
+        }
+
+        private static IReadOnlyList<KeepRaw<ProposalProcedure>>? ProposalSet(IEnumerable<KeepRaw<ProposalProcedure>>? proposals)
+        {
+            if (proposals == null) return null;
+            var array = proposals.ToArray();
+            if (array.Any(x => x == null)) throw new ArgumentException("Proposals must contain non-null values.", nameof(ProposalProcedures));
+            var seen = new HashSet<ProposalProcedure>();
+            return new ReadOnlyCollection<KeepRaw<ProposalProcedure>>(array.Where(x => seen.Add(x.Value)).ToArray());
         }
 
         private static IReadOnlyDictionary<Bytes, ulong>? WithdrawalMap(IEnumerable<KeyValuePair<Bytes, ulong>>? entries)
@@ -247,6 +260,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public IList<KeepRaw<TransactionInput>>? ReferenceInputs { get; set; }
         public ulong? CurrentTreasuryValue { get; set; }
         public ulong? Donation { get; set; }
+        public IList<KeepRaw<ProposalProcedure>>? ProposalProcedures { get; set; }
 
         internal TransactionBodyBuilder(TransactionBody body)
         {
@@ -266,6 +280,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             ReferenceInputs = body.ReferenceInputs?.ToList();
             CurrentTreasuryValue = body.CurrentTreasuryValue;
             Donation = body.Donation;
+            ProposalProcedures = body.ProposalProcedures?.ToList();
         }
 
         public KeepRaw<TransactionBody> Build() => new KeepRaw<TransactionBody>(
@@ -281,7 +296,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 TotalCollateral = TotalCollateral,
                 ReferenceInputs = ReferenceInputs?.ToList(),
                 CurrentTreasuryValue = CurrentTreasuryValue,
-                Donation = Donation
+                Donation = Donation,
+                ProposalProcedures = ProposalProcedures?.ToList()
             }, TransactionBodyCodec.Instance);
     }
 

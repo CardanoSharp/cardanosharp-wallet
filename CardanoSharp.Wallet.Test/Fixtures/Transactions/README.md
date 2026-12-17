@@ -96,12 +96,8 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
 (protocol versions 9-11) does. Each case records CSL's outcome in
 `execution.json`, and the tests assert it.
 
-- Present-empty withdrawals, mint, collateral, required signers and reference
-  inputs. CSL drops them on re-encode, which changes the body hash.
-- Duplicate elements in inputs, collateral, required signers and reference
-  inputs. CSL drops later duplicates. This changes the 02b2 rule for key 0
-  inputs, which dropped them like CSL; the ledger rejects them at every set
-  field. An empty key 0 set is still accepted, as before.
+- Present-empty withdrawals and mint. CSL drops them on re-encode, which
+  changes the body hash.
 - Withdrawal keys whose header has reserved network bits set (`e2`, `ff`).
   CSL checks only the address type; the ledger's `headerIsAccountAddress`
   (`ledger-core-Address.hs`) allows only `e0`, `e1`, `f0` and `f1`.
@@ -112,10 +108,21 @@ CSL17 accepts these on decode; v6 rejects them because the Conway ledger
 - A four-item envelope whose third item is not a boolean, and a five-item
   envelope.
 
-Constructed values follow CSL's construction instead: later duplicates in
-inputs, collateral, reference inputs, required signers and witness sets are dropped,
-as CSL's `add` does. Empty body collections are refused, because an absent
-field is `null`.
+Body sets follow CSL on decode (decision 2026-12-16, item 1 in the GH-150
+draft index): inputs, collateral, required signers, reference inputs and
+proposal procedures (keys 0, 13, 14, 18 and 20) accept an optional tag 258,
+reject any other tag, accept an empty set and drop later duplicates from the
+model. The original bytes and body hash are kept. Conway's empty and duplicate
+prohibitions are ledger validation, not decoding. A rebuilt body writes tag 258
+and omits empty keys 13, 14, 18 and 20, as CSL does. This replaces the ticket 03
+rule that rejected those forms; the `setForms` empty and duplicate cases now
+assert CSL's decoded fields and re-encoding.
+
+Constructed values follow CSL's construction: later duplicates in inputs,
+collateral, reference inputs, required signers, proposal procedures and witness
+sets are dropped, as CSL's `add` does. Empty optional sets are accepted and
+omitted on write, as CSL's setters and serializer do. Withdrawal and mint maps
+still refuse an empty collection, because an absent field is `null`.
 
 Witness-set fields 0-7 decode tolerantly, following the 2026-12-16 decision
 recorded in `../Plutus/README.md`: an optional tag 258, an empty field

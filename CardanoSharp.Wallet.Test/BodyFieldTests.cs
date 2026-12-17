@@ -208,28 +208,28 @@ public class BodyFieldTests
     [InlineData("12", "untagged")]
     [InlineData("12", "indefiniteUntagged")]
     [InlineData("12", "indefiniteTagged")]
-    public void BodySetsAcceptPermittedFormsAndRebuildTagged(string key, string form)
+    [InlineData("0d", "emptyTagged")]
+    [InlineData("0d", "emptyUntagged")]
+    [InlineData("0d", "duplicateTagged")]
+    [InlineData("0d", "duplicateUntagged")]
+    [InlineData("0e", "emptyTagged")]
+    [InlineData("0e", "emptyUntagged")]
+    [InlineData("0e", "duplicateTagged")]
+    [InlineData("0e", "duplicateUntagged")]
+    [InlineData("12", "emptyTagged")]
+    [InlineData("12", "emptyUntagged")]
+    [InlineData("12", "duplicateTagged")]
+    [InlineData("12", "duplicateUntagged")]
+    public void BodySetsDecodeLikeCslAndRebuildTagged(string key, string form)
     {
         AssertAcceptedVariant(Manifest("sets").GetProperty(key).GetProperty(form));
     }
 
     [Theory]
-    [InlineData("0d", "emptyTagged", true)]
-    [InlineData("0d", "emptyUntagged", true)]
-    [InlineData("0d", "duplicateTagged", true)]
-    [InlineData("0d", "duplicateUntagged", true)]
     [InlineData("0d", "tag259", false)]
-    [InlineData("0e", "emptyTagged", true)]
-    [InlineData("0e", "emptyUntagged", true)]
-    [InlineData("0e", "duplicateTagged", true)]
-    [InlineData("0e", "duplicateUntagged", true)]
     [InlineData("0e", "tag259", false)]
-    [InlineData("12", "emptyTagged", true)]
-    [InlineData("12", "emptyUntagged", true)]
-    [InlineData("12", "duplicateTagged", true)]
-    [InlineData("12", "duplicateUntagged", true)]
     [InlineData("12", "tag259", false)]
-    public void BodySetsRejectEmptyDuplicateAndWrongTagForms(string key, string form, bool cslAccepts)
+    public void BodySetsRejectWrongTagForms(string key, string form, bool cslAccepts)
     {
         AssertRejectedVariant(Manifest("sets").GetProperty(key).GetProperty(form), cslAccepts);
     }
@@ -289,9 +289,14 @@ public class BodyFieldTests
             catch (ArgumentException) { return false; }
         });
         Assert.Equal(new[] { 0xe0, 0xe1, 0xf0, 0xf1 }, headers);
-        Assert.Throws<ArgumentException>(() => empty with { Collateral = Array.Empty<KeepRaw<TransactionInput>>() });
-        Assert.Throws<ArgumentException>(() => empty with { ReferenceInputs = Array.Empty<KeepRaw<TransactionInput>>() });
-        Assert.Throws<ArgumentException>(() => empty with { RequiredSigners = Array.Empty<Bytes>() });
+        var emptySets = empty with
+        {
+            Collateral = Array.Empty<KeepRaw<TransactionInput>>(),
+            ReferenceInputs = Array.Empty<KeepRaw<TransactionInput>>(),
+            RequiredSigners = Array.Empty<Bytes>()
+        };
+        Assert.Empty(emptySets.Collateral);
+        Assert.Equal(empty.ToBytes(), emptySets.ToBytes());
         Assert.Throws<ArgumentException>(() => empty with { RequiredSigners = new[] { Repeat(1, 27) } });
         Assert.Throws<ArgumentException>(() => empty with { NetworkId = 2 });
         Assert.Throws<ArgumentException>(() => empty with { Donation = 0 });
