@@ -342,4 +342,44 @@ public class FeeTests
     [InlineData(25601, 384018UL)]
     public void PriceFifteenTierBoundary(int bytes, ulong expected) =>
         Assert.Equal(expected, Prices.ReferenceScriptPrice.ReferenceScriptFee(bytes));
+
+    private static KeepRaw<TransactionOutput> DecodeOutput(string hex) =>
+        Transaction.FromBytes(Convert.FromHexString("84a300800181" + hex + "0200a0f5f6")).Value.Body.Value.Outputs[0];
+
+    [Theory]
+    [InlineData("a200581d", "01", 39, "000d1659", "000d165a", 857690)]
+    [InlineData("82581d", "", 37, "000cf4ad", "000cf4ae", 849070)]
+    public void RetainedOutputChecksItsOwnCoinAndSizeBoundaries(string prefix, string key, int size,
+        string below, string exact, int required)
+    {
+        var start = prefix + Address + key + "1a";
+        var funded = DecodeOutput(start + exact);
+        Assert.Equal(size, funded.ToBytes().Length);
+        funded.ValidateOutput(4310, 5, (uint)size);
+        var error = Assert.Throws<ArgumentException>(() => DecodeOutput(start + below).ValidateOutput(4310, 5, 16384));
+        Assert.Contains(required.ToString(), error.Message);
+        Assert.Throws<ArgumentException>(() => funded.ValidateOutput(4310, 5, (uint)size - 1));
+    }
+
+    [Fact]
+    public void RetainedMapNeedsMoreCoinThanTheRebuiltArray()
+    {
+        var map = DecodeOutput("a200581d" + Address + "011a000cf4ae");
+        var rebuilt = map.Value.ToRaw();
+        Assert.Equal(37, rebuilt.ToBytes().Length);
+        rebuilt.ValidateOutput(4310, 5, 37);
+        var error = Assert.Throws<ArgumentException>(() => map.ValidateOutput(4310, 5000, 16384));
+        Assert.Contains("857690", error.Message);
+    }
+
+    [Theory]
+    [InlineData("9f581d", "1b00000000000d165aff")]
+    [InlineData("bf011b00000000000d165a00581d", "ff")]
+    public void RetainedValueLimitCountsWideCoinEvenWhenMapKeysAreReordered(string prefix, string suffix)
+    {
+        var output = DecodeOutput(prefix + Address + suffix);
+        output.ValidateOutput(0, 9, 16384);
+        Assert.Throws<ArgumentException>(() => output.ValidateOutput(0, 8, 16384));
+        output.Value.ValidateOutput(0, 5, 16384);
+    }
 }

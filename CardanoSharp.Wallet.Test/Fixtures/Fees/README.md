@@ -8,6 +8,8 @@ var funded = output.WithMinCoin(parameters.CoinsPerUtxoByte);
 funded.ValidateOutput(parameters.CoinsPerUtxoByte, parameters.MaxValueSize, parameters.MaxTxSize);
 ```
 
+For a decoded transaction, call `tx.Body.Value.Outputs[i].ValidateOutput(...)` directly. The wrapper preserves both the output and value widths. Calling through `.Value` validates the fresh encoding instead. A 39-byte map needs 857690 lovelace at 4310 per byte even when rebuilding it as a 37-byte array would only need 849070.
+
 The last argument limits a single output. Passing the transaction limit gives an upper bound. The complete transaction still needs its own size check. Use `ValidateOutput` on an explicit amount to reject underfunding. `WithMinCoin` replaces the amount's coin, starting at zero regardless of the placeholder.
 
 ## Reproduction

@@ -1,4 +1,5 @@
 using System;
+using System.Formats.Cbor;
 using CardanoSharp.Wallet.Cbor;
 
 namespace CardanoSharp.Wallet.Models.Ledger
@@ -18,14 +19,36 @@ namespace CardanoSharp.Wallet.Models.Ledger
             }
         }
 
-        public static void ValidateOutput(this TransactionOutput output, ulong coinsPerUtxoByte, uint maxValueSize, uint maxOutputSize)
+        public static void ValidateOutput(this TransactionOutput output, ulong coinsPerUtxoByte, uint maxValueSize, uint maxOutputSize) =>
+            output.ToRaw().ValidateOutput(coinsPerUtxoByte, maxValueSize, maxOutputSize);
+
+        public static void ValidateOutput(this KeepRaw<TransactionOutput> output, ulong coinsPerUtxoByte, uint maxValueSize, uint maxOutputSize)
         {
-            var size = output.ToRaw().ToBytes().Length;
-            if (size > maxOutputSize) throw new ArgumentException($"Output exceeds {maxOutputSize} bytes.", nameof(output));
-            if (new KeepRaw<Value>(output.Amount, ValueCodec.Instance).ToBytes().Length > maxValueSize)
+            var bytes = output.ToBytes();
+            if (bytes.Length > maxOutputSize) throw new ArgumentException($"Output exceeds {maxOutputSize} bytes.", nameof(output));
+            if (EncodedValueSize(bytes) > maxValueSize)
                 throw new ArgumentException($"Value exceeds {maxValueSize} bytes.", nameof(output));
-            var required = Required(size, coinsPerUtxoByte);
-            if (output.Coin < required) throw new ArgumentException($"Output needs at least {required} lovelace.", nameof(output));
+            var required = Required(bytes.Length, coinsPerUtxoByte);
+            if (output.Value.Coin < required) throw new ArgumentException($"Output needs at least {required} lovelace.", nameof(output));
+        }
+
+        private static int EncodedValueSize(byte[] output)
+        {
+            var reader = new CborReader(output, CborConformanceMode.Lax);
+            if (reader.PeekState() == CborReaderState.StartArray)
+            {
+                reader.ReadStartArray();
+                reader.SkipValue();
+                return reader.ReadEncodedValue().Length;
+            }
+
+            reader.ReadStartMap();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                if (reader.ReadUInt64() == 1) return reader.ReadEncodedValue().Length;
+                reader.SkipValue();
+            }
+            throw new FormatException("Missing transaction output value.");
         }
 
         private static ulong Required(int size, ulong price) => checked((160UL + (ulong)size) * price);
