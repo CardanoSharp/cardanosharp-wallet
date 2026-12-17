@@ -2,6 +2,10 @@
 using CardanoSharp.Wallet.Extensions.Models;
 using CardanoSharp.Wallet.Models.Keys;
 using System;
+using System.Linq;
+using CardanoSharp.Wallet.Models.Addresses;
+using CardanoSharp.Wallet.Utilities;
+using PeterO.Cbor2;
 using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.CIPs.CIP8
@@ -11,7 +15,7 @@ namespace CardanoSharp.Wallet.CIPs.CIP8
         public CoseSign1 BuildCoseSign1(
             byte[] payload, PrivateKey signingKey, byte[] externalAad = null, byte[] address = null, bool hashed = false)
         {
-            // Build headers 
+            if (hashed) payload = HashUtility.Blake2b224(payload);
             var protectedHeaderMap = new ProtectedHeaderMap(
                 new HeaderMap(AlgorithmId.EdDsa, address: address));
 
@@ -36,10 +40,30 @@ namespace CardanoSharp.Wallet.CIPs.CIP8
             return new CoseSign1(headers: headers, payload: payload, signature: signedSigStructure);
         }
 
+        internal static bool Owns(byte[] publicKey, byte[] address)
+        {
+            Address.FromBytes(address);
+            return address[0] >> 4 is 0 or 2 or 4 or 6 or 14 &&
+                HashUtility.Blake2b224(publicKey).SequenceEqual(address.Skip(1).Take(28));
+        }
+
         public bool VerifyCoseSign1(
             CoseSign1 coseSign1, PublicKey verificationKey, byte[] externalAad = null, byte[] address = null)
         {
-            // Rebuild Message to verify by getting CBOR bytes representation of SigStructure 
+            if (verificationKey?.Key?.Length != 32 || coseSign1?.Signature.Length != 64) return false;
+            try
+            {
+                var headers = CBORObject.DecodeFromBytes(coseSign1.Headers.Protected.Bytes);
+                if (headers.Type != CBORType.Map || !CBORObject.FromObject(-8).Equals(headers[1])) return false;
+                var claim = headers["address"]?.GetByteString();
+                if (address != null && (address.Length == 0 || claim == null || !address.SequenceEqual(claim))) return false;
+                if (claim?.Length > 0 && !Owns(verificationKey.Key, claim)) return false;
+            }
+            catch (Exception e) when (e is CBORException or InvalidOperationException or FormatException or ArgumentException)
+            {
+                return false;
+            }
+
             var sigStructure = new SigStructure(
                 sigContext: SigContext.Signature1,
                 bodyProtected: coseSign1.Headers.Protected.Bytes,

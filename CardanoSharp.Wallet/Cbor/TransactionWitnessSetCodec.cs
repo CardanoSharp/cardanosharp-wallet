@@ -127,7 +127,63 @@ namespace CardanoSharp.Wallet.Cbor
             return witness;
         }
 
-        private static void WriteVKeyWitness(CborWriter writer, VKeyWitness witness)
+        internal static KeepRaw<TransactionWitnessSet> Append(Transaction tx, ulong field, Action<CborWriter> write)
+        {
+            var reader = new CborReader(tx.WitnessSet.ToBytes(), CborConformanceMode.Lax);
+            reader.ReadStartMap();
+            var fields = new List<(ulong Key, byte[] Value)>();
+            while (reader.PeekState() != CborReaderState.EndMap)
+                fields.Add((reader.ReadUInt64(), reader.ReadEncodedValue().ToArray()));
+
+            var exists = fields.Any(x => x.Key == field);
+            var writer = new CborWriter(CborConformanceMode.Lax);
+            writer.WriteStartMap(fields.Count + (exists ? 0 : 1));
+            foreach (var item in fields)
+            {
+                writer.WriteUInt64(item.Key);
+                if (item.Key != field) writer.WriteEncodedValue(item.Value);
+                else AppendSet(writer, item.Value, write);
+            }
+            if (!exists)
+            {
+                writer.WriteUInt64(field);
+                if (fields.Any(x => x.Key != 5 && IsTagged(x.Value)) || BodyUsesTags(tx.Body.ToBytes()))
+                    writer.WriteTag((CborTag)258);
+                writer.WriteStartArray(1);
+                write(writer);
+                writer.WriteEndArray();
+            }
+            writer.WriteEndMap();
+            return TransactionWitnessSet.FromBytes(writer.Encode());
+        }
+
+        private static void AppendSet(CborWriter writer, byte[] bytes, Action<CborWriter> write)
+        {
+            var reader = new CborReader(bytes, CborConformanceMode.Lax);
+            if (reader.PeekState() == CborReaderState.Tag) writer.WriteTag(reader.ReadTag());
+            writer.WriteStartArray(reader.ReadStartArray() + 1);
+            while (reader.PeekState() != CborReaderState.EndArray)
+                writer.WriteEncodedValue(reader.ReadEncodedValue().Span);
+            write(writer);
+            writer.WriteEndArray();
+        }
+
+        private static bool IsTagged(byte[] bytes) => new CborReader(bytes, CborConformanceMode.Lax).PeekState() == CborReaderState.Tag;
+
+        private static bool BodyUsesTags(byte[] body)
+        {
+            var reader = new CborReader(body, CborConformanceMode.Lax);
+            reader.ReadStartMap();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                var key = reader.ReadUInt64();
+                if (key is 0 or 4 or 13 or 14 or 18 or 20 && reader.PeekState() == CborReaderState.Tag) return true;
+                reader.SkipValue();
+            }
+            return false;
+        }
+
+        internal static void WriteVKeyWitness(CborWriter writer, VKeyWitness witness)
         {
             writer.WriteStartArray(2);
             writer.WriteByteString(witness.VKey.ToArray());
@@ -135,7 +191,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static void WriteBootstrapWitness(CborWriter writer, BootstrapWitness witness)
+        internal static void WriteBootstrapWitness(CborWriter writer, BootstrapWitness witness)
         {
             writer.WriteStartArray(4);
             writer.WriteByteString(witness.PublicKey.ToArray());

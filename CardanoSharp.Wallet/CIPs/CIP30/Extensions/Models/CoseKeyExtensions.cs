@@ -1,5 +1,4 @@
 ﻿using CardanoSharp.Wallet.CIPs.CIP30.Models;
-using CardanoSharp.Wallet.Extensions;
 using CardanoSharp.Wallet.Extensions.Models;
 using PeterO.Cbor2;
 using System;
@@ -58,11 +57,13 @@ namespace CardanoSharp.Wallet.CIPs.CIP30.Extensions.Models
 
 			var key = new CoseKey()
 			{
-				Key = ((string)coseKeyCbor[-2].DecodeValueByCborType()).HexToByteArray(),
+				Key = coseKeyCbor[-2].GetByteString(),
 			};
 
+			if (key.Key.Length != 32) throw new ArgumentException("Expected a 32-byte Ed25519 public key.");
+
 			if (coseKeyCbor.ContainsKey(2))
-				key.Kid = ((string)coseKeyCbor[2].DecodeValueByCborType()).HexToByteArray();
+				key.Kid = coseKeyCbor[2].GetByteString();
 
 			return key;
 		}

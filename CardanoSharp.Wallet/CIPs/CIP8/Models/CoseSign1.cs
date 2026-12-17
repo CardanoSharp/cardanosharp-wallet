@@ -45,7 +45,7 @@ namespace CardanoSharp.Wallet.CIPs.CIP8.Models
             {
                 cbor.Add(headerItem);
             }
-            cbor.Add(Payload is { Length: > 0 } ? CBORObject.FromObject(Payload) : CBORObject.Null);
+            cbor.Add(Payload);
             cbor.Add(Signature is { Length: > 0 }? CBORObject.FromObject(Signature) : CBORObject.FromObject(Array.Empty<byte>()));
             return cbor;
         }

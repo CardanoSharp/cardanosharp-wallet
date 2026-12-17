@@ -1,4 +1,8 @@
 using System;
+using System.Linq;
+using CardanoSharp.Wallet.Models.Addresses;
+using CardanoSharp.Wallet.Models.Keys;
+using CardanoSharp.Wallet.Extensions.Models;
 using CardanoSharp.Wallet.Cbor;
 
 namespace CardanoSharp.Wallet.Models.Ledger
@@ -29,6 +33,36 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var builder = Body.ToBuilder();
             builder.AuxiliaryDataHash = raw?.GetHash();
             return this with { Body = builder.Build(), AuxiliaryData = raw };
+        }
+
+        public Transaction Sign(PrivateKey key)
+        {
+            if (key == null) throw new ArgumentNullException(nameof(key));
+            return AddWitness(new VKeyWitness(new Bytes(key.GetPublicKey(false).Key), new Bytes(key.Sign(Id.ToArray()))));
+        }
+
+        public Transaction SignBootstrap(PrivateKey key, Address address)
+        {
+            if (key == null) throw new ArgumentNullException(nameof(key));
+            if (key.Key.Length != 64 || key.Chaincode?.Length != 32)
+                throw new ArgumentException("Bootstrap signing requires a 96-byte extended key.", nameof(key));
+            if (address?.ByronAttributes == null) throw new ArgumentException("Expected a Byron address.", nameof(address));
+            return AddWitness(new BootstrapWitness(new Bytes(key.GetPublicKey(false).Key), new Bytes(key.Sign(Id.ToArray())),
+                new Bytes(key.Chaincode), new Bytes(address.ByronAttributes)));
+        }
+
+        public Transaction AddWitness(VKeyWitness witness)
+        {
+            if (witness == null) throw new ArgumentNullException(nameof(witness));
+            if (WitnessSet.Value.VKeyWitnesses?.Contains(witness) == true) return this;
+            return this with { WitnessSet = TransactionWitnessSetCodec.Append(this, 0, w => TransactionWitnessSetCodec.WriteVKeyWitness(w, witness)) };
+        }
+
+        public Transaction AddWitness(BootstrapWitness witness)
+        {
+            if (witness == null) throw new ArgumentNullException(nameof(witness));
+            if (WitnessSet.Value.BootstrapWitnesses?.Contains(witness) == true) return this;
+            return this with { WitnessSet = TransactionWitnessSetCodec.Append(this, 2, w => TransactionWitnessSetCodec.WriteBootstrapWitness(w, witness)) };
         }
 
         public Transaction AddMetadata(ulong label, object value) =>

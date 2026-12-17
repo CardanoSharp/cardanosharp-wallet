@@ -23,6 +23,7 @@ namespace CardanoSharp.Wallet.Cbor
             Mint? mint = null;
             List<Bytes>? requiredSigners = null;
             Bytes? auxiliaryDataHash = null;
+            Bytes? scriptDataHash = null;
             byte? networkId = null;
             KeepRaw<TransactionOutput>? collateralReturn = null;
             VotingProcedures? votes = null;
@@ -44,6 +45,7 @@ namespace CardanoSharp.Wallet.Cbor
                     case 7: auxiliaryDataHash = ReadBytes(reader, 32); break;
                     case 8: validityStart = reader.ReadUInt64(); break;
                     case 9: mint = ReadMint(reader); break;
+                    case 11: scriptDataHash = ReadBytes(reader, 32); break;
                     case 13: collateral = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
                     case 14: requiredSigners = ReadSet(reader, r => ReadBytes(r, 28), x => x); break;
                     case 15:
@@ -73,6 +75,7 @@ namespace CardanoSharp.Wallet.Cbor
                 AuxiliaryDataHash = auxiliaryDataHash,
                 ValidityIntervalStart = validityStart,
                 Mint = mint,
+                ScriptDataHash = scriptDataHash,
                 Collateral = collateral,
                 RequiredSigners = requiredSigners,
                 NetworkId = networkId,
@@ -97,6 +100,7 @@ namespace CardanoSharp.Wallet.Cbor
                 (value.AuxiliaryDataHash.HasValue, 7, () => writer.WriteByteString(value.AuxiliaryDataHash!.Value.ToArray())),
                 (value.ValidityIntervalStart.HasValue, 8, () => writer.WriteUInt64(value.ValidityIntervalStart!.Value)),
                 (value.Mint != null, 9, () => WriteMint(writer, value.Mint!)),
+                (value.ScriptDataHash.HasValue, 11, () => writer.WriteByteString(value.ScriptDataHash!.Value.ToArray())),
                 (value.Collateral is { Count: > 0 }, 13, () => WriteSet(writer, value.Collateral!, x => x.Write(writer))),
                 (value.RequiredSigners is { Count: > 0 }, 14, () => WriteSet(writer, value.RequiredSigners!, x => writer.WriteByteString(x.ToArray()))),
                 (value.NetworkId.HasValue, 15, () => writer.WriteUInt64(value.NetworkId!.Value)),
