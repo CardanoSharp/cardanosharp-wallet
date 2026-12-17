@@ -10,6 +10,8 @@ namespace CardanoSharp.Wallet.Cbor
     {
         private static readonly (ulong Key, Language Language)[] ScriptFields = { (3, Language.PlutusV1), (6, Language.PlutusV2), (7, Language.PlutusV3) };
 
+        private static readonly ulong[] FieldOrder = { 0, 1, 2, 3, 6, 7, 4, 5 };
+
         public static TransactionWitnessSetCodec Instance { get; } = new TransactionWitnessSetCodec();
 
         public TransactionWitnessSet Read(CborReader reader)
@@ -129,35 +131,43 @@ namespace CardanoSharp.Wallet.Cbor
 
         internal static KeepRaw<TransactionWitnessSet> Append(Transaction tx, ulong field, Action<CborWriter> write)
         {
-            var reader = new CborReader(tx.WitnessSet.ToBytes(), CborConformanceMode.Lax);
+            var bytes = tx.WitnessSet.ToBytes();
+            var reader = new CborReader(bytes, CborConformanceMode.Lax);
             reader.ReadStartMap();
-            var fields = new List<(ulong Key, byte[] Value)>();
+            var fields = new Dictionary<ulong, (ReadOnlyMemory<byte> RawKey, ReadOnlyMemory<byte> RawValue)>();
             while (reader.PeekState() != CborReaderState.EndMap)
-                fields.Add((reader.ReadUInt64(), reader.ReadEncodedValue().ToArray()));
-
-            var exists = fields.Any(x => x.Key == field);
-            var writer = new CborWriter(CborConformanceMode.Lax);
-            writer.WriteStartMap(fields.Count + (exists ? 0 : 1));
-            foreach (var item in fields)
             {
-                writer.WriteUInt64(item.Key);
-                if (item.Key != field) writer.WriteEncodedValue(item.Value);
-                else AppendSet(writer, item.Value, write);
+                var offset = bytes.Length - reader.BytesRemaining;
+                var key = reader.ReadUInt64();
+                var rawKey = bytes.AsMemory(offset, bytes.Length - reader.BytesRemaining - offset);
+                fields.Add(key, (rawKey, reader.ReadEncodedValue()));
             }
-            if (!exists)
+
+            var writer = new CborWriter(CborConformanceMode.Lax);
+            writer.WriteStartMap(fields.Count + (fields.ContainsKey(field) ? 0 : 1));
+            foreach (var key in FieldOrder)
             {
-                writer.WriteUInt64(field);
-                if (fields.Any(x => x.Key != 5 && IsTagged(x.Value)) || BodyUsesTags(tx.Body.ToBytes()))
-                    writer.WriteTag((CborTag)258);
-                writer.WriteStartArray(1);
-                write(writer);
-                writer.WriteEndArray();
+                if (fields.TryGetValue(key, out var item))
+                {
+                    writer.WriteEncodedValue(item.RawKey.Span);
+                    if (key == field) AppendSet(writer, item.RawValue, write);
+                    else writer.WriteEncodedValue(item.RawValue.Span);
+                }
+                else if (key == field)
+                {
+                    writer.WriteUInt64(field);
+                    if (fields.Any(x => x.Key != 5 && IsTagged(x.Value.RawValue)) || BodyUsesTags(tx.Body.ToBytes()))
+                        writer.WriteTag((CborTag)258);
+                    writer.WriteStartArray(1);
+                    write(writer);
+                    writer.WriteEndArray();
+                }
             }
             writer.WriteEndMap();
             return TransactionWitnessSet.FromBytes(writer.Encode());
         }
 
-        private static void AppendSet(CborWriter writer, byte[] bytes, Action<CborWriter> write)
+        private static void AppendSet(CborWriter writer, ReadOnlyMemory<byte> bytes, Action<CborWriter> write)
         {
             var reader = new CborReader(bytes, CborConformanceMode.Lax);
             if (reader.PeekState() == CborReaderState.Tag) writer.WriteTag(reader.ReadTag());
@@ -168,7 +178,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static bool IsTagged(byte[] bytes) => new CborReader(bytes, CborConformanceMode.Lax).PeekState() == CborReaderState.Tag;
+        private static bool IsTagged(ReadOnlyMemory<byte> bytes) => new CborReader(bytes, CborConformanceMode.Lax).PeekState() == CborReaderState.Tag;
 
         private static bool BodyUsesTags(byte[] body)
         {

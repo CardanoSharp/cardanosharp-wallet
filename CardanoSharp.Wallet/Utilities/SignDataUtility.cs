@@ -46,9 +46,10 @@ namespace CardanoSharp.Wallet.Utilities
             if (signingKey == null) throw new ArgumentNullException(nameof(signingKey));
             var aPub = signingKey.GetPublicKey(false);
             var bytes = address?.GetBytes();
-            if (bytes == null || !EdDsaCoseSigner.Owns(aPub.Key, bytes))
+            if (bytes == null || !Address.FromBytes(bytes).MatchesSigningKey(aPub.Key))
                 throw new ArgumentException("Signing key does not match the requested address.", nameof(address));
 
+            if (hashed) payload = HashUtility.Blake2b224(payload);
             var coseSign1 = signer.BuildCoseSign1(payload, signingKey, address: bytes, hashed: hashed);
             var key = new CIPs.CIP8.Models.CoseKey(
                 KeyType.Okp,

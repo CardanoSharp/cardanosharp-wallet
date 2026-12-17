@@ -1,6 +1,7 @@
 ﻿using CardanoSharp.Wallet.Encoding;
 using CardanoSharp.Wallet.Enums;
 using CardanoSharp.Wallet.Extensions;
+using CardanoSharp.Wallet.Extensions.Models;
 using System;
 using System.Collections.Generic;
 using CardanoSharp.Wallet.Utilities;
@@ -191,6 +192,11 @@ namespace CardanoSharp.Wallet.Models.Addresses
         public string Prefix { get; set; }
         public byte WitnessVersion { get; set; }
 
+        internal bool MatchesSigningKey(byte[] publicKey) =>
+            AddressType is AddressType.Base or AddressType.BaseWithScriptDelegation or AddressType.BaseWithPtrDelegation
+                or AddressType.Enterprise or AddressType.Stake &&
+            this.GetPublicKeyHash().SequenceEqual(HashUtility.Blake2b224(publicKey));
+
         public bool Equals(string other)
         {
             return _address.Equals(other);
@@ -205,7 +211,7 @@ namespace CardanoSharp.Wallet.Models.Addresses
         {
             if (other == null)
                 return false;
-            return Equals(other.GetBytes());
+            return Equals(other._bytes);
         }
 
         public byte[] GetBytes()
@@ -223,14 +229,20 @@ namespace CardanoSharp.Wallet.Models.Addresses
             return _bytes.ToStringHex();
         }
 
-        public bool Equals(Address x, Address y)
-        {
-            return x.Equals(y);
-        }
+        public override bool Equals(object? obj) => obj is Address other && Equals(other);
 
-        public int GetHashCode(Address obj)
+        public bool Equals(Address? x, Address? y) => object.Equals(x, y);
+
+        public int GetHashCode(Address obj) => obj.GetHashCode();
+
+        public override int GetHashCode()
         {
-            return obj.GetBytes().GetHashCode();
+            unchecked
+            {
+                var hash = 17;
+                foreach (var b in _bytes ?? Array.Empty<byte>()) hash = hash * 31 + b;
+                return hash;
+            }
         }
     }
 }

@@ -37,9 +37,13 @@ decoder checks tag 24, CRC32, the root, attributes and type, and rejects
 trailing data. Base58 is the Byron text format.
 
 Pallas `pallas-txbuilder/tests/build_conway.rs` supplies the preservation and
-two-signer assertions. Appending copies untouched field values and prior
-witness items verbatim, even inside indefinite arrays. The edited map gets a
-fresh definite length. The existing CSL envelope writer emits four items,
+two-signer assertions. Two additional CSL 17 controls insert a vkey before
+native scripts and add both witness types to a shuffled map. The rebuilt
+map follows CSL field order (0, 1, 2, 3, 6, 7, 4, 5) with a definite length.
+Signing copies existing field keys, untouched values and prior witness items
+verbatim, even inside indefinite arrays. For a nonminimal key such as
+`18 01`, CSL writes `01`. We retain `18 01` to preserve imported bytes.
+The existing CSL envelope writer emits four items,
 including for the three-item Shelley input. See the
 [CHAIN-H14 manifest](../Foundation/chain-h14.manifest.json) for original
 bytes, body boundaries, mainnet inclusion and provenance. A new test key
@@ -64,6 +68,8 @@ and decode payload hex before calling the byte overload. The result holds
 hex strings for the COSE key and Sign1. For CIP-8 use
 `SignCip8(address, payloadBytes, key, hashed: true)` and pass the same mode to
 `Verify`. The flag is unprotected, so the caller selects the expected mode.
+SignDataUtility hashes once before calling ICoseSigner in hashed mode.
+Direct BuildCoseSign1 callers supply the prepared digest when hashed is true.
 The parameterless v5 verifier can check an old signature with an empty address.
 Use the address and payload overload for ownership and challenge checks.
 
