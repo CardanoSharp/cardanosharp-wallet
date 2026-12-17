@@ -215,7 +215,7 @@ public class EnvelopeWitnessTests
 
         var withAuxiliary = Transaction.FromBytes(Manifest("envelopes").GetProperty("threeItemWithAuxiliary").GetProperty("input").GetString().HexToByteArray()).Value;
         var replaced = withAuxiliary with { WitnessSet = witnesses };
-        Assert.EndsWith(withAuxiliary.AuxiliaryData.ToString(), replaced.ToBytes().ToStringHex());
+        Assert.EndsWith(withAuxiliary.AuxiliaryData.ToBytes().ToStringHex(), replaced.ToBytes().ToStringHex());
         Assert.Equal(withAuxiliary.Body.ToBytes(), replaced.Body.ToBytes());
     }
 
@@ -230,7 +230,7 @@ public class EnvelopeWitnessTests
             BootstrapWitnesses = new[] { FakeBootstrapWitness(1), FakeBootstrapWitness(2), FakeBootstrapWitness(3) }
         };
         Assert.Equal(expected.GetProperty("witnessSet").GetString(), witnesses.ToBytes().ToStringHex());
-        var transaction = new Transaction(body, witnesses.ToRaw(), false, HexBytes(expected.GetProperty("auxiliaryData").GetString()));
+        var transaction = new Transaction(body, witnesses.ToRaw(), false, AuxiliaryData.FromBytes(expected.GetProperty("auxiliaryData").GetString().HexToByteArray()).Value.ToRaw());
         Assert.Equal(expected.GetProperty("transaction").GetString(), transaction.ToBytes().ToStringHex());
         Assert.Equal(expected.GetProperty("transactionHash").GetString(), transaction.Id.ToString());
 
@@ -259,7 +259,7 @@ public class EnvelopeWitnessTests
         Assert.Equal(input, transaction.ToBytes().ToStringHex());
         Assert.Equal(expected.GetProperty("isValid").GetBoolean(), transaction.Value.IsValid);
         var auxiliary = expected.GetProperty("auxiliaryData");
-        Assert.Equal(auxiliary.ValueKind == JsonValueKind.Null ? null : auxiliary.GetString(), transaction.Value.AuxiliaryData?.ToString());
+        Assert.Equal(auxiliary.ValueKind == JsonValueKind.Null ? null : auxiliary.GetString(), transaction.Value.AuxiliaryData?.ToBytes().ToStringHex());
         Assert.Equal(expected.GetProperty("transactionHash").GetString(), transaction.Value.Id.ToString());
         Assert.Equal(expected.GetProperty("cslFixed").GetString(), transaction.Value.ToBytes().ToStringHex());
     }
@@ -294,9 +294,9 @@ public class EnvelopeWitnessTests
 
         var body = TransactionBody.FromBytes("a3008001800200".HexToByteArray());
         var witnesses = new TransactionWitnessSet().ToRaw();
-        Assert.Throws<ArgumentException>(() => new Transaction(body, witnesses, true, HexBytes("01")));
-        Assert.Throws<ArgumentException>(() => new Transaction(body, witnesses, true, HexBytes("d9010280")));
+        Assert.Throws<FormatException>(() => AuxiliaryData.FromBytes("01".HexToByteArray()));
+        Assert.Throws<FormatException>(() => AuxiliaryData.FromBytes("d9010280".HexToByteArray()));
         Assert.Throws<ArgumentNullException>(() => new Transaction(null!, witnesses));
-        Assert.Equal("84a300d901028001800200a0f5d90103a0", new Transaction(body.Value.ToRaw(), witnesses, true, HexBytes("d90103a0")).ToBytes().ToStringHex());
+        Assert.Equal("84a300d901028001800200a0f5d90103a0", new Transaction(body.Value.ToRaw(), witnesses, true, AuxiliaryData.FromBytes("d90103a0".HexToByteArray())).ToBytes().ToStringHex());
     }
 }

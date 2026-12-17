@@ -106,6 +106,13 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public ulong? Ttl { get; init; }
         public KeepRaw<HistoricalUpdate>? Update { get; init; }
         public IReadOnlyDictionary<Bytes, ulong>? Withdrawals { get => withdrawals; init => withdrawals = WithdrawalMap(value); }
+        private Bytes? auxiliaryDataHash;
+        public Bytes? AuxiliaryDataHash
+        {
+            get => auxiliaryDataHash;
+            init => auxiliaryDataHash = value.HasValue && value.Value.Length != 32
+                ? throw new ArgumentException("Auxiliary data hash must contain 32 bytes.", nameof(AuxiliaryDataHash)) : value;
+        }
         public ulong? ValidityIntervalStart { get; init; }
         public Mint? Mint { get => mint; init => mint = value; }
         public IReadOnlyList<KeepRaw<TransactionInput>>? Collateral { get => collateral; init => collateral = InputSet(value, nameof(Collateral)); }
@@ -156,6 +163,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Outputs.Select(x => x.Value).SequenceEqual(other.Outputs.Select(x => x.Value)) &&
             Equals(Update?.Value, other.Update?.Value) &&
             SameEntries(Withdrawals, other.Withdrawals) &&
+            AuxiliaryDataHash == other.AuxiliaryDataHash &&
             ValidityIntervalStart == other.ValidityIntervalStart &&
             Equals(Mint, other.Mint) &&
             SameItems(Collateral?.Select(x => x.Value), other.Collateral?.Select(x => x.Value)) &&
@@ -176,6 +184,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 foreach (var input in Inputs) hash = hash * 397 ^ input.Value.GetHashCode();
                 foreach (var output in Outputs) hash = hash * 397 ^ output.Value.GetHashCode();
                 hash = hash * 397 ^ (Update?.Value.GetHashCode() ?? 0);
+                hash = hash * 397 ^ AuxiliaryDataHash.GetHashCode();
                 foreach (var withdrawal in Withdrawals ?? Enumerable.Empty<KeyValuePair<Bytes, ulong>>())
                     hash = (hash * 397 ^ withdrawal.Key.GetHashCode()) * 397 ^ withdrawal.Value.GetHashCode();
                 hash = (hash * 397 ^ ValidityIntervalStart.GetHashCode()) * 397 ^ (Mint?.GetHashCode() ?? 0);
@@ -250,6 +259,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public ulong? Ttl { get; set; }
         public KeepRaw<HistoricalUpdate>? Update { get; set; }
         public IDictionary<Bytes, ulong>? Withdrawals { get; set; }
+        public Bytes? AuxiliaryDataHash { get; set; }
         public ulong? ValidityIntervalStart { get; set; }
         public Mint? Mint { get; set; }
         public IList<KeepRaw<TransactionInput>>? Collateral { get; set; }
@@ -270,6 +280,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Ttl = body.Ttl;
             Update = body.Update;
             Withdrawals = body.Withdrawals == null ? null : new OrderedMap<Bytes, ulong>(body.Withdrawals);
+            AuxiliaryDataHash = body.AuxiliaryDataHash;
             ValidityIntervalStart = body.ValidityIntervalStart;
             Mint = body.Mint;
             Collateral = body.Collateral?.ToList();
@@ -287,6 +298,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             new TransactionBody(Inputs, Outputs, Fee, Ttl, Update)
             {
                 Withdrawals = Withdrawals == null ? null : new OrderedMap<Bytes, ulong>(Withdrawals),
+                AuxiliaryDataHash = AuxiliaryDataHash,
                 ValidityIntervalStart = ValidityIntervalStart,
                 Mint = Mint,
                 Collateral = Collateral?.ToList(),

@@ -28,7 +28,7 @@ namespace CardanoSharp.Wallet.Cbor
 
         public byte[] ToBytes(ICborCodec<T>? codec = null)
         {
-            var writer = new CborWriter(CborConformanceMode.Lax);
+            var writer = new CborWriter(new CborWriterOptions { ConformanceMode = CborConformanceMode.Lax, MaxDepth = CborEncoding.SupportsMetadata<T>() ? int.MaxValue : -1 });
             Write(writer, codec);
             return writer.Encode();
         }
@@ -44,12 +44,18 @@ namespace CardanoSharp.Wallet.Cbor
 
     internal static class CborEncoding
     {
+        internal static bool SupportsMetadata<T>() =>
+            typeof(T) == typeof(Transaction) || typeof(T) == typeof(AuxiliaryData) || typeof(T) == typeof(Metadatum);
+
+        private static CborReader Reader<T>(byte[] bytes) => new CborReader(bytes,
+            new CborReaderOptions { ConformanceMode = CborConformanceMode.Lax, MaxDepth = SupportsMetadata<T>() ? MetadatumCodec.MaxDecodeDepth + 4 : -1 });
+
         internal static KeepRaw<T> FromBytes<T>(byte[] bytes, ICborCodec<T> codec)
         {
             if (bytes == null) throw new ArgumentNullException(nameof(bytes));
             try
             {
-                var reader = new CborReader(bytes, CborConformanceMode.Lax);
+                var reader = Reader<T>(bytes);
                 var result = Read(reader, codec);
                 if (reader.BytesRemaining != 0) throw new FormatException("Trailing CBOR bytes.");
                 return result;
@@ -75,7 +81,7 @@ namespace CardanoSharp.Wallet.Cbor
         internal static KeepRaw<T> Read<T>(CborReader reader, ICborCodec<T> codec)
         {
             var original = new Bytes(reader.ReadEncodedValue().ToArray());
-            var inner = new CborReader(original.ToArray(), CborConformanceMode.Lax);
+            var inner = Reader<T>(original.ToArray());
             var value = codec.Read(inner);
             if (inner.BytesRemaining != 0) throw new FormatException("Codec did not consume one complete CBOR item.");
             return new KeepRaw<T>(value, codec, original);

@@ -22,6 +22,7 @@ namespace CardanoSharp.Wallet.Cbor
             OrderedMap<Bytes, ulong>? withdrawals = null;
             Mint? mint = null;
             List<Bytes>? requiredSigners = null;
+            Bytes? auxiliaryDataHash = null;
             byte? networkId = null;
             KeepRaw<TransactionOutput>? collateralReturn = null;
             List<KeepRaw<ProposalProcedure>>? proposals = null;
@@ -37,6 +38,7 @@ namespace CardanoSharp.Wallet.Cbor
                     case 3: ttl = reader.ReadUInt64(); break;
                     case 5: withdrawals = ReadWithdrawals(reader); break;
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
+                    case 7: auxiliaryDataHash = ReadBytes(reader, 32); break;
                     case 8: validityStart = reader.ReadUInt64(); break;
                     case 9: mint = ReadMint(reader); break;
                     case 13: collateral = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
@@ -63,6 +65,7 @@ namespace CardanoSharp.Wallet.Cbor
             return new TransactionBody(inputs, outputs, fee.Value, ttl, update)
             {
                 Withdrawals = withdrawals,
+                AuxiliaryDataHash = auxiliaryDataHash,
                 ValidityIntervalStart = validityStart,
                 Mint = mint,
                 Collateral = collateral,
@@ -84,6 +87,7 @@ namespace CardanoSharp.Wallet.Cbor
                 (value.Ttl.HasValue, 3, () => writer.WriteUInt64(value.Ttl!.Value)),
                 (value.Withdrawals != null, 5, () => WriteWithdrawals(writer, value.Withdrawals!)),
                 (value.Update != null, 6, () => value.Update!.Write(writer)),
+                (value.AuxiliaryDataHash.HasValue, 7, () => writer.WriteByteString(value.AuxiliaryDataHash!.Value.ToArray())),
                 (value.ValidityIntervalStart.HasValue, 8, () => writer.WriteUInt64(value.ValidityIntervalStart!.Value)),
                 (value.Mint != null, 9, () => WriteMint(writer, value.Mint!)),
                 (value.Collateral is { Count: > 0 }, 13, () => WriteSet(writer, value.Collateral!, x => x.Write(writer))),
