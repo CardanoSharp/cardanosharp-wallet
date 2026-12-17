@@ -1,6 +1,4 @@
 ﻿using CardanoSharp.Wallet.CIPs.CIP30.Models;
-using CardanoSharp.Wallet.Extensions;
-using CardanoSharp.Wallet.Extensions.Models;
 using PeterO.Cbor2;
 using System;
 
@@ -32,17 +30,18 @@ namespace CardanoSharp.Wallet.CIPs.CIP30.Extensions.Models
                 throw new ArgumentException($"{nameof(coseSign1Cbor)}[1] 'headers' does not contain mandatory header 'hashed'");
             }
 
-            var payload = (string)coseSign1Cbor[2].DecodeValueByCborType();
-            var sig = (string)coseSign1Cbor[3].DecodeValueByCborType();
-            bool hashed = (bool)coseSign1Cbor[1]["hashed"].DecodeValueByCborType();
+            var payload = coseSign1Cbor[2].GetByteString();
+            var sig = coseSign1Cbor[3].GetByteString();
+            var flag = coseSign1Cbor[1]["hashed"];
+            if (flag.Type != CBORType.Boolean) throw new ArgumentException("Expected a boolean hashed header.");
             
-            var headers = coseSign1Cbor[0].ToObject<byte[]>();
+            var headers = coseSign1Cbor[0].GetByteString();
 
             return new CoseSign1()
             {
-                Signature = sig.HexToByteArray(),
-                Payload = payload.HexToByteArray(),
-                Hashed = hashed,
+                Signature = sig,
+                Payload = payload,
+                Hashed = flag.AsBoolean(),
                 Headers = headers
             };
         }

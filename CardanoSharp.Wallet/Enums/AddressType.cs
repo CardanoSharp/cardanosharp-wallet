@@ -11,6 +11,7 @@
         Enterprise,
         EnterpriseScript,
         Stake,
-        ScriptStake
+        ScriptStake,
+        Byron
     }
 }
