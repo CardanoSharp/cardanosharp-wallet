@@ -82,13 +82,11 @@ mainnet network ID; a map-form collateral return with an inline datum; Byron
 bootstrap attributes (Icarus `a0`, Daedalus derivation-path payload); era
 envelopes and every rejection case below.
 
-## Carried untouched until later tickets
+## Typed witness fields and auxiliary data
 
-Witness-set keys 1 (native scripts), 3, 6 and 7 (Plutus scripts), 4 (Plutus
-data) and 5 (redeemers), and the envelope's auxiliary data, are kept as their
-exact encoded CBOR items. v6 checks only that each is one complete item, and
-that auxiliary data is a map, an array or tag 259. Their content belongs to
-tickets 17, 19, 21, 22 and 23.
+See [Plutus](../Plutus/README.md) for witness-set keys 1 and 3 through 7,
+and [Metadata](../Metadata/README.md) for the three auxiliary formats and
+body key 7. Each decoded envelope component keeps its original bytes.
 
 ## Where v6 follows the ledger rather than CSL
 
