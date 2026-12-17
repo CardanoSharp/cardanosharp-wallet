@@ -25,6 +25,8 @@ namespace CardanoSharp.Wallet.Cbor
             Bytes? auxiliaryDataHash = null;
             byte? networkId = null;
             KeepRaw<TransactionOutput>? collateralReturn = null;
+            VotingProcedures? votes = null;
+            List<KeepRaw<Certificate>>? certificates = null;
             List<KeepRaw<ProposalProcedure>>? proposals = null;
             while (reader.PeekState() != CborReaderState.EndMap)
             {
@@ -36,6 +38,7 @@ namespace CardanoSharp.Wallet.Cbor
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
+                    case 4: certificates = ReadSet(reader, r => CborEncoding.Read(r, CertificateCodec.Instance), x => x.Value); break;
                     case 5: withdrawals = ReadWithdrawals(reader); break;
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
                     case 7: auxiliaryDataHash = ReadBytes(reader, 32); break;
@@ -51,6 +54,7 @@ namespace CardanoSharp.Wallet.Cbor
                     case 16: collateralReturn = CborEncoding.Read(reader, OutputCodec.Instance); break;
                     case 17: totalCollateral = reader.ReadUInt64(); break;
                     case 18: referenceInputs = ReadSet(reader, r => CborEncoding.Read(r, InputCodec.Instance), x => x.Value); break;
+                    case 19: votes = VotingCbor.Read(reader); break;
                     case 20: proposals = ReadSet(reader, r => CborEncoding.Read(r, ProposalProcedureCodec.Instance), x => x.Value); break;
                     case 21: treasury = reader.ReadUInt64(); break;
                     case 22:
@@ -64,6 +68,7 @@ namespace CardanoSharp.Wallet.Cbor
             if (inputs == null || outputs == null || fee == null) throw new FormatException("Missing required transaction body field.");
             return new TransactionBody(inputs, outputs, fee.Value, ttl, update)
             {
+                Certificates = certificates,
                 Withdrawals = withdrawals,
                 AuxiliaryDataHash = auxiliaryDataHash,
                 ValidityIntervalStart = validityStart,
@@ -76,6 +81,7 @@ namespace CardanoSharp.Wallet.Cbor
                 ReferenceInputs = referenceInputs,
                 CurrentTreasuryValue = treasury,
                 Donation = donation,
+                VotingProcedures = votes,
                 ProposalProcedures = proposals
             };
         }
@@ -85,6 +91,7 @@ namespace CardanoSharp.Wallet.Cbor
             var fields = new (bool Present, ulong Key, Action Write)[]
             {
                 (value.Ttl.HasValue, 3, () => writer.WriteUInt64(value.Ttl!.Value)),
+                (value.Certificates is { Count: > 0 }, 4, () => WriteSet(writer, value.Certificates!, x => x.Write(writer))),
                 (value.Withdrawals != null, 5, () => WriteWithdrawals(writer, value.Withdrawals!)),
                 (value.Update != null, 6, () => value.Update!.Write(writer)),
                 (value.AuxiliaryDataHash.HasValue, 7, () => writer.WriteByteString(value.AuxiliaryDataHash!.Value.ToArray())),
@@ -96,6 +103,7 @@ namespace CardanoSharp.Wallet.Cbor
                 (value.CollateralReturn != null, 16, () => value.CollateralReturn!.Write(writer)),
                 (value.TotalCollateral.HasValue, 17, () => writer.WriteUInt64(value.TotalCollateral!.Value)),
                 (value.ReferenceInputs is { Count: > 0 }, 18, () => WriteSet(writer, value.ReferenceInputs!, x => x.Write(writer))),
+                (value.VotingProcedures != null, 19, () => VotingCbor.Write(writer, value.VotingProcedures!)),
                 (value.ProposalProcedures is { Count: > 0 }, 20, () => WriteSet(writer, value.ProposalProcedures!, x => x.Write(writer))),
                 (value.CurrentTreasuryValue.HasValue, 21, () => writer.WriteUInt64(value.CurrentTreasuryValue!.Value)),
                 (value.Donation.HasValue, 22, () => writer.WriteUInt64(value.Donation!.Value))
