@@ -68,6 +68,18 @@ public class MetadataTests
     }
 
     [Fact]
+    public void ObjectMetadataKeepsNumericAndNulTerminatedKeysDistinct()
+    {
+        var tx = Empty().AddMetadata(42, new Dictionary<string, int> { ["1"] = 1, ["1\0"] = 2 });
+        var decoded = Transaction.FromBytes(tx.ToBytes()).Value;
+        var map = Assert.IsType<MetadatumMap>(decoded.AuxiliaryData.Value.Metadata[42]);
+        Assert.Equal(2, map.Entries.Count);
+        Assert.Equal(new MetadatumInt(1), map[1]);
+        Assert.Equal(new MetadatumInt(2), map["1\0"]);
+        Assert.Equal(decoded.AuxiliaryData.GetHash(), decoded.Body.Value.AuxiliaryDataHash);
+    }
+
+    [Fact]
     public void DetailedPairsAndArbitraryBytesRoundTrip()
     {
         var input = Enumerable.Range(0, 1000).Select(i => (byte)i).ToArray();

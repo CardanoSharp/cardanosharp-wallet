@@ -122,6 +122,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                     }
                     writer.WriteEndObject();
                     break;
+                default: throw new FormatException("Unsupported metadata variant.");
             }
             if (detailed) writer.WriteEndObject();
         }
@@ -140,12 +141,23 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var entries = new OrderedMap<Metadatum, Metadatum>();
             foreach (var property in value.EnumerateObject().OrderBy(x => x.Name, KeyOrder))
             {
-                var key = BigInteger.TryParse(property.Name, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
+                var key = IsDecimalKey(property.Name)
+                    && BigInteger.TryParse(property.Name, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
                     && number >= -BigInteger.One - ulong.MaxValue && number <= ulong.MaxValue
                     ? new MetadatumInt(number) : Scalar(property.Name);
                 entries[key] = Basic(property.Value);
             }
             return new MetadatumMap(entries);
+        }
+
+        private static bool IsDecimalKey(string key)
+        {
+            if (key.Length == 0) return false;
+            var start = key[0] == '+' || key[0] == '-' ? 1 : 0;
+            if (start == key.Length) return false;
+            for (var i = start; i < key.Length; i++)
+                if (key[i] < '0' || key[i] > '9') return false;
+            return true;
         }
 
         private static MetadatumInt Integer(JsonElement value) =>
@@ -160,7 +172,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         private static MetadatumBytes BytesFromHex(string hex)
         {
             if (!IsHex(hex)) throw new FormatException("Expected hexadecimal bytes.");
-            if (hex.Length > 128) throw new ArgumentOutOfRangeException(nameof(hex));
+            if (hex.Length > 2 * Metadatum.MaxScalarBytes) throw new ArgumentOutOfRangeException(nameof(hex));
             var bytes = new byte[hex.Length / 2];
             for (var i = 0; i < bytes.Length; i++) bytes[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
             return new MetadatumBytes(new Bytes(bytes));
