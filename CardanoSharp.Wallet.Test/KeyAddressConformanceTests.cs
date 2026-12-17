@@ -148,11 +148,15 @@ public class KeyAddressConformanceTests
     }
 
     [Fact]
-    public void ByronAddressBytesAreRejectedAsUnsupported()
+    public void ByronAddressBytesAndBase58RequireValidChecksum()
     {
         var bytes = Manifest("bip32").GetProperty("bip32_15_byron").GetProperty("byronBytes").GetString()!.HexToByteArray();
-        var error = Assert.Throws<FormatException>(() => Address.FromBytes(bytes));
-        Assert.Contains("Byron", error.Message);
+        var address = Address.FromBytes(bytes);
+        Assert.Equal(AddressType.Byron, address.AddressType);
+        Assert.Equal(bytes, Address.FromBase58(address.ToString()).GetBytes());
+        bytes[^1] ^= 1;
+        Assert.Throws<FormatException>(() => Address.FromBytes(bytes));
+        Assert.Throws<FormatException>(() => Address.FromBase58("0" + address));
     }
 
     [Fact]

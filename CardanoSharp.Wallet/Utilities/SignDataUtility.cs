@@ -1,4 +1,6 @@
-﻿using CardanoSharp.Wallet.CIPs.CIP30.Models;
+﻿using System;
+using CardanoSharp.Wallet.Models.Addresses;
+using CardanoSharp.Wallet.CIPs.CIP30.Models;
 using CardanoSharp.Wallet.CIPs.CIP8;
 using CardanoSharp.Wallet.CIPs.CIP8.Models;
 using CardanoSharp.Wallet.Enums;
@@ -29,19 +31,25 @@ namespace CardanoSharp.Wallet.Utilities
             var aPub = payment.GetPublicKey(false);
             var address = AddressUtility.GetBaseAddress(aPub, stake, networkType);
 
-            var payloadBytes = payload.ToBytes();
-            if (hash)
-            {
-                // reference: https://github.com/gitmachtl/cardano-signer/blob/e792768944c8f8d5244a418472cc14028e95aa27/src/cardano-signer.js#L605
-                payloadBytes = HashUtility.Blake2b224(payloadBytes);
-            }
-            
-            var coseSign1 = coseSigner.BuildCoseSign1(
-                payloadBytes,
-                payment,
-                address: address.GetBytes(),
-                hashed: hash);
+            return Sign(coseSigner, address, payload.ToBytes(), payment, hash);
+        }
 
+        public static DataSignature SignData(Address address, byte[] payload, PrivateKey key) =>
+            SignCip8(address, payload, key, false);
+
+        public static DataSignature SignCip8(Address address, byte[] payload, PrivateKey key, bool hashed) =>
+            Sign(new EdDsaCoseSigner(), address, payload, key, hashed);
+
+        private static DataSignature Sign(ICoseSigner signer, Address address, byte[] payload, PrivateKey signingKey, bool hashed)
+        {
+            if (payload == null) throw new ArgumentNullException(nameof(payload));
+            if (signingKey == null) throw new ArgumentNullException(nameof(signingKey));
+            var aPub = signingKey.GetPublicKey(false);
+            var bytes = address?.GetBytes();
+            if (bytes == null || !EdDsaCoseSigner.Owns(aPub.Key, bytes))
+                throw new ArgumentException("Signing key does not match the requested address.", nameof(address));
+
+            var coseSign1 = signer.BuildCoseSign1(payload, signingKey, address: bytes, hashed: hashed);
             var key = new CIPs.CIP8.Models.CoseKey(
                 KeyType.Okp,
                 AlgorithmId.EdDsa,
