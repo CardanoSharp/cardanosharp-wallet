@@ -4,6 +4,7 @@ using CardanoSharp.Wallet.Extensions;
 using CardanoSharp.Wallet.Extensions.Models;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using CardanoSharp.Wallet.Utilities;
 
 namespace CardanoSharp.Wallet.Models.Addresses
@@ -14,30 +15,24 @@ namespace CardanoSharp.Wallet.Models.Addresses
             IEquatable<string>,
             IEquatable<byte[]>
     {
-        private byte[] _bytes;
+        private readonly byte[] _bytes;
         private string _address;
         public AddressType AddressType { get; }
         public NetworkType NetworkType { get; }
 
         public Address() { }
 
-        public Address(byte[] address)
+        public Address(byte[] address) : this((byte[])address.Clone(), null) { }
+
+        public Address(string prefix, byte[] address) : this((byte[])address.Clone(), prefix) { }
+
+        private Address(byte[] ownedBytes, string? prefix)
         {
-            _bytes = address;
+            _bytes = ownedBytes;
             AddressType = GetAddressType();
             NetworkType = GetNetworkType();
-            Prefix = AddressUtility.GetPrefix(AddressType, NetworkType);
-            _address = Bech32.Encode(address, Prefix);
-        }
-
-        public Address(string prefix, byte[] address)
-        {
-            _bytes = address;
-            _address = Bech32.Encode(address, prefix);
-
-            Prefix = prefix;
-            AddressType = GetAddressType();
-            NetworkType = GetNetworkType();
+            Prefix = prefix ?? AddressUtility.GetPrefix(AddressType, NetworkType);
+            _address = Bech32.Encode(_bytes, Prefix);
         }
 
         public static Address FromBytes(byte[] bytes)
@@ -48,7 +43,7 @@ namespace CardanoSharp.Wallet.Models.Addresses
             Validate(copy);
             var tail = (copy[0] & 0x0F) == 0 ? "_test" : "";
             var head = (copy[0] >> 4) >= 0x0E ? "stake" : "addr";
-            return new Address(head + tail, copy);
+            return new Address(copy, head + tail);
         }
 
         private Address(byte[] bytes, (byte[] Attributes, uint Magic) byron)
@@ -75,7 +70,7 @@ namespace CardanoSharp.Wallet.Models.Addresses
         {
             var bytes = StrictEncoding.DecodeBech32(bech32, "Address", out var prefix);
             Validate(bytes);
-            return new Address(prefix, bytes);
+            return new Address(bytes, prefix);
         }
 
         private static void Validate(byte[] bytes)
@@ -204,19 +199,15 @@ namespace CardanoSharp.Wallet.Models.Addresses
 
         public bool Equals(byte[] other)
         {
-            return _bytes.SequenceEqual(other);
+            return _bytes != null && _bytes.SequenceEqual(other);
         }
 
-        public bool Equals(Address other)
-        {
-            if (other == null)
-                return false;
-            return Equals(other._bytes);
-        }
+        public bool Equals(Address? other) =>
+            ReferenceEquals(this, other) || (other?._bytes != null && Equals(other._bytes));
 
         public byte[] GetBytes()
         {
-            return AddressType == AddressType.Byron ? (byte[])_bytes.Clone() : _bytes;
+            return _bytes == null ? null! : (byte[])_bytes.Clone();
         }
 
         public override string ToString()
@@ -237,10 +228,11 @@ namespace CardanoSharp.Wallet.Models.Addresses
 
         public override int GetHashCode()
         {
+            if (_bytes == null) return RuntimeHelpers.GetHashCode(this);
             unchecked
             {
                 var hash = 17;
-                foreach (var b in _bytes ?? Array.Empty<byte>()) hash = hash * 31 + b;
+                foreach (var b in _bytes) hash = hash * 31 + b;
                 return hash;
             }
         }
