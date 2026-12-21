@@ -99,21 +99,21 @@ public class CompletionTests
     }
 
     [Theory]
-    [InlineData("", 1)]
-    [InlineData("1", 2)]
-    [InlineData("12", 3)]
-    [InlineData("120", 3)]
-    [InlineData("123", 4)]
-    public void RequiredSignersShareTheInputWitness(string digits, int count)
+    [InlineData(new int[] { }, 1)]
+    [InlineData(new[] { 1 }, 2)]
+    [InlineData(new[] { 1, 2 }, 3)]
+    [InlineData(new[] { 1, 2, 0 }, 3)]
+    [InlineData(new[] { 1, 2, 3 }, 4)]
+    public void RequiredSignersShareTheInputWitness(int[] signerIndexes, int count)
     {
         Bytes Hash(int i) => new(Convert.FromHexString(i.ToString("x2") + "efb5788e8713c844dfd32b2e91de1e309fefffd555f827cc9ee164"));
         var source = new Bytes(new byte[] { 0 }.Concat(Hash(0).ToArray()).Concat(Change.ToArray().Skip(29)).ToArray());
         var input = new TransactionInput(new Bytes(new byte[32]), 0);
         var ctx = new CompletionContext(Parameters, new[] { new Utxo(input, new TransactionOutput(source, 10_000_000)) });
         var builder = new TransactionBuilder().AddInput(input).SetChangeAddress(Change);
-        foreach (var digit in digits) builder.AddRequiredSigner(Hash(digit - '0'));
+        foreach (var index in signerIndexes) builder.AddRequiredSigner(Hash(index));
         var tx = builder.Complete(ctx);
-        Assert.Equal(digits.Length, tx.Body.Value.RequiredSigners?.Count ?? 0);
+        Assert.Equal(signerIndexes.Length, tx.Body.Value.RequiredSigners?.Count ?? 0);
         AssertSizedFor(tx, ctx, count);
     }
 
@@ -287,5 +287,72 @@ public class CompletionTests
         var tx = Payment().AddInput(other).Complete(ctx);
         AssertSizedFor(tx, ctx, 1);
         Assert.Equal(13_000_000UL, tx.Body.Value.Fee + tx.Body.Value.Outputs.Single().Value.Coin);
+    }
+
+    private static Bytes MainnetAddress()
+    {
+        var bytes = AddressAt(0).ToArray();
+        bytes[0] = 0x01;
+        return new Bytes(bytes);
+    }
+
+    [Fact]
+    public void ExplicitNetworkMustMatchChange()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Payment().SetNetworkId(1).Complete(Context));
+        Assert.Contains("network", error.Message);
+    }
+
+    [Fact]
+    public void MixedDestinationsFailWithoutAnExplicitNetwork()
+    {
+        var builder = Payment().AddOutput(new TransactionOutput(MainnetAddress(), 2_000_000));
+        var error = Assert.Throws<InvalidOperationException>(() => builder.Complete(Context));
+        Assert.Contains("network", error.Message);
+    }
+
+    [Fact]
+    public void NoChangeChecksOnlyEmittedDestinations()
+    {
+        var builder = Payment().SetFee(1_000_000).AddOutput(new TransactionOutput(MainnetAddress(), 9_000_000));
+        var body = Transaction.FromBytes(builder.Complete(Context).ToBytes()).Value.Body.Value;
+        Assert.Single(body.Outputs);
+        Assert.Null(body.NetworkId);
+        Assert.Equal((byte)1, builder.SetNetworkId(1).Complete(Context).Body.Value.NetworkId);
+        Assert.Throws<InvalidOperationException>(() => builder.SetNetworkId(0).Complete(Context));
+    }
+
+    [Fact]
+    public void MixedExplicitOutputsFailEvenWithoutChange()
+    {
+        var builder = Payment().SetFee(1_000_000)
+            .AddOutput(new TransactionOutput(Change, 4_000_000))
+            .AddOutput(new TransactionOutput(MainnetAddress(), 5_000_000));
+        Assert.Throws<InvalidOperationException>(() => builder.Complete(Context));
+    }
+
+    [Fact]
+    public void CollateralLimitCountsDistinctReferencesBeforeSizing()
+    {
+        Assert.Equal(3U, Parameters.MaxCollateralInputs);
+        var collateral = Enumerable.Range(1, 4)
+            .Select(i => new TransactionInput(Input.TransactionId, (uint)i)).ToArray();
+        var resolved = collateral.Select(input => new Utxo(input, Context.Resolved.Single().Output));
+        var ctx = new CompletionContext(Parameters, Context.Resolved.Concat(resolved));
+        var builder = Payment().AddCollateral(collateral[0]);
+        foreach (var input in collateral.Take(3)) builder.AddCollateral(input);
+        var body = Transaction.FromBytes(builder.Complete(ctx).ToBytes()).Value.Body.Value;
+        Assert.Equal(3, body.Collateral.Count);
+        var error = Assert.Throws<InvalidOperationException>(() => builder.AddCollateral(collateral[3]).Complete(ctx));
+        Assert.Contains("collateral", error.Message);
+        Assert.Contains("3", error.Message);
+    }
+
+    [Fact]
+    public void ReservedDestinationNetworkIsRejected()
+    {
+        var address = Change.ToArray();
+        address[0] = 0x02;
+        Assert.Throws<InvalidOperationException>(() => Payment().SetChangeAddress(new Bytes(address)).Complete(Context));
     }
 }

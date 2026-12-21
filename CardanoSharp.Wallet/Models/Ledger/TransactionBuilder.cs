@@ -48,7 +48,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (inputs.Count == 0) throw new InvalidOperationException("Supply an explicit input.");
             if (change.Length == 0) throw new InvalidOperationException("Supply a change address.");
-            ValidateDestination(change);
+            var changeNetwork = DestinationNetwork(change);
             var resolved = TransactionFees.Index(context.Resolved);
             var draft = new TransactionBody(inputs, outputs, 0, ttl)
             {
@@ -57,20 +57,30 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 NetworkId = network,
                 ValidityIntervalStart = start
             };
-            var witnesses = EstimateWitnesses(draft, resolved, context.Parameters.MaxTxSize);
+            var p = context.Parameters;
+            if (draft.Collateral?.Count > p.MaxCollateralInputs)
+                throw new InvalidOperationException($"Protocol allows at most {p.MaxCollateralInputs} collateral inputs.");
+            var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize);
             ulong available = 0;
             foreach (var input in draft.Inputs)
                 available = checked(available + resolved[input.Value].Coin);
-            var p = context.Parameters;
-            foreach (var output in outputs)
+            int? outputNetwork = draft.NetworkId;
+            foreach (var output in draft.Outputs)
             {
                 RequireAda(output.Value);
-                ValidateDestination(output.Value.Address);
+                var destination = DestinationNetwork(output.Value.Address);
+                outputNetwork ??= destination;
+                if (destination != outputNetwork)
+                    throw new InvalidOperationException("Output network conflicts with the transaction network.");
                 output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
                 if (output.Value.Coin > available) throw new InvalidOperationException("Insufficient ADA for outputs.");
                 available -= output.Value.Coin;
             }
-            return Balance(context, draft, witnesses, available);
+            var transaction = Balance(p, resolved, draft, witnesses, available);
+            var hasChange = transaction.Body.Value.Outputs.Count > draft.Outputs.Count;
+            if (hasChange && outputNetwork.HasValue && outputNetwork != changeNetwork)
+                throw new InvalidOperationException("Change network conflicts with the transaction network.");
+            return transaction;
         }
 
         private static void RequireAda(TransactionOutput output)
@@ -79,17 +89,19 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 throw new NotSupportedException("Completion requires ADA-only inputs and outputs.");
         }
 
-        private static void ValidateDestination(Bytes bytes)
+        private static int DestinationNetwork(Bytes bytes)
         {
             var address = Address.FromBytes(bytes.ToArray());
             if (address.AddressType is AddressType.Stake or AddressType.ScriptStake)
                 throw new ArgumentException("Expected a payment address.", nameof(bytes));
+            if (address.NetworkId is not (0 or 1))
+                throw new InvalidOperationException("Expected a mainnet or testnet network ID.");
+            return address.NetworkId;
         }
 
-        private Transaction Balance(CompletionContext context, TransactionBody draft,
-            KeepRaw<TransactionWitnessSet> witnesses, ulong available)
+        private Transaction Balance(ProtocolParameters p, IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved,
+            TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available)
         {
-            var p = context.Parameters;
             var fee = exact ?? floor;
             if (fee > available) throw new InvalidOperationException("Insufficient ADA for the requested fee.");
             var minimumChange = new TransactionOutput(change, 0).WithMinCoin(p.CoinsPerUtxoByte).Coin;
@@ -101,7 +113,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 body.Fee = fee;
                 body.Outputs.Add(output.ToRaw());
                 var sized = new Transaction(body.Build(), witnesses);
-                var minimum = sized.MinimumFee(p.Fees, context.Resolved);
+                var minimum = sized.MinimumFee(p.Fees, resolved);
                 if (fee >= minimum)
                 {
                     output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
@@ -112,7 +124,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             }
 
             var withoutChange = new Transaction((draft with { Fee = available }).ToRaw(), witnesses);
-            var required = Math.Max(floor, withoutChange.MinimumFee(p.Fees, context.Resolved));
+            var required = Math.Max(floor, withoutChange.MinimumFee(p.Fees, resolved));
             if (available < required) throw new InvalidOperationException("Insufficient ADA for the minimum fee.");
             if ((exact.HasValue && available != exact) || (preserveDust && available > (exact ?? required)))
                 throw new InvalidOperationException("Not enough ADA left for a change output.");
@@ -136,7 +148,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         }
 
         private KeepRaw<TransactionWitnessSet> EstimateWitnesses(TransactionBody body,
-            Dictionary<TransactionInput, TransactionOutput> resolved, uint maxSize)
+            IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved, uint maxSize)
         {
             var keys = new HashSet<Bytes>(body.RequiredSigners ?? Array.Empty<Bytes>());
             var byron = new Dictionary<Bytes, Bytes>();
