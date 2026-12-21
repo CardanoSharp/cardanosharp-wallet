@@ -1,9 +1,15 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Numerics;
 using CardanoSharp.Wallet.Cbor;
 using CardanoSharp.Wallet.Models.Governance;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
+    public enum RewardPot { Reserves, Treasury }
+
     public abstract record Certificate
     {
         private Certificate() { }
@@ -39,6 +45,53 @@ namespace CardanoSharp.Wallet.Models.Ledger
         {
             internal override uint Tag => 4;
             public Bytes Pool { get; } = Pool.Length == 28 ? Pool : throw new ArgumentException("A pool key hash is 28 bytes.", nameof(Pool));
+        }
+
+        public sealed record GenesisKeyDelegation : Certificate
+        {
+            internal override uint Tag => 5;
+            public Bytes Genesis { get; }
+            public Bytes Delegate { get; }
+            public Bytes Vrf { get; }
+
+            public GenesisKeyDelegation(Bytes genesis, Bytes @delegate, Bytes vrf)
+            {
+                if (genesis.Length != 28 || @delegate.Length != 28 || vrf.Length != 32)
+                    throw new ArgumentException("Genesis and delegate hashes are 28 bytes and the VRF hash is 32 bytes.");
+                Genesis = genesis;
+                Delegate = @delegate;
+                Vrf = vrf;
+            }
+        }
+
+        public sealed record MoveInstantaneousRewards : Certificate
+        {
+            internal override uint Tag => 6;
+            public RewardPot Pot { get; }
+            public ulong? Transfer { get; }
+            public IReadOnlyDictionary<Credential, BigInteger>? Rewards { get; }
+
+            private MoveInstantaneousRewards(RewardPot pot)
+            {
+                if (pot is not (RewardPot.Reserves or RewardPot.Treasury)) throw new ArgumentOutOfRangeException(nameof(pot));
+                Pot = pot;
+            }
+
+            public MoveInstantaneousRewards(RewardPot pot, ulong transfer) : this(pot) => Transfer = transfer;
+
+            public MoveInstantaneousRewards(RewardPot pot, IEnumerable<KeyValuePair<Credential, BigInteger>> rewards) : this(pot)
+            {
+                var entries = new OrderedMap<Credential, BigInteger>(rewards);
+                if (entries.Values.Any(n => n > ulong.MaxValue || n < -BigInteger.One - ulong.MaxValue))
+                    throw new ArgumentOutOfRangeException(nameof(rewards), "Reward deltas must fit a CBOR integer.");
+                Rewards = new ReadOnlyDictionary<Credential, BigInteger>(entries);
+            }
+
+            public bool Equals(MoveInstantaneousRewards? other) =>
+                other != null && Pot == other.Pot && Transfer == other.Transfer &&
+                (Rewards == null || Rewards.SequenceEqual(other.Rewards!));
+
+            public override int GetHashCode() => (int)Pot ^ (Transfer?.GetHashCode() ?? Rewards!.Count);
         }
 
         public sealed record Registration(Credential Credential, ulong Deposit) : Certificate

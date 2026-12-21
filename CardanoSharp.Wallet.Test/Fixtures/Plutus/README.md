@@ -158,3 +158,11 @@ whole Int64 range. v6 reads and writes the threshold as a `long`
   references, and native-script hashes of non-canonical encodings still need
   chain bindings. Acquiring chain fixtures is outside this work order.
 - No script evaluation, script data hash (ticket 30) or signing check ran.
+
+## Ticket 20
+
+PlutusData.FromJson and ToJson default to DetailedSchema. The generator extracts the three plutus_datum_from_json_{basic,detailed_duplicated_keys,detailed} inputs from csl-tests-plutus.rs and runs CSL 17 on them. Tests compare complete CBOR and JSON and repeat the conversion. Detailed map entries keep repeated values. Both modes accept arbitrary precision integers. JSON describes the data, so decoding it builds fresh CBOR and can change the datum hash. Keep the original bytes for ledger use. The ticket 19 output rebuild is a constructed transaction.
+
+BasicConversions uses UTF-8 or 0x hex and sorted object names. Numeric keys become integers. UTF-8 keys can collide with integer names, repeated object names resolve to the last value, and a constructor reads back as a map. Use DetailedSchema for complex or repeated keys. FromText requires an encoding.
+
+The eight address controls use CSL from_address and as_address with constructed mainnet addresses. Supply the network id on read. Reward and Byron addresses lack a payment credential. Constructor and field counts are strict. Bool false/true (0/1), Some (0 with a field) and None (1 empty) assertions derive from the pinned Mesh primitives and aliases. These checks establish library behavior only.

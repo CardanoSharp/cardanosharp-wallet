@@ -53,12 +53,6 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Minor = minor;
         }
     }
-    public sealed record HistoricalProtocolParameterUpdate
-    {
-        public ProtocolVersion ProtocolVersion { get; }
-        public HistoricalProtocolParameterUpdate(ProtocolVersion protocolVersion) =>
-            ProtocolVersion = protocolVersion ?? throw new ArgumentNullException(nameof(protocolVersion));
-    }
 
     public sealed record HistoricalUpdate
     {
@@ -164,8 +158,31 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Update = update;
         }
 
+        public static KeepRaw<TransactionBody> FromBytes(byte[] bytes, LedgerEra era)
+        {
+            var body = FromBytes(bytes);
+            body.Value.CheckEra(era);
+            return body;
+        }
+
+        public void CheckEra(LedgerEra era)
+        {
+            if (!Enum.IsDefined(typeof(LedgerEra), era)) throw new ArgumentOutOfRangeException(nameof(era));
+            if (Certificates != null && Certificates.Any(c => era == LedgerEra.Conway ? c.Value.Tag is 5 or 6 : c.Value.Tag > 6))
+                throw new FormatException($"Certificate tag is unavailable in {era}.");
+            if (Update == null) return;
+            if (era == LedgerEra.Conway) throw new FormatException("Conway excludes body key 6.");
+            foreach (var update in Update.Value.Proposals.Values) update.Value.CheckEra(era);
+        }
+
         public static KeepRaw<TransactionBody> FromBytes(byte[] bytes, ICborCodec<TransactionBody>? codec = null) =>
             CborEncoding.FromBytes(bytes, codec ?? TransactionBodyCodec.Instance);
+
+        public byte[] ToBytes(LedgerEra era)
+        {
+            CheckEra(era);
+            return ToBytes();
+        }
 
         public byte[] ToBytes(ICborCodec<TransactionBody>? codec = null) =>
             new KeepRaw<TransactionBody>(this, codec ?? TransactionBodyCodec.Instance).ToBytes();

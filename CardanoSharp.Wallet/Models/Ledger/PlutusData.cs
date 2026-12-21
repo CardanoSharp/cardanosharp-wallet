@@ -9,7 +9,7 @@ using LedgerBytes = CardanoSharp.Wallet.Models.Ledger.Bytes;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
-    public abstract record PlutusData
+    public abstract partial record PlutusData
     {
         internal LedgerBytes? Original { get; set; }
 
