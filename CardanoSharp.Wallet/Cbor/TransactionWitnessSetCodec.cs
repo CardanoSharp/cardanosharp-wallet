@@ -10,6 +10,8 @@ namespace CardanoSharp.Wallet.Cbor
     {
         private static readonly (ulong Key, Language Language)[] ScriptFields = { (3, Language.PlutusV1), (6, Language.PlutusV2), (7, Language.PlutusV3) };
 
+        private static readonly ulong[] FieldOrder = { 0, 1, 2, 3, 6, 7, 4, 5 };
+
         public static TransactionWitnessSetCodec Instance { get; } = new TransactionWitnessSetCodec();
 
         public TransactionWitnessSet Read(CborReader reader)
@@ -127,7 +129,71 @@ namespace CardanoSharp.Wallet.Cbor
             return witness;
         }
 
-        private static void WriteVKeyWitness(CborWriter writer, VKeyWitness witness)
+        internal static KeepRaw<TransactionWitnessSet> Append(Transaction tx, ulong field, Action<CborWriter> write)
+        {
+            var bytes = tx.WitnessSet.ToBytes();
+            var reader = new CborReader(bytes, CborConformanceMode.Lax);
+            reader.ReadStartMap();
+            var fields = new Dictionary<ulong, (ReadOnlyMemory<byte> RawKey, ReadOnlyMemory<byte> RawValue)>();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                var offset = bytes.Length - reader.BytesRemaining;
+                var key = reader.ReadUInt64();
+                var rawKey = bytes.AsMemory(offset, bytes.Length - reader.BytesRemaining - offset);
+                fields.Add(key, (rawKey, reader.ReadEncodedValue()));
+            }
+
+            var writer = new CborWriter(CborConformanceMode.Lax);
+            writer.WriteStartMap(fields.Count + (fields.ContainsKey(field) ? 0 : 1));
+            foreach (var key in FieldOrder)
+            {
+                if (fields.TryGetValue(key, out var item))
+                {
+                    writer.WriteEncodedValue(item.RawKey.Span);
+                    if (key == field) AppendSet(writer, item.RawValue, write);
+                    else writer.WriteEncodedValue(item.RawValue.Span);
+                }
+                else if (key == field)
+                {
+                    writer.WriteUInt64(field);
+                    if (fields.Any(x => x.Key != 5 && IsTagged(x.Value.RawValue)) || BodyUsesTags(tx.Body.ToBytes()))
+                        writer.WriteTag((CborTag)258);
+                    writer.WriteStartArray(1);
+                    write(writer);
+                    writer.WriteEndArray();
+                }
+            }
+            writer.WriteEndMap();
+            return TransactionWitnessSet.FromBytes(writer.Encode());
+        }
+
+        private static void AppendSet(CborWriter writer, ReadOnlyMemory<byte> bytes, Action<CborWriter> write)
+        {
+            var reader = new CborReader(bytes, CborConformanceMode.Lax);
+            if (reader.PeekState() == CborReaderState.Tag) writer.WriteTag(reader.ReadTag());
+            writer.WriteStartArray(reader.ReadStartArray() + 1);
+            while (reader.PeekState() != CborReaderState.EndArray)
+                writer.WriteEncodedValue(reader.ReadEncodedValue().Span);
+            write(writer);
+            writer.WriteEndArray();
+        }
+
+        private static bool IsTagged(ReadOnlyMemory<byte> bytes) => new CborReader(bytes, CborConformanceMode.Lax).PeekState() == CborReaderState.Tag;
+
+        private static bool BodyUsesTags(byte[] body)
+        {
+            var reader = new CborReader(body, CborConformanceMode.Lax);
+            reader.ReadStartMap();
+            while (reader.PeekState() != CborReaderState.EndMap)
+            {
+                var key = reader.ReadUInt64();
+                if (key is 0 or 4 or 13 or 14 or 18 or 20 && reader.PeekState() == CborReaderState.Tag) return true;
+                reader.SkipValue();
+            }
+            return false;
+        }
+
+        internal static void WriteVKeyWitness(CborWriter writer, VKeyWitness witness)
         {
             writer.WriteStartArray(2);
             writer.WriteByteString(witness.VKey.ToArray());
@@ -135,7 +201,7 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static void WriteBootstrapWitness(CborWriter writer, BootstrapWitness witness)
+        internal static void WriteBootstrapWitness(CborWriter writer, BootstrapWitness witness)
         {
             writer.WriteStartArray(4);
             writer.WriteByteString(witness.PublicKey.ToArray());

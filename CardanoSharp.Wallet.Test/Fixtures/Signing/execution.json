@@ -1,0 +1,15 @@
+{
+  "csl": "6b4253814f1831fee06cda2718fd47174960ace1",
+  "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
+  "package": "@emurgo/cardano-serialization-lib-nodejs@17.0.0",
+  "messageSigning": "f76a82442594c8435fb577cb85da3ad594cf1063",
+  "pallas": "2b111ca808d259510856d180272a7641d60e9cd2",
+  "mesh": "208f4a235f6f8e055544f43cf24f886591db3957",
+  "wallet": "e0260ee2e12645c7eb1a5f3d14c1741ad4294cb2",
+  "hashes": {
+    "regenerate.cjs": "dac227b4e980f56686c090a1c8a3e0e7e81050b9fd623926864b7ddec1c9304e",
+    "../Foundation/ReferenceSources/fixed_tx.rs": "03f9edbdb39cb512348204860a33ed862c2ff48b5fedd9d3568ea6c32067e1a6",
+    "../Foundation/chain-h14.tx.cbor": "e47649a59d2bdfe92c23e7387d0ea2a0db4e95d3e34a2774e790de93f8348d48",
+    "vectors.json": "b22838f9fa08bb417826eed97b39c3e0871c8c75bea51af2d079782cd2de4b61"
+  }
+}

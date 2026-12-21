@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -15,6 +16,61 @@ namespace CardanoSharp.Wallet.Test;
 
 public class KeyAddressConformanceTests
 {
+    [Theory]
+    [InlineData("bytes", true)]
+    [InlineData("prefix", true)]
+    [InlineData("bytes", false)]
+    [InlineData("prefix", false)]
+    [InlineData("factory", false)]
+    [InlineData("bech32", false)]
+    public void ShelleyHashKeysSurviveBufferMutation(string source, bool mutateInput)
+    {
+        var input = new byte[57];
+        var equivalent = Address.FromBytes(input);
+        var address = source switch
+        {
+            "bytes" => new Address(input),
+            "prefix" => new Address("addr_test", input),
+            "factory" => Address.FromBytes(input),
+            "bech32" => Address.FromBech32(equivalent.ToString()),
+            _ => throw new ArgumentException(nameof(source))
+        };
+        var byDefault = new HashSet<Address> { address };
+        var byAddress = new HashSet<Address>(address) { address };
+        var hash = address.GetHashCode();
+        var buffer = mutateInput ? input : address.GetBytes();
+        buffer[1] ^= 1;
+
+        Assert.Equal(hash, address.GetHashCode());
+        Assert.Equal(equivalent.GetBytes(), address.GetBytes());
+        foreach (var set in new[] { byDefault, byAddress })
+        {
+            Assert.True(set.TryGetValue(address, out var same));
+            Assert.True(set.TryGetValue(equivalent, out var decoded));
+            Assert.Same(address, same);
+            Assert.Same(address, decoded);
+        }
+    }
+
+    [Theory]
+    [InlineData("invalid-one", "invalid-two")]
+    [InlineData("addr1mykd6t", "addr_test1yvklnf")]
+    [InlineData("addr1mykd6t", "addr1mykd6t")]
+    public void FailedAddressParsesUseReferenceIdentity(string left, string right)
+    {
+        var first = new Address(left);
+        var second = new Address(right);
+        Assert.Equal(2, new HashSet<Address> { first, second, first }.Count);
+        Assert.Equal(2, new HashSet<Address>(first) { first, second, first }.Count);
+        Assert.False(first.Equals(second));
+        Assert.False(object.Equals(first, second));
+        Assert.False(first.Equals(new Address(left)));
+        Assert.False(first.Equals(Array.Empty<byte>()));
+        Assert.True(first.Equals(first));
+        Assert.Null(first.GetBytes());
+        Assert.Null(second.GetBytes());
+    }
+
     internal static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Keys", name));
     internal static JsonElement Manifest(string section)
     {
@@ -148,11 +204,15 @@ public class KeyAddressConformanceTests
     }
 
     [Fact]
-    public void ByronAddressBytesAreRejectedAsUnsupported()
+    public void ByronAddressBytesAndBase58RequireValidChecksum()
     {
         var bytes = Manifest("bip32").GetProperty("bip32_15_byron").GetProperty("byronBytes").GetString()!.HexToByteArray();
-        var error = Assert.Throws<FormatException>(() => Address.FromBytes(bytes));
-        Assert.Contains("Byron", error.Message);
+        var address = Address.FromBytes(bytes);
+        Assert.Equal(AddressType.Byron, address.AddressType);
+        Assert.Equal(bytes, Address.FromBase58(address.ToString()).GetBytes());
+        bytes[^1] ^= 1;
+        Assert.Throws<FormatException>(() => Address.FromBytes(bytes));
+        Assert.Throws<FormatException>(() => Address.FromBase58("0" + address));
     }
 
     [Fact]
