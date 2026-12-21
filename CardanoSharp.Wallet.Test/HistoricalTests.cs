@@ -225,4 +225,63 @@ public class HistoricalTests
         foreach (var payload in new[] { "82a14100a000", "82a2" + key + "a0" + key + "a000", "82a020", "83a00001" })
             Assert.Throws<FormatException>(() => TransactionBody.FromBytes(Convert.FromHexString(prefix + payload), LedgerEra.Shelley));
     }
+
+    [Fact]
+    public void BabbageFeeEditPreservesBothTransfersInBodyAndTransaction()
+    {
+        const string original = "a4008001800200048282068200018206820001";
+        const string edited = "a400d901028001800201048282068200018206820001";
+        var bytes = Convert.FromHexString(original);
+        var body = TransactionBody.FromBytes(bytes, LedgerEra.Babbage);
+        Assert.Equal(2, body.Value.Certificates!.Count);
+        Assert.Equal(bytes, body.ToBytes());
+        var builder = body.ToBuilder();
+        builder.Fee = 1;
+        Assert.Equal(Convert.FromHexString(edited), builder.Build().ToBytes());
+        Assert.Equal(Convert.FromHexString(edited), (body.Value with { Fee = 1 }).ToBytes(LedgerEra.Babbage));
+        var tx = Transaction.FromBytes(Convert.FromHexString("84" + original + "a0f5f6"), LedgerEra.Babbage).Value;
+        Assert.Equal(2, tx.Body.Value.Certificates!.Count);
+        var changed = tx with { Body = tx.Body.Replace(tx.Body.Value with { Fee = 1 }) };
+        Assert.Equal(Convert.FromHexString("84" + edited + "a0f5f6"), changed.ToBytes(LedgerEra.Babbage));
+        Assert.Equal(2, TransactionBody.FromBytes(bytes).ToBuilder().Build().Value.Certificates!.Count);
+        Assert.Throws<FormatException>(() => TransactionBody.FromBytes(bytes, LedgerEra.Conway));
+    }
+
+    [Theory]
+    [InlineData(LedgerEra.Shelley)]
+    [InlineData(LedgerEra.Allegra)]
+    [InlineData(LedgerEra.Mary)]
+    [InlineData(LedgerEra.Alonzo)]
+    [InlineData(LedgerEra.Babbage)]
+    public void OnlyConwayTreatsSharedCertificateFormsAsASet(LedgerEra era)
+    {
+        var credential = "8200581c" + new string('0', 56);
+        var register = "8200" + credential;
+        var deregister = "8201" + credential;
+        var list = "0483" + register + deregister + "9f00" + credential + "ff";
+        var bytes = Convert.FromHexString("a4008001800200" + list);
+        var historical = TransactionBody.FromBytes(bytes, era);
+        var builder = historical.ToBuilder();
+        builder.Fee = 1;
+        Assert.Equal(3, builder.Certificates!.Count);
+        Assert.Equal(Convert.FromHexString("a400d901028001800201" + list), builder.Build().ToBytes());
+        var conway = TransactionBody.FromBytes(bytes, LedgerEra.Conway);
+        Assert.Equal(2, conway.Value.Certificates!.Count);
+        Assert.Equal(Convert.FromHexString("a400d90102800180020004d9010282" + register + deregister), conway.ToBuilder().Build().ToBytes());
+    }
+
+    [Fact]
+    public void FreshHistoricalListsKeepSharedCertificatesAndEmptyLists()
+    {
+        var registration = new Certificate.StakeRegistration(new Credential.KeyHash(new Bytes(new byte[28]))).ToKeepRaw();
+        var entries = new[] { registration, registration };
+        var body = new TransactionBody(LedgerEra.Mary, Array.Empty<KeepRaw<TransactionInput>>(),
+            Array.Empty<KeepRaw<TransactionOutput>>(), 0) { Certificates = entries };
+        Assert.Equal(2, TransactionBody.FromBytes(body.ToBytes(), LedgerEra.Mary).Value.Certificates!.Count);
+        Assert.Throws<FormatException>(() => body.ToBytes(LedgerEra.Conway));
+        var empty = body with { Certificates = Array.Empty<KeepRaw<Certificate>>() };
+        Assert.Empty(TransactionBody.FromBytes(empty.ToBuilder().Build().ToBytes(), LedgerEra.Mary).Value.Certificates!);
+        var cleared = body with { Certificates = null };
+        Assert.Null(cleared.Certificates);
+    }
 }

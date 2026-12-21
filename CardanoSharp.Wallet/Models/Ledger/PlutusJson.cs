@@ -46,9 +46,19 @@ namespace CardanoSharp.Wallet.Models.Ledger
         private static PlutusData BasicString(string text, bool key)
         {
             if (text.StartsWith("0x", StringComparison.Ordinal)) return Hex(text.Substring(2));
-            if (key && BigInteger.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n))
+            if (key && TryIntegerKey(text, out var n))
                 return PlutusData.Integer(n);
             return PlutusData.Bytes(Utf8.GetBytes(text));
+        }
+
+        private static bool TryIntegerKey(string text, out BigInteger number)
+        {
+            number = default;
+            var start = text.Length > 0 && text[0] is '+' or '-' ? 1 : 0;
+            if (start == text.Length || text[start] == '_') return false;
+            for (var i = start; i < text.Length; i++)
+                if (text[i] != '_' && (text[i] < '0' || text[i] > '9')) return false;
+            return BigInteger.TryParse(text.Replace("_", ""), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out number);
         }
 
         private static PlutusBytes Hex(string text)
@@ -124,7 +134,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 return new JsonObject { ["map"] = pairs };
             }
 
-            var keys = new SortedDictionary<string, PlutusData>(KeyOrder);
+            var keys = new SortedDictionary<string, JsonNode>(KeyOrder);
             foreach (var entry in entries)
             {
                 if (entry.Value.Count != 1) throw new JsonException("Repeated map keys require DetailedSchema.");
@@ -134,10 +144,10 @@ namespace CardanoSharp.Wallet.Models.Ledger
                     PlutusBytes bytes => BasicBytes(bytes, true),
                     _ => throw new JsonException("Complex map keys require DetailedSchema.")
                 };
-                keys[key] = entry.Value[0];
+                keys[key] = Write(entry.Value[0], true);
             }
             var result = new JsonObject();
-            foreach (var pair in keys) result.Add(pair.Key, Write(pair.Value, true));
+            foreach (var pair in keys) result.Add(pair.Key, pair.Value);
             return result;
         }
     }

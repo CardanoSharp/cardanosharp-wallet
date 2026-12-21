@@ -11,6 +11,14 @@ namespace CardanoSharp.Wallet.Cbor
     {
         public static TransactionBodyCodec Instance { get; } = new TransactionBodyCodec();
 
+        private readonly bool? certificateList;
+        internal static readonly TransactionBodyCodec Historical = new(true);
+        internal static readonly TransactionBodyCodec Conway = new(false);
+
+        public TransactionBodyCodec() { }
+        private TransactionBodyCodec(bool certificateList) => this.certificateList = certificateList;
+        internal static TransactionBodyCodec ForEra(LedgerEra era) => era == LedgerEra.Conway ? Conway : Historical;
+
         public TransactionBody Read(CborReader reader)
         {
             reader.ReadStartMap();
@@ -39,7 +47,10 @@ namespace CardanoSharp.Wallet.Cbor
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
-                    case 4: certificates = ReadSet(reader, r => CborEncoding.Read(r, CertificateCodec.Instance), x => x.Value); break;
+                    case 4:
+                        ReadSetTag(reader);
+                        certificates = ReadArray(reader, CertificateCodec.Instance);
+                        break;
                     case 5: withdrawals = ReadWithdrawals(reader); break;
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
                     case 7: auxiliaryDataHash = ReadBytes(reader, 32); break;
@@ -70,6 +81,7 @@ namespace CardanoSharp.Wallet.Cbor
             if (inputs == null || outputs == null || fee == null) throw new FormatException("Missing required transaction body field.");
             return new TransactionBody(inputs, outputs, fee.Value, ttl, update)
             {
+                UsesCertificateList = certificateList == true,
                 Certificates = certificates,
                 Withdrawals = withdrawals,
                 AuxiliaryDataHash = auxiliaryDataHash,
@@ -91,10 +103,15 @@ namespace CardanoSharp.Wallet.Cbor
 
         public void Write(CborWriter writer, TransactionBody value)
         {
+            var asList = certificateList ?? value.UsesCertificateList;
             var fields = new (bool Present, ulong Key, Action Write)[]
             {
                 (value.Ttl.HasValue, 3, () => writer.WriteUInt64(value.Ttl!.Value)),
-                (value.Certificates is { Count: > 0 }, 4, () => WriteSet(writer, value.Certificates!, x => x.Write(writer))),
+                (value.Certificates != null && (asList || value.Certificates.Count > 0), 4, () =>
+                {
+                    if (!asList) writer.WriteTag((CborTag)258);
+                    WriteArray(writer, value.Certificates!);
+                }),
                 (value.Withdrawals != null, 5, () => WriteWithdrawals(writer, value.Withdrawals!)),
                 (value.Update != null, 6, () => value.Update!.Write(writer)),
                 (value.AuxiliaryDataHash.HasValue, 7, () => writer.WriteByteString(value.AuxiliaryDataHash!.Value.ToArray())),

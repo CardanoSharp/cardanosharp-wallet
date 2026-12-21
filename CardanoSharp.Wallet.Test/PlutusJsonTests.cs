@@ -127,4 +127,27 @@ public class PlutusJsonTests
         var reward = CardanoSharp.Wallet.Models.Addresses.Address.FromHex("e1" + new string('0', 56));
         Assert.Throws<System.ArgumentException>(() => FromAddress(reward));
     }
+
+    [Theory]
+    [InlineData("1_2", "a10c00")]
+    [InlineData("1\\u0000", "a142310000")]
+    [InlineData("1__2", "a10c00")]
+    [InlineData("+01_", "a10100")]
+    [InlineData("-1_2", "a12b00")]
+    [InlineData("_1", "a1425f3100")]
+    [InlineData("-_1", "a1432d5f3100")]
+    public void BasicIntegerKeysMatchCsl(string key, string expected)
+    {
+        var data = FromJson("{\"" + key + "\":0}", PlutusJsonSchema.BasicConversions);
+        Assert.Equal(expected, new Bytes(data.ToBytes()).ToString());
+    }
+
+    [Fact]
+    public void BasicCollisionsValidateEveryValueBeforeLastWins()
+    {
+        var invalid = FromBytes(System.Convert.FromHexString("a201a1810102413100"));
+        Assert.Throws<System.Text.Json.JsonException>(() => invalid.ToJson(PlutusJsonSchema.BasicConversions));
+        var valid = FromBytes(System.Convert.FromHexString("a20101413100"));
+        Assert.Equal("{\"1\":0}", valid.ToJson(PlutusJsonSchema.BasicConversions));
+    }
 }
