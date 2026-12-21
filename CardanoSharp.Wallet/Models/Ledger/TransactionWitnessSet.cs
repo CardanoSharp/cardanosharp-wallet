@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Formats.Cbor;
 using System.Linq;
 using CardanoSharp.Wallet.Cbor;
+using CardanoSharp.Wallet.Utilities;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
@@ -61,6 +63,53 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public Redeemers? Redeemers { get; init; }
 
         internal Bytes? PlutusDataOriginal { get; set; }
+
+        public Bytes? ScriptDataHash(CostModels? models, IEnumerable<Language> languages)
+        {
+            var preimage = ScriptDataPreimage(models, languages);
+            return preimage.HasValue ? new Bytes(HashUtility.Blake2b256(preimage.Value.ToArray())) : null;
+        }
+
+        public Bytes? ScriptDataPreimage(CostModels? models, IEnumerable<Language> languages)
+        {
+            if (Redeemers?.Count == 0)
+                throw new InvalidOperationException("An explicit redeemer container must be nonempty.");
+            var needed = languages.Distinct().OrderBy(x => x == Language.PlutusV1 ? 3 : (int)x).ToArray();
+            if (Redeemers == null && !(PlutusData?.Count > 0) && needed.Length == 0) return null;
+
+            var writer = new CborWriter(CborConformanceMode.Lax, allowMultipleRootLevelValues: true);
+            if (Redeemers == null)
+            {
+                writer.WriteStartMap(0);
+                writer.WriteEndMap();
+            }
+            else RedeemersCodec.Instance.Write(writer, Redeemers);
+            if (PlutusData?.Count > 0) TransactionWitnessSetCodec.WriteDatums(writer, this);
+            writer.WriteStartMap(needed.Length);
+            foreach (var language in needed)
+            {
+                if (!Enum.IsDefined(typeof(Language), language) || models == null || !models.TryGetValue((byte)language, out var costs))
+                    throw new InvalidOperationException($"Missing cost model for {language}.");
+                if (language == Language.PlutusV1)
+                {
+                    writer.WriteByteString(new byte[] { 0 });
+                    var inner = new CborWriter(CborConformanceMode.Lax);
+                    inner.WriteStartArray(null);
+                    foreach (var cost in costs) inner.WriteInt64(cost);
+                    inner.WriteEndArray();
+                    writer.WriteByteString(inner.Encode());
+                }
+                else
+                {
+                    writer.WriteInt32((int)language);
+                    writer.WriteStartArray(costs.Count);
+                    foreach (var cost in costs) writer.WriteInt64(cost);
+                    writer.WriteEndArray();
+                }
+            }
+            writer.WriteEndMap();
+            return new Bytes(writer.Encode());
+        }
 
         public static KeepRaw<TransactionWitnessSet> FromBytes(byte[] bytes, ICborCodec<TransactionWitnessSet>? codec = null) =>
             CborEncoding.FromBytes(bytes, codec ?? TransactionWitnessSetCodec.Instance);

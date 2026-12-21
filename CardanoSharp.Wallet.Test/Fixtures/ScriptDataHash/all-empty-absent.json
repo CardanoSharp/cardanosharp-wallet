@@ -1,0 +1,123 @@
+{
+  "protocolVersion": 10,
+  "parameters": {
+    "collateralPercentage": 150,
+    "committeeMaxTermLength": 365,
+    "committeeMinSize": 0,
+    "costModels": {},
+    "dRepActivity": 20,
+    "dRepDeposit": 500000000,
+    "dRepVotingThresholds": {
+      "committeeNoConfidence": 0.6,
+      "committeeNormal": 0.67,
+      "hardForkInitiation": 0.6,
+      "motionNoConfidence": 0.67,
+      "ppEconomicGroup": 0.67,
+      "ppGovGroup": 0.75,
+      "ppNetworkGroup": 0.67,
+      "ppTechnicalGroup": 0.67,
+      "treasuryWithdrawal": 0.67,
+      "updateToConstitution": 0.75
+    },
+    "executionUnitPrices": {
+      "priceMemory": 0.0577,
+      "priceSteps": 0.0000721
+    },
+    "govActionDeposit": 100000000000,
+    "govActionLifetime": 30,
+    "maxBlockBodySize": 90112,
+    "maxBlockExecutionUnits": {
+      "memory": 62000000,
+      "steps": 20000000000
+    },
+    "maxBlockHeaderSize": 1100,
+    "maxCollateralInputs": 3,
+    "maxTxExecutionUnits": {
+      "memory": 14000000,
+      "steps": 10000000000
+    },
+    "maxTxSize": 16384,
+    "maxValueSize": 5000,
+    "minFeeRefScriptCostPerByte": 15,
+    "minPoolCost": 170000000,
+    "monetaryExpansion": 0.003,
+    "poolPledgeInfluence": 0.3,
+    "poolRetireMaxEpoch": 18,
+    "poolVotingThresholds": {
+      "committeeNoConfidence": 0.51,
+      "committeeNormal": 0.51,
+      "hardForkInitiation": 0.51,
+      "motionNoConfidence": 0.51,
+      "ppSecurityGroup": 0.51
+    },
+    "protocolVersion": {
+      "major": 10,
+      "minor": 0
+    },
+    "stakeAddressDeposit": 2000000,
+    "stakePoolDeposit": 500000000,
+    "stakePoolTargetNum": 500,
+    "treasuryCut": 0.2,
+    "txFeeFixed": 155381,
+    "txFeePerByte": 44,
+    "utxoCostPerByte": 4310
+  },
+  "parameterSource": {
+    "path": "../../../representative/modern-script-params.json",
+    "sha256": "5f40a34dc4b3f1cf5a156cc63a5a126719dd509cf144e6d5d6d3aa9e3969cdce",
+    "activationSnapshot": false,
+    "modelOverride": null
+  },
+  "sourceBinding": {
+    "path": "../../reference-results.json",
+    "sha256": "d55f193e5fe8edc97c40f215d108b98b02d062ddb628ba410937d89772a9ca6a",
+    "selector": null
+  },
+  "classification": "constructed hash-operation inputs; no activation snapshot; referenceScriptBytes=0, no added witnesses",
+  "cases": [
+    {
+      "name": "all-empty-absent",
+      "expectedOutcome": "positive",
+      "transactionHex": "84a500d90102818258200000000000000000000000000000000000000000000000000000000000000000000dd9010281825820111111111111111111111111111111111111111111111111111111111111111100018182581d615dbe1e2117641f8d618034b801a870ca731ce758c3bedd5c7e4429c11a00989680021a000f42400b58202a2de893b46dfb89ace4a6c965636ab6308de9bd83e6bf85684d907608fcd56ca0f5f6",
+      "neededLanguages": [],
+      "referenceScriptBytes": 0,
+      "expected": {
+        "bodyHex": "a500d90102818258200000000000000000000000000000000000000000000000000000000000000000000dd9010281825820111111111111111111111111111111111111111111111111111111111111111100018182581d615dbe1e2117641f8d618034b801a870ca731ce758c3bedd5c7e4429c11a00989680021a000f42400b58202a2de893b46dfb89ace4a6c965636ab6308de9bd83e6bf85684d907608fcd56c",
+        "witnessHex": "a0",
+        "datumHex": "d9010280",
+        "redeemerHex": "a0",
+        "minimumFee": 162685,
+        "priorRawIntegrityHashHex": null,
+        "priorRawPreimageHex": null,
+        "bodyHashHex": "71093d21fe4355f57e2b04264debc9ee0d45891ea1e7365115f39cd513635d68",
+        "paidFee": 1000000,
+        "sizingBytes": 166,
+        "integrityPresent": false,
+        "ranges": {
+          "body": [
+            1,
+            164
+          ],
+          "witness": [
+            164,
+            165
+          ],
+          "datum": null,
+          "redeemer": null
+        }
+      },
+      "classification": "constructed operation envelope binding imported hash bytes; original V1 body/key11 retained; no transition validity claim",
+      "expectedAuthority": "ledger mkScriptIntegrity all-empty absence branch",
+      "context": {
+        "executionUnits": {
+          "memory": "0",
+          "steps": "0",
+          "authority": "imported source budget or explicitly empty"
+        },
+        "neededLanguageAuthority": "explicit hash-operation assumption; no resolved UTxO",
+        "cliBuilderEstimate": null,
+        "chainInclusion": false
+      }
+    }
+  ]
+}

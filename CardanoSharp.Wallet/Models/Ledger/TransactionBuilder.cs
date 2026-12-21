@@ -14,6 +14,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
         private readonly List<KeepRaw<TransactionOutput>> outputs = new();
         private readonly List<KeepRaw<TransactionInput>> collateral = new();
         private readonly List<Bytes> signers = new();
+        private readonly List<KeepRaw<TransactionInput>> references = new();
+        private TransactionWitnessSet scriptWitnesses = new();
         private byte? network;
         private ulong? start;
         private ulong? ttl;
@@ -36,6 +38,17 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public TransactionBuilder SetValidityIntervalStart(ulong slot) { start = slot; return this; }
         public TransactionBuilder SetTtl(ulong slot) { ttl = slot; return this; }
 
+        public TransactionBuilder AddReferenceInput(TransactionInput input) { references.Add(input.ToRaw()); return this; }
+
+        public TransactionBuilder SetScriptWitnesses(TransactionWitnessSet witnesses)
+        {
+            if (witnesses == null) throw new ArgumentNullException(nameof(witnesses));
+            if (witnesses.VKeyWitnesses?.Count > 0 || witnesses.BootstrapWitnesses?.Count > 0)
+                throw new ArgumentException("Sign after completion.", nameof(witnesses));
+            scriptWitnesses = witnesses;
+            return this;
+        }
+
         public TransactionBuilder WithExtraSigners(int count)
         {
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
@@ -52,6 +65,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var resolved = TransactionFees.Index(context.Resolved);
             var draft = new TransactionBody(inputs, outputs, 0, ttl)
             {
+                ReferenceInputs = references.Count == 0 ? null : references,
                 Collateral = collateral.Count == 0 ? null : collateral,
                 RequiredSigners = signers.Count == 0 ? null : signers,
                 NetworkId = network,
@@ -60,6 +74,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var p = context.Parameters;
             if (draft.Collateral?.Count > p.MaxCollateralInputs)
                 throw new InvalidOperationException($"Protocol allows at most {p.MaxCollateralInputs} collateral inputs.");
+            if (scriptWitnesses.Redeemers != null || scriptWitnesses.PlutusData?.Count > 0)
+                draft = draft with { ScriptDataHash = TransactionScriptData.Calculate(draft, scriptWitnesses, p.CostModels, resolved) };
             var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize);
             ulong available = 0;
             foreach (var input in draft.Inputs)
@@ -140,11 +156,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
             _ => 0
         };
 
-        private static Transaction Unsigned(Transaction sized, ProtocolParameters parameters)
+        private Transaction Unsigned(Transaction sized, ProtocolParameters parameters)
         {
             if (sized.FeeSize() > parameters.MaxTxSize)
                 throw new InvalidOperationException("Signed transaction exceeds maximum transaction size.");
-            return sized with { WitnessSet = new TransactionWitnessSet().ToRaw() };
+            return sized with { WitnessSet = scriptWitnesses.ToRaw() };
         }
 
         private KeepRaw<TransactionWitnessSet> EstimateWitnesses(TransactionBody body,
@@ -163,6 +179,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 else if (address.AddressType is AddressType.Base or AddressType.BaseWithScriptDelegation
                     or AddressType.BaseWithPtrDelegation or AddressType.Enterprise)
                     keys.Add(new Bytes(address.GetPublicKeyHash()));
+                else if (scriptWitnesses.Redeemers != null &&
+                    address.AddressType is AddressType.Script or AddressType.ScriptWithScriptDelegation
+                        or AddressType.ScriptWithPtrDelegation or AddressType.EnterpriseScript &&
+                    body.Collateral?.Any(x => x.Value == input) != true)
+                    continue;
                 else throw new ArgumentException("Input needs a payment key address.", nameof(resolved));
             }
 
@@ -172,13 +193,13 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var count = keys.Count + extra;
             var signature = new Bytes(new byte[64]);
             var chainCode = new Bytes(new byte[32]);
-            return new TransactionWitnessSet
+            return (scriptWitnesses with
             {
                 VKeyWitnesses = count == 0 ? null : Enumerable.Range(0, count)
                     .Select(i => new VKeyWitness(FakeKey(i), signature)).ToArray(),
                 BootstrapWitnesses = byron.Count == 0 ? null : byron.Values
                     .Select((attrs, i) => new BootstrapWitness(FakeKey(i), signature, chainCode, attrs)).ToArray()
-            }.ToRaw();
+            }).ToRaw();
         }
 
         private static Bytes FakeKey(int index)
