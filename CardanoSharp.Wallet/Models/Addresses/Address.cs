@@ -135,6 +135,7 @@ namespace CardanoSharp.Wallet.Models.Addresses
             }
             catch
             {
+                _bytes = null!;
                 NetworkType = NetworkType.Unknown;
             }
         }

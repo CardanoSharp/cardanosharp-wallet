@@ -52,18 +52,23 @@ public class KeyAddressConformanceTests
         }
     }
 
-    [Fact]
-    public void FailedAddressParsesUseReferenceIdentity()
+    [Theory]
+    [InlineData("invalid-one", "invalid-two")]
+    [InlineData("addr1mykd6t", "addr_test1yvklnf")]
+    [InlineData("addr1mykd6t", "addr1mykd6t")]
+    public void FailedAddressParsesUseReferenceIdentity(string left, string right)
     {
-        var first = new Address("invalid-one");
-        var second = new Address("invalid-two");
-        Assert.False(first.Equals(second));
-        Assert.False(object.Equals(first, second));
-        Assert.False(first.Equals(new Address("invalid-one")));
-        Assert.False(first.Equals(Array.Empty<byte>()));
-        Assert.True(first.Equals(first));
+        var first = new Address(left);
+        var second = new Address(right);
         Assert.Equal(2, new HashSet<Address> { first, second, first }.Count);
         Assert.Equal(2, new HashSet<Address>(first) { first, second, first }.Count);
+        Assert.False(first.Equals(second));
+        Assert.False(object.Equals(first, second));
+        Assert.False(first.Equals(new Address(left)));
+        Assert.False(first.Equals(Array.Empty<byte>()));
+        Assert.True(first.Equals(first));
+        Assert.Null(first.GetBytes());
+        Assert.Null(second.GetBytes());
     }
 
     internal static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Keys", name));
