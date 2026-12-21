@@ -71,6 +71,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 NetworkId = network,
                 ValidityIntervalStart = start
             };
+            if (draft.ReferenceInputs != null &&
+                draft.Inputs.Select(x => x.Value).Intersect(draft.ReferenceInputs.Select(x => x.Value)).Any())
+                throw new InvalidOperationException("A spending input cannot also be a reference input.");
             var p = context.Parameters;
             if (draft.Collateral?.Count > p.MaxCollateralInputs)
                 throw new InvalidOperationException($"Protocol allows at most {p.MaxCollateralInputs} collateral inputs.");

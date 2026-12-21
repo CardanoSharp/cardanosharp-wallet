@@ -28,6 +28,21 @@ public class CompletionTests
 
     private static TransactionBuilder Payment() => new TransactionBuilder().AddInput(Input).SetChangeAddress(Change);
 
+    [Theory]
+    [InlineData(9)]
+    [InlineData(10)]
+    public void CompletionRejectsOverlappingSpendingAndReferenceInputs(int major)
+    {
+        var json = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Fees", "blockfrost.json")));
+        json["protocol_major_ver"] = major;
+        var context = new CompletionContext(ProtocolParameters.FromBlockfrostJson(json.ToString()), Context.Resolved);
+        var sameInput = new TransactionInput(Input.TransactionId, Input.Index);
+        var builder = Payment().AddReferenceInput(sameInput);
+
+        var error = Assert.Throws<InvalidOperationException>(() => builder.Complete(context));
+        Assert.Contains("reference input", error.Message);
+    }
+
     [Fact]
     public void ExplicitAdaPaymentCompletesWithExactFee()
     {
