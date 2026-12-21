@@ -8,7 +8,7 @@ using CardanoSharp.Wallet.Models.Addresses;
 
 namespace CardanoSharp.Wallet.Models.Ledger
 {
-    public sealed class TransactionBuilder
+    public sealed partial class TransactionBuilder
     {
         private readonly List<KeepRaw<TransactionInput>> inputs = new();
         private readonly List<KeepRaw<TransactionOutput>> outputs = new();
@@ -24,6 +24,30 @@ namespace CardanoSharp.Wallet.Models.Ledger
         private ulong? exact;
         private ulong floor;
         private bool preserveDust;
+        private bool preferPure;
+        private PlutusData? changeDatum;
+        private Bytes? changeHash;
+        private ScriptRef? changeScript;
+        private CoinSelectionStrategyCIP2 strategy = CoinSelectionStrategyCIP2.LargestFirstMultiAsset;
+        private Func<Utxo, bool> walletFilter = _ => true;
+
+        public TransactionBuilder SetCoinSelectionStrategy(CoinSelectionStrategyCIP2 value)
+        {
+            if (!Enum.IsDefined(typeof(CoinSelectionStrategyCIP2), value)) throw new ArgumentOutOfRangeException(nameof(value));
+            strategy = value;
+            return this;
+        }
+
+        public TransactionBuilder FilterWallet(Func<Utxo, bool> filter)
+        {
+            walletFilter = filter ?? throw new ArgumentNullException(nameof(filter));
+            return this;
+        }
+
+        public TransactionBuilder PreferPureChange(bool enabled = true) { preferPure = enabled; return this; }
+        public TransactionBuilder SetChangeDatum(PlutusData datum) { changeDatum = datum; changeHash = null; return this; }
+        public TransactionBuilder SetChangeDatumHash(Bytes hash) { changeHash = hash; changeDatum = null; return this; }
+        public TransactionBuilder SetChangeScriptRef(ScriptRef script) { changeScript = script; return this; }
 
         public TransactionBuilder AddInput(TransactionInput input) { inputs.Add(input.ToRaw()); return this; }
         public TransactionBuilder AddOutput(TransactionOutput output) => AddOutput(output.ToRaw());
@@ -59,13 +83,15 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public Transaction Complete(CompletionContext context)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
-            if (inputs.Count == 0) throw new InvalidOperationException("Supply an explicit input.");
             if (change.Length == 0) throw new InvalidOperationException("Supply a change address.");
             var changeNetwork = DestinationNetwork(change);
             var resolved = TransactionFees.Index(context.Resolved);
+            var balances = new CertificateBalances(context);
+            var certificates = certificateRequests.Select(request => balances.Apply(request(balances))).ToArray();
             var draft = new TransactionBody(inputs, outputs, 0, ttl)
             {
                 ReferenceInputs = references.Count == 0 ? null : references,
+                Certificates = certificates.Length == 0 ? null : certificates,
                 Collateral = collateral.Count == 0 ? null : collateral,
                 RequiredSigners = signers.Count == 0 ? null : signers,
                 NetworkId = network,
@@ -77,35 +103,47 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var p = context.Parameters;
             if (draft.Collateral?.Count > p.MaxCollateralInputs)
                 throw new InvalidOperationException($"Protocol allows at most {p.MaxCollateralInputs} collateral inputs.");
-            if (scriptWitnesses.Redeemers != null || scriptWitnesses.PlutusData?.Count > 0)
-                draft = draft with { ScriptDataHash = TransactionScriptData.Calculate(draft, scriptWitnesses, p.CostModels, resolved) };
-            var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize);
-            ulong available = 0;
-            foreach (var input in draft.Inputs)
-                available = checked(available + resolved[input.Value].Coin);
+
             int? outputNetwork = draft.NetworkId;
             foreach (var output in draft.Outputs)
             {
-                RequireAda(output.Value);
                 var destination = DestinationNetwork(output.Value.Address);
                 outputNetwork ??= destination;
                 if (destination != outputNetwork)
                     throw new InvalidOperationException("Output network conflicts with the transaction network.");
                 output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
-                if (output.Value.Coin > available) throw new InvalidOperationException("Insufficient ADA for outputs.");
-                available -= output.Value.Coin;
             }
-            var transaction = Balance(p, resolved, draft, witnesses, available);
+            var wallet = (context.Wallet ?? Array.Empty<Utxo>()).Where(walletFilter);
+            var selection = new WalletSelection(draft, resolved, wallet, strategy, balances.Refunds, balances.Deposits);
+            Transaction? transaction;
+            while (true)
+            {
+                draft = selection.Body;
+                if (scriptWitnesses.Redeemers != null || scriptWitnesses.PlutusData?.Count > 0)
+                    draft = draft with { ScriptDataHash = TransactionScriptData.Calculate(draft, scriptWitnesses, p.CostModels, resolved) };
+                var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize);
+                var minimum = exact ?? floor;
+                while (true)
+                {
+                    var required = new Transaction((draft with { Fee = minimum }).ToRaw(), witnesses)
+                        .MinimumFee(p.Fees, resolved);
+                    if (minimum >= required) break;
+                    if (exact.HasValue) throw new InvalidOperationException("Fee is below the minimum.");
+                    minimum = required;
+                }
+                if (draft.Inputs.Count == 0 || selection.Coin < checked(selection.Target + minimum))
+                {
+                    selection.SelectCoin();
+                    continue;
+                }
+                transaction = Balance(p, resolved, draft, witnesses, selection.Coin - selection.Target, selection.Surplus(), minimum);
+                if (transaction != null) break;
+                if (!selection.RetryChange()) throw new InvalidOperationException("Insufficient ADA for change and fee.");
+            }
             var hasChange = transaction.Body.Value.Outputs.Count > draft.Outputs.Count;
             if (hasChange && outputNetwork.HasValue && outputNetwork != changeNetwork)
                 throw new InvalidOperationException("Change network conflicts with the transaction network.");
             return transaction;
-        }
-
-        private static void RequireAda(TransactionOutput output)
-        {
-            if (output.Amount.NonEmptyMultiAsset != null)
-                throw new NotSupportedException("Completion requires ADA-only inputs and outputs.");
         }
 
         private static int DestinationNetwork(Bytes bytes)
@@ -118,36 +156,90 @@ namespace CardanoSharp.Wallet.Models.Ledger
             return address.NetworkId;
         }
 
-        private Transaction Balance(ProtocolParameters p, IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved,
-            TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available)
+        private TransactionOutput ChangeOutput(ulong coin, MultiAsset? assets) =>
+            new(change, new Value(coin, assets), changeHash, changeDatum, changeScript);
+
+        private Transaction? Balance(ProtocolParameters p, IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved,
+            TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available, MultiAsset? assets,
+            ulong fee, bool pure = false)
         {
-            var fee = exact ?? floor;
-            if (fee > available) throw new InvalidOperationException("Insufficient ADA for the requested fee.");
-            var minimumChange = new TransactionOutput(change, 0).WithMinCoin(p.CoinsPerUtxoByte).Coin;
-            while (fee < available && available - fee >= minimumChange)
+            if (preferPure && assets != null && !pure)
+            {
+                var separate = Balance(p, resolved, draft, witnesses, available, assets, fee, true);
+                if (separate != null) return separate;
+            }
+            var body = draft.ToBuilder();
+            var bundles = SplitChange(assets, available, p.MaxValueSize);
+            for (var i = 0; i < bundles.Count - (pure ? 0 : 1); i++)
+            {
+                var part = ChangeOutput(0, bundles[i]).WithMinCoin(p.CoinsPerUtxoByte);
+                // CSL reserves a base address and the remaining coin width before assigning the final surplus.
+                var estimate = new TransactionOutput(new Bytes(new byte[57]), new Value(available, bundles[i]),
+                    changeHash, changeDatum, changeScript);
+                var reserve = checked((160UL + (ulong)estimate.ToRaw().ToBytes().Length) * p.CoinsPerUtxoByte);
+                if (reserve > part.Coin) part = ChangeOutput(reserve, bundles[i]);
+                if (part.Coin > available) return null;
+                part.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
+                body.Outputs.Add(part.ToRaw());
+                available -= part.Coin;
+            }
+            var last = pure ? null : bundles.LastOrDefault();
+            var minimumChange = ChangeOutput(0, last).WithMinCoin(p.CoinsPerUtxoByte).Coin;
+            while (fee <= available && available - fee >= minimumChange && (last != null || available > fee))
             {
                 var coin = available - fee;
-                var output = new TransactionOutput(change, coin);
-                var body = draft.ToBuilder();
+                var output = ChangeOutput(coin, last);
                 body.Fee = fee;
                 body.Outputs.Add(output.ToRaw());
                 var sized = new Transaction(body.Build(), witnesses);
                 var minimum = sized.MinimumFee(p.Fees, resolved);
                 if (fee >= minimum)
                 {
+                    if (pure && (coin == minimumChange || sized.FeeSize() > p.MaxTxSize)) return null;
                     output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
                     return Unsigned(sized, p);
                 }
+                if (coin == 0 || (pure && exact.HasValue)) return null;
                 if (exact.HasValue) throw new InvalidOperationException("Fee is below the minimum.");
+                body.Outputs.RemoveAt(body.Outputs.Count - 1);
                 fee = Math.Min(minimum, available - LargestCoinWithShorterEncoding(coin));
             }
 
+            if (pure || last != null) return null;
             var withoutChange = new Transaction((draft with { Fee = available }).ToRaw(), witnesses);
             var required = Math.Max(floor, withoutChange.MinimumFee(p.Fees, resolved));
-            if (available < required) throw new InvalidOperationException("Insufficient ADA for the minimum fee.");
-            if ((exact.HasValue && available != exact) || (preserveDust && available > (exact ?? required)))
-                throw new InvalidOperationException("Not enough ADA left for a change output.");
+            if (available < required || (exact.HasValue && available != exact) ||
+                (preserveDust && available > (exact ?? required))) return null;
             return Unsigned(withoutChange, p);
+        }
+
+        private static List<MultiAsset> SplitChange(MultiAsset? assets, ulong coin, uint limit)
+        {
+            var result = new List<MultiAsset>();
+            if (assets == null) return result;
+            var group = new Dictionary<Bytes, Dictionary<Bytes, ulong>>();
+            MultiAsset Bundle() => new(group.ToDictionary(x => x.Key, x => new Assets(x.Value)));
+            bool Fits()
+            {
+                var writer = new System.Formats.Cbor.CborWriter();
+                ValueCodec.Instance.Write(writer, new Value(coin, Bundle()));
+                return writer.Encode().Length <= limit;
+            }
+            foreach (var policy in assets.Entries)
+            foreach (var token in policy.Value.Entries)
+            {
+                if (!group.TryGetValue(policy.Key, out var names)) group[policy.Key] = names = new();
+                names.Add(token.Key, token.Value);
+                if (Fits()) continue;
+                names.Remove(token.Key);
+                if (names.Count == 0) group.Remove(policy.Key);
+                if (group.Count != 0) result.Add(Bundle());
+                group.Clear();
+                group[policy.Key] = new Dictionary<Bytes, ulong> { [token.Key] = token.Value };
+                if (!Fits()) throw new InvalidOperationException("Asset exceeds maximum change value size.");
+            }
+            result.Add(Bundle());
+            return result;
         }
 
         private static ulong LargestCoinWithShorterEncoding(ulong coin) => coin switch
@@ -170,12 +262,13 @@ namespace CardanoSharp.Wallet.Models.Ledger
             IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved, uint maxSize)
         {
             var keys = new HashSet<Bytes>(body.RequiredSigners ?? Array.Empty<Bytes>());
+            foreach (var cert in body.Certificates ?? Array.Empty<KeepRaw<Certificate>>())
+                CertificateBalances.AddKeys(cert.Value, keys);
             var byron = new Dictionary<Bytes, Bytes>();
             foreach (var input in body.Inputs.Concat(body.Collateral ?? Array.Empty<KeepRaw<TransactionInput>>()).Select(x => x.Value).Distinct())
             {
                 if (!resolved.TryGetValue(input, out var output))
                     throw new ArgumentException($"Missing resolved output {input.TransactionId}#{input.Index}.", nameof(resolved));
-                RequireAda(output);
                 var address = Address.FromBytes(output.Address.ToArray());
                 if (address.ByronAttributes != null)
                     byron[output.Address] = new Bytes(address.ByronAttributes);
