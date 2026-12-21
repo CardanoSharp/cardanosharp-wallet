@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using CardanoSharp.Wallet.Extensions.Models;
 using System.Security.Cryptography;
 using System.Text.Json;
 using CardanoSharp.Wallet.Models.Keys;
@@ -283,5 +284,33 @@ public class HistoricalTests
         Assert.Empty(TransactionBody.FromBytes(empty.ToBuilder().Build().ToBytes(), LedgerEra.Mary).Value.Certificates!);
         var cleared = body with { Certificates = null };
         Assert.Null(cleared.Certificates);
+    }
+
+    [Theory]
+    [InlineData(null, LedgerEra.Babbage)]
+    [InlineData(null, LedgerEra.Conway)]
+    [InlineData(LedgerEra.Babbage, LedgerEra.Babbage)]
+    [InlineData(LedgerEra.Babbage, LedgerEra.Conway)]
+    [InlineData(LedgerEra.Conway, LedgerEra.Babbage)]
+    [InlineData(LedgerEra.Conway, LedgerEra.Conway)]
+    public void SignedFeeEditKeepsBodyAcrossEraExports(LedgerEra? source, LedgerEra target)
+    {
+        var input = Convert.FromHexString("84a4008001800200048182008200581c" + new string('0', 56) + "a0f5f6");
+        var raw = source.HasValue ? Transaction.FromBytes(input, source.Value) : Transaction.FromBytes(input);
+        var tx = raw.Value;
+        var edited = tx with { Body = tx.Body.Replace(tx.Body.Value with { Fee = 1 }) };
+        var key = PrivateKey.FromBytes(new byte[32]);
+        var signed = edited.Sign(key);
+        var bytes = signed.ToBytes(target);
+        var form = source == LedgerEra.Babbage ? "list" : "set";
+        Assert.Equal(Cases("signedExports").GetProperty(form).GetString(), new Bytes(bytes).ToString());
+        Assert.Equal(edited.ToBytes(), edited.ToBytes(target));
+        Assert.Equal(bytes, Transaction.FromBytes(input, target).Replace(signed).ToBytes());
+        var exported = Transaction.FromBytes(bytes, target).Value;
+        var witness = Assert.Single(exported.WitnessSet.Value.VKeyWitnesses!);
+        Assert.Equal(signed.Id, exported.Id);
+        Assert.Equal(signed.Body.ToBytes(), exported.Body.ToBytes());
+        Assert.Equal(signed.WitnessSet.ToBytes(), exported.WitnessSet.ToBytes());
+        Assert.True(key.GetPublicKey(false).Verify(exported.Id.ToArray(), witness.Signature.ToArray()));
     }
 }

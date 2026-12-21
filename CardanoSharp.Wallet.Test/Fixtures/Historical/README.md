@@ -4,6 +4,8 @@ Use `Transaction.FromBytes(bytes, LedgerEra.Mary)` or the corresponding Transact
 
 Key 6 holds a genesis hash map and the existing CSL uint32 epoch. Key 13 distinguishes absence, neutral nonce and a 32-byte hash. Key 14 is a single major/minor pair. The era-specific read and write paths enforce the pinned CDDL major limits. Key 15 accepts an explicit zero through uint64 max. GetUtxoCost reports key 17 as coins per word in Alonzo and coins per byte in Babbage. It leaves the number unchanged. Active parameter conversion is separate.
 
+Transaction.ToBytes(era) checks compatibility and writes the same body bytes used by Id and Sign. To choose a different encoding, rebuild the body for the intended era before signing. The signedExports controls use a fee edit and a single stake registration. CSL 17 signs and verifies both certificate encodings. The six default, Babbage and Conway import/export cases compare complete signed envelopes against these controls.
+
 ## Offline controls
 
 Run `node regenerate.cjs <absolute-path-to-CSL-nodejs-17.0.0>`. The execution manifest records pins, package and source digests. The tests replay it offline.

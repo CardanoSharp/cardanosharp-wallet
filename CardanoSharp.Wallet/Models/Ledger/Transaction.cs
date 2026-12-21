@@ -85,7 +85,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public byte[] ToBytes(LedgerEra era)
         {
             Body.Value.CheckEra(era);
-            return ToBytes(TransactionCodec.ForEra(era));
+            return ToBytes();
         }
 
         public byte[] ToBytes(ICborCodec<Transaction>? codec = null) =>

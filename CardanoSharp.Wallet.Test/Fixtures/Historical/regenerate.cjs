@@ -64,6 +64,18 @@ for (const row of chain) {
     fixed.sign_and_add_vkey_signature(CSL.PrivateKey.from_normal_bytes(Buffer.alloc(32)));
     row.signedWitnessSha256 = sha(fixed.raw_witness_set());
 }
+const signedExports = {};
+for (const [form, tag] of [['list', ''], ['set', 'd90102']]) {
+    const body = 'a400d90102800180020104' + tag + '8182008200581c' + '00'.repeat(28);
+    const fixed = CSL.FixedTransaction.from_bytes(Buffer.from('84' + body + 'a0f5f6', 'hex'));
+    fixed.sign_and_add_vkey_signature(CSL.PrivateKey.from_normal_bytes(Buffer.alloc(32)));
+    const exported = CSL.FixedTransaction.from_bytes(fixed.to_bytes());
+    const witness = exported.witness_set().vkeys().get(0);
+    if (!witness.vkey().public_key().verify(exported.transaction_hash().to_bytes(), witness.signature()))
+        throw Error('Invalid signature for certificate ' + form);
+    signedExports[form] = exported.to_hex();
+}
+
 const files = fs.readdirSync(path.join(__dirname, 'ReferenceSources')).map(f => 'ReferenceSources/' + f);
 files.push('../Certificates/ReferenceSources/certificates.rs', '../Certificates/ReferenceSources/fakes.rs',
     '../Governance/ReferenceSources/csl-serialization-protocol_param_update.rs', '../Governance/ReferenceSources/csl-fakes.rs',
@@ -74,5 +86,5 @@ fs.writeFileSync(path.join(__dirname, 'execution.json'), JSON.stringify({
     ledgerCommit: 'eac9a8b9b21c07f33a5191bd4294648b2303fc40',
     pallasCommit: '2b111ca808d259510856d180272a7641d60e9cd2',
     historicalSourceOnly: '6746918cf4d046f73148aec30aba4f26bb2d8829',
-    certificates, splits, chain, artifacts: Object.fromEntries(files.map(f => [f, sha(read(f))]))
+    certificates, splits, chain, signedExports, artifacts: Object.fromEntries(files.map(f => [f, sha(read(f))]))
 }, null, 2) + '\n');
