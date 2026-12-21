@@ -11,6 +11,14 @@ namespace CardanoSharp.Wallet.Cbor
     {
         public static TransactionBodyCodec Instance { get; } = new TransactionBodyCodec();
 
+        private readonly bool? certificateList;
+        internal static readonly TransactionBodyCodec Historical = new(true);
+        internal static readonly TransactionBodyCodec Conway = new(false);
+
+        public TransactionBodyCodec() { }
+        private TransactionBodyCodec(bool certificateList) => this.certificateList = certificateList;
+        internal static TransactionBodyCodec ForEra(LedgerEra era) => era == LedgerEra.Conway ? Conway : Historical;
+
         public TransactionBody Read(CborReader reader)
         {
             reader.ReadStartMap();
@@ -39,7 +47,10 @@ namespace CardanoSharp.Wallet.Cbor
                     case 1: outputs = ReadArray(reader, OutputCodec.Instance); break;
                     case 2: fee = reader.ReadUInt64(); break;
                     case 3: ttl = reader.ReadUInt64(); break;
-                    case 4: certificates = ReadSet(reader, r => CborEncoding.Read(r, CertificateCodec.Instance), x => x.Value); break;
+                    case 4:
+                        ReadSetTag(reader);
+                        certificates = ReadArray(reader, CertificateCodec.Instance);
+                        break;
                     case 5: withdrawals = ReadWithdrawals(reader); break;
                     case 6: update = CborEncoding.Read(reader, UpdateCodec.Instance); break;
                     case 7: auxiliaryDataHash = ReadBytes(reader, 32); break;
@@ -70,6 +81,7 @@ namespace CardanoSharp.Wallet.Cbor
             if (inputs == null || outputs == null || fee == null) throw new FormatException("Missing required transaction body field.");
             return new TransactionBody(inputs, outputs, fee.Value, ttl, update)
             {
+                UsesCertificateList = certificateList == true,
                 Certificates = certificates,
                 Withdrawals = withdrawals,
                 AuxiliaryDataHash = auxiliaryDataHash,
@@ -91,10 +103,15 @@ namespace CardanoSharp.Wallet.Cbor
 
         public void Write(CborWriter writer, TransactionBody value)
         {
+            var asList = certificateList ?? value.UsesCertificateList;
             var fields = new (bool Present, ulong Key, Action Write)[]
             {
                 (value.Ttl.HasValue, 3, () => writer.WriteUInt64(value.Ttl!.Value)),
-                (value.Certificates is { Count: > 0 }, 4, () => WriteSet(writer, value.Certificates!, x => x.Write(writer))),
+                (value.Certificates != null && (asList || value.Certificates.Count > 0), 4, () =>
+                {
+                    if (!asList) writer.WriteTag((CborTag)258);
+                    WriteArray(writer, value.Certificates!);
+                }),
                 (value.Withdrawals != null, 5, () => WriteWithdrawals(writer, value.Withdrawals!)),
                 (value.Update != null, 6, () => value.Update!.Write(writer)),
                 (value.AuxiliaryDataHash.HasValue, 7, () => writer.WriteByteString(value.AuxiliaryDataHash!.Value.ToArray())),
@@ -403,21 +420,81 @@ namespace CardanoSharp.Wallet.Cbor
             public HistoricalProtocolParameterUpdate Read(CborReader reader)
             {
                 reader.ReadStartMap();
-                if (reader.ReadUInt64() != 14) throw new FormatException("Only historical protocol version is supported.");
+                var value = new HistoricalProtocolParameterUpdate();
+                var seen = new HashSet<ulong>();
+                while (reader.PeekState() != CborReaderState.EndMap)
+                {
+                    var key = reader.ReadUInt64();
+                    if (!seen.Add(key)) throw new FormatException("Duplicate historical parameter.");
+                    value = key switch
+                    {
+                        12 => value with { Decentralization = GovernanceCbor.ReadUnitInterval(reader) },
+                        13 => value with { ExtraEntropy = ReadNonce(reader) },
+                        14 => value with { ProtocolVersion = ReadVersion(reader) },
+                        15 => value with { MinUtxoValue = reader.ReadUInt64() },
+                        <= 24 => value with { Shared = ProtocolParamUpdateCodec.ReadField(reader, value.Shared, key) },
+                        _ => throw new FormatException("Unknown historical parameter: " + key)
+                    };
+                }
+                reader.ReadEndMap();
+                CheckCombination(value);
+                return value;
+            }
+
+            private static void CheckCombination(HistoricalProtocolParameterUpdate value)
+            {
+                if (value.MinUtxoValue.HasValue && value.HasExecutionFields)
+                    throw new FormatException("No era combines minimum UTxO value with keys 17-24.");
+            }
+
+            private static Nonce ReadNonce(CborReader reader)
+            {
+                reader.ReadStartArray();
+                var nonce = reader.ReadUInt64() switch
+                {
+                    0 => new Nonce(),
+                    1 => new Nonce(ReadBytes(reader, 32)),
+                    _ => throw new FormatException("Unknown nonce tag.")
+                };
+                reader.ReadEndArray();
+                return nonce;
+            }
+
+            private static ProtocolVersion ReadVersion(CborReader reader)
+            {
                 reader.ReadStartArray();
                 var version = new ProtocolVersion(checked((uint)reader.ReadUInt64()), checked((uint)reader.ReadUInt64()));
                 reader.ReadEndArray();
-                reader.ReadEndMap();
-                return new HistoricalProtocolParameterUpdate(version);
+                return version;
             }
+
             public void Write(CborWriter writer, HistoricalProtocolParameterUpdate value)
             {
-                writer.WriteStartMap(1);
-                writer.WriteUInt64(14);
-                writer.WriteStartArray(2);
-                writer.WriteUInt64(value.ProtocolVersion.Major);
-                writer.WriteUInt64(value.ProtocolVersion.Minor);
-                writer.WriteEndArray();
+                CheckCombination(value);
+                var fields = ProtocolParamUpdateCodec.Fields(writer, value.Shared).Where(x => x.Present).ToList();
+                if (value.Decentralization != null) fields.Add((true, 12, () => GovernanceCbor.Write(writer, value.Decentralization)));
+                if (value.ExtraEntropy != null) fields.Add((true, 13, () =>
+                {
+                    var hash = value.ExtraEntropy.Hash;
+                    writer.WriteStartArray(hash.HasValue ? 2 : 1);
+                    writer.WriteUInt64(hash.HasValue ? 1UL : 0UL);
+                    if (hash.HasValue) writer.WriteByteString(hash.Value.ToArray());
+                    writer.WriteEndArray();
+                }));
+                if (value.ProtocolVersion != null) fields.Add((true, 14, () =>
+                {
+                    writer.WriteStartArray(2);
+                    writer.WriteUInt64(value.ProtocolVersion.Major);
+                    writer.WriteUInt64(value.ProtocolVersion.Minor);
+                    writer.WriteEndArray();
+                }));
+                if (value.MinUtxoValue.HasValue) fields.Add((true, 15, () => writer.WriteUInt64(value.MinUtxoValue.Value)));
+                writer.WriteStartMap(fields.Count);
+                foreach (var field in fields.OrderBy(x => x.Key))
+                {
+                    writer.WriteUInt64(field.Key);
+                    field.Write();
+                }
                 writer.WriteEndMap();
             }
         }

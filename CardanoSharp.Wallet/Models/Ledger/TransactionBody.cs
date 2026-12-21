@@ -53,12 +53,6 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Minor = minor;
         }
     }
-    public sealed record HistoricalProtocolParameterUpdate
-    {
-        public ProtocolVersion ProtocolVersion { get; }
-        public HistoricalProtocolParameterUpdate(ProtocolVersion protocolVersion) =>
-            ProtocolVersion = protocolVersion ?? throw new ArgumentNullException(nameof(protocolVersion));
-    }
 
     public sealed record HistoricalUpdate
     {
@@ -140,10 +134,23 @@ namespace CardanoSharp.Wallet.Models.Ledger
             init => donation = value == 0 ? throw new ArgumentException("Donation must be positive.", nameof(Donation)) : value;
         }
         public VotingProcedures? VotingProcedures { get; init; }
+        internal bool UsesCertificateList { get; init; }
+
         public IReadOnlyList<KeepRaw<Certificate>>? Certificates
         {
             get => certificates;
-            init => certificates = UniqueSet(value, nameof(Certificates));
+            init
+            {
+                if (value == null)
+                {
+                    certificates = null;
+                    return;
+                }
+                var items = value.ToArray();
+                if (items.Any(x => x == null)) throw new ArgumentException("Certificates must be non-null.", nameof(Certificates));
+                UsesCertificateList = UsesCertificateList || Update != null || items.Any(x => x.Value.Tag is 5 or 6);
+                certificates = UsesCertificateList ? Array.AsReadOnly(items) : UniqueSet(items, nameof(Certificates));
+            }
         }
         public IReadOnlyList<KeepRaw<ProposalProcedure>>? ProposalProcedures
         {
@@ -164,8 +171,42 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Update = update;
         }
 
+        public TransactionBody(LedgerEra era, IEnumerable<KeepRaw<TransactionInput>> inputs,
+            IEnumerable<KeepRaw<TransactionOutput>> outputs, ulong fee, ulong? ttl = null, KeepRaw<HistoricalUpdate>? update = null)
+            : this(inputs, outputs, fee, ttl, update)
+        {
+            if (!Enum.IsDefined(typeof(LedgerEra), era)) throw new ArgumentOutOfRangeException(nameof(era));
+            UsesCertificateList = era != LedgerEra.Conway;
+        }
+
+        public static KeepRaw<TransactionBody> FromBytes(byte[] bytes, LedgerEra era)
+        {
+            var body = FromBytes(bytes, TransactionBodyCodec.ForEra(era));
+            body.Value.CheckEra(era);
+            return body;
+        }
+
+        public void CheckEra(LedgerEra era)
+        {
+            if (!Enum.IsDefined(typeof(LedgerEra), era)) throw new ArgumentOutOfRangeException(nameof(era));
+            if (Certificates != null && Certificates.Any(c => era == LedgerEra.Conway ? c.Value.Tag is 5 or 6 : c.Value.Tag > 6))
+                throw new FormatException($"Certificate tag is unavailable in {era}.");
+            if (era == LedgerEra.Conway && UsesCertificateList && Certificates != null &&
+                Certificates.Select(x => x.Value).Distinct().Count() != Certificates.Count)
+                throw new FormatException("A historical certificate list with repeated entries cannot be represented as a Conway set.");
+            if (Update == null) return;
+            if (era == LedgerEra.Conway) throw new FormatException("Conway excludes body key 6.");
+            foreach (var update in Update.Value.Proposals.Values) update.Value.CheckEra(era);
+        }
+
         public static KeepRaw<TransactionBody> FromBytes(byte[] bytes, ICborCodec<TransactionBody>? codec = null) =>
             CborEncoding.FromBytes(bytes, codec ?? TransactionBodyCodec.Instance);
+
+        public byte[] ToBytes(LedgerEra era)
+        {
+            CheckEra(era);
+            return ToBytes(TransactionBodyCodec.ForEra(era));
+        }
 
         public byte[] ToBytes(ICborCodec<TransactionBody>? codec = null) =>
             new KeepRaw<TransactionBody>(this, codec ?? TransactionBodyCodec.Instance).ToBytes();
@@ -291,8 +332,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public IList<KeepRaw<Certificate>>? Certificates { get; set; }
         public IList<KeepRaw<ProposalProcedure>>? ProposalProcedures { get; set; }
 
+        private readonly bool usesCertificateList;
+
         internal TransactionBodyBuilder(TransactionBody body)
         {
+            usesCertificateList = body.UsesCertificateList;
             Inputs = body.Inputs.ToList();
             Outputs = body.Outputs.ToList();
             Fee = body.Fee;
@@ -333,6 +377,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 CurrentTreasuryValue = CurrentTreasuryValue,
                 Donation = Donation,
                 VotingProcedures = VotingProcedures,
+                UsesCertificateList = usesCertificateList,
                 Certificates = Certificates?.ToList(),
                 ProposalProcedures = ProposalProcedures?.ToList()
             }, TransactionBodyCodec.Instance);

@@ -415,6 +415,19 @@ const redeemers = {
     variants: redeemerVariants
 };
 
+const jsonCases = ['basic', 'detailed_duplicated_keys', 'detailed'].map(name => {
+    const body = source('csl-tests-plutus.rs').split('fn plutus_datum_from_json_' + name + '()')[1];
+    const input = body.split('let json = "')[1].split('";')[0].replace(/\\"/g, '"');
+    const mode = name === 'basic' ? CSL.PlutusDatumSchema.BasicConversions : CSL.PlutusDatumSchema.DetailedSchema;
+    const datum = CSL.PlutusData.from_json(input, mode);
+    return { name, input, bytes: datum.to_hex(), json: datum.to_json(mode) };
+});
+const addressCases = ['01', '11', '21', '31', '41', '51', '61', '71'].map(header => {
+    const input = header + 'ab'.repeat(28) + (header < '40' ? 'cd'.repeat(28) : header < '60' ? '81000102' : '');
+    const datum = CSL.PlutusData.from_address(CSL.Address.from_hex(input));
+    return { input, bytes: datum.to_hex(), restored: datum.as_address(CSL.NetworkInfo.mainnet()).to_hex() };
+});
+
 const files = dir => fs.readdirSync(path.join(__dirname, dir)).map(x => path.join(dir, x).replace(/\\/g, '/'));
 fs.writeFileSync(path.join(__dirname, 'execution.json'), JSON.stringify({
     package: pkg.name, version: pkg.version, runDate: new Date().toISOString(),
@@ -424,6 +437,7 @@ fs.writeFileSync(path.join(__dirname, 'execution.json'), JSON.stringify({
     meshCommit: '208f4a235f6f8e055544f43cf24f886591db3957',
     wasmSha256: sha(fs.readFileSync(path.join(process.argv[2], 'cardano_serialization_lib_bg.wasm'))),
     scope: 'Distributed CSL17 controls for Plutus data, native and Plutus scripts, script references and redeemers. No upstream Rust suite, ledger execution, script evaluation, chain acquisition or signing.',
+    jsonCases, addressCases,
     plutusData,
     scripts,
     redeemers,

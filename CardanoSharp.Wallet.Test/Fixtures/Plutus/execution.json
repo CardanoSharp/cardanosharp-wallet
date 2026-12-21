@@ -1,13 +1,75 @@
 {
   "package": "@emurgo/cardano-serialization-lib-nodejs",
   "version": "17.0.0",
-  "runDate": "2026-12-16T19:58:08.363Z",
+  "runDate": "2026-12-21T17:13:42.013Z",
   "sourceCommit": "6b4253814f1831fee06cda2718fd47174960ace1",
   "ledgerCommit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
   "pallasCommit": "2b111ca808d259510856d180272a7641d60e9cd2",
   "meshCommit": "208f4a235f6f8e055544f43cf24f886591db3957",
   "wasmSha256": "909d5229c41d550ee163b10ee54decb9a3b51b2469680a432d87779819532a3c",
   "scope": "Distributed CSL17 controls for Plutus data, native and Plutus scripts, script references and redeemers. No upstream Rust suite, ledger execution, script evaluation, chain acquisition or signing.",
+  "jsonCases": [
+    {
+      "name": "basic",
+      "input": "{\n            \"5\": \"some utf8 string\",\n            \"0xDEADBEEF\": [\n                {\"reg string\": {}},\n                -9\n            ]\n        }",
+      "bytes": "a244deadbeef9fa14a72656720737472696e67a028ff0550736f6d65207574663820737472696e67",
+      "json": "{\"0xdeadbeef\":[{\"reg string\":{}},-9],\"5\":\"some utf8 string\"}"
+    },
+    {
+      "name": "detailed_duplicated_keys",
+      "input": "{\"list\": [\n            {\"map\": [\n                {\"k\": {\"bytes\": \"DEADBEEF\"}, \"v\": {\"int\": 42}},\n                {\"k\": {\"bytes\": \"DEADBEEF\"}, \"v\": {\"int\": 43}},\n                {\"k\": {\"map\" : [\n                    {\"k\": {\"int\": 9}, \"v\": {\"int\": -5}}\n                ]}, \"v\": {\"list\": []}}\n            ]}\n        ]}",
+      "bytes": "9fa344deadbeef182a44deadbeef182ba1092480ff",
+      "json": "{\"list\":[{\"map\":[{\"k\":{\"bytes\":\"deadbeef\"},\"v\":{\"int\":42}},{\"k\":{\"bytes\":\"deadbeef\"},\"v\":{\"int\":43}},{\"k\":{\"map\":[{\"k\":{\"int\":9},\"v\":{\"int\":-5}}]},\"v\":{\"list\":[]}}]}]}"
+    },
+    {
+      "name": "detailed",
+      "input": "{\"list\": [\n            {\"map\": [\n                {\"k\": {\"bytes\": \"DEADBEEF\"}, \"v\": {\"int\": 42}},\n                {\"k\": {\"map\" : [\n                    {\"k\": {\"int\": 9}, \"v\": {\"int\": -5}}\n                ]}, \"v\": {\"list\": []}}\n            ]},\n            {\"bytes\": \"CAFED00D\"},\n            {\"constructor\": 0, \"fields\": [\n                {\"map\": []},\n                {\"int\": 23}\n            ]}\n        ]}",
+      "bytes": "9fa244deadbeef182aa109248044cafed00dd8799fa017ffff",
+      "json": "{\"list\":[{\"map\":[{\"k\":{\"bytes\":\"deadbeef\"},\"v\":{\"int\":42}},{\"k\":{\"map\":[{\"k\":{\"int\":9},\"v\":{\"int\":-5}}]},\"v\":{\"list\":[]}}]},{\"bytes\":\"cafed00d\"},{\"constructor\":0,\"fields\":[{\"map\":[]},{\"int\":23}]}]}"
+    }
+  ],
+  "addressCases": [
+    {
+      "input": "01ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "bytes": "d8799fd8799f581cababababababababababababababababababababababababababababffd8799fd8799fd8799f581ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdffffffff",
+      "restored": "01ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    },
+    {
+      "input": "11ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "bytes": "d8799fd87a9f581cababababababababababababababababababababababababababababffd8799fd8799fd8799f581ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdffffffff",
+      "restored": "11ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    },
+    {
+      "input": "21ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "bytes": "d8799fd8799f581cababababababababababababababababababababababababababababffd8799fd8799fd87a9f581ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdffffffff",
+      "restored": "21ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    },
+    {
+      "input": "31ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "bytes": "d8799fd87a9f581cababababababababababababababababababababababababababababffd8799fd8799fd87a9f581ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdffffffff",
+      "restored": "31ababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    },
+    {
+      "input": "41abababababababababababababababababababababababababababab81000102",
+      "bytes": "d8799fd8799f581cababababababababababababababababababababababababababababffd8799fd87a9f18800102ffffff",
+      "restored": "41abababababababababababababababababababababababababababab81000102"
+    },
+    {
+      "input": "51abababababababababababababababababababababababababababab81000102",
+      "bytes": "d8799fd87a9f581cababababababababababababababababababababababababababababffd8799fd87a9f18800102ffffff",
+      "restored": "51abababababababababababababababababababababababababababab81000102"
+    },
+    {
+      "input": "61abababababababababababababababababababababababababababab",
+      "bytes": "d8799fd8799f581cababababababababababababababababababababababababababababffd87a80ff",
+      "restored": "61abababababababababababababababababababababababababababab"
+    },
+    {
+      "input": "71abababababababababababababababababababababababababababab",
+      "bytes": "d8799fd87a9f581cababababababababababababababababababababababababababababffd87a80ff",
+      "restored": "71abababababababababababababababababababababababababababab"
+    }
+  ],
   "plutusData": {
     "sameDatum": {
       "indefinite": {
@@ -1287,5 +1349,5 @@
     "ReferenceSources/pallas-traverse-hashes.rs": "7a2eff5a8577a361793c2d8754a6a67228b9853a7ec9661fd52305710ea88ecf",
     "Notices/Mesh-Apache-2.0.txt": "062a5f136e8245e1b515fee07655eaa72a9cb332b7e951f36a88338a776e2fba"
   },
-  "generatorSha256": "4d9c02a9e0743ee371fbaa70e7bbf7e4b6b66edb28bab5b9d56180740adbb445"
+  "generatorSha256": "d18e9b1991ffbe9ded859f0633ebc4308bfebf6314e547909772ce403c3243bc"
 }

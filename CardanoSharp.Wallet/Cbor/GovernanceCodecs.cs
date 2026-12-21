@@ -315,49 +315,51 @@ namespace CardanoSharp.Wallet.Cbor
             {
                 var key = reader.ReadUInt64();
                 if (!keys.Add(key)) throw new FormatException("Duplicate protocol parameter update key: " + key);
-                u = key switch
-                {
-                    0 => u with { MinFeeA = reader.ReadUInt64() },
-                    1 => u with { MinFeeB = reader.ReadUInt64() },
-                    2 => u with { MaxBlockBodySize = U32(reader) },
-                    3 => u with { MaxTxSize = U32(reader) },
-                    4 => u with { MaxBlockHeaderSize = U16(reader) },
-                    5 => u with { KeyDeposit = reader.ReadUInt64() },
-                    6 => u with { PoolDeposit = reader.ReadUInt64() },
-                    7 => u with { MaxEpoch = U32(reader) },
-                    8 => u with { NOpt = U16(reader) },
-                    9 => u with { PoolPledgeInfluence = GovernanceCbor.ReadNonnegativeInterval(reader) },
-                    10 => u with { ExpansionRate = GovernanceCbor.ReadUnitInterval(reader) },
-                    11 => u with { TreasuryGrowthRate = GovernanceCbor.ReadUnitInterval(reader) },
-                    >= 12 and <= 15 => throw new FormatException($"Key {key} is not a Conway protocol parameter update field."),
-                    16 => u with { MinPoolCost = reader.ReadUInt64() },
-                    17 => u with { AdaPerUtxoByte = reader.ReadUInt64() },
-                    18 => u with { CostModels = CostModelsCodec.Instance.Read(reader) },
-                    19 => u with { ExecutionCosts = ReadPrices(reader) },
-                    20 => u with { MaxTxExUnits = ReadExUnits(reader) },
-                    21 => u with { MaxBlockExUnits = ReadExUnits(reader) },
-                    22 => u with { MaxValueSize = U32(reader) },
-                    23 => u with { CollateralPercentage = U16(reader) },
-                    24 => u with { MaxCollateralInputs = U16(reader) },
-                    25 => u with { PoolVotingThresholds = ReadPoolThresholds(reader) },
-                    26 => u with { DRepVotingThresholds = ReadDRepThresholds(reader) },
-                    27 => u with { MinCommitteeSize = U16(reader) },
-                    28 => u with { CommitteeTermLimit = U32(reader) },
-                    29 => u with { GovernanceActionValidityPeriod = U32(reader) },
-                    30 => u with { GovernanceActionDeposit = reader.ReadUInt64() },
-                    31 => u with { DRepDeposit = reader.ReadUInt64() },
-                    32 => u with { DRepInactivityPeriod = U32(reader) },
-                    33 => u with { RefScriptCoinsPerByte = GovernanceCbor.ReadNonnegativeInterval(reader) },
-                    _ => throw new FormatException("Unknown protocol parameter update key: " + key)
-                };
+                u = ReadField(reader, u, key);
             }
             reader.ReadEndMap();
             return u;
         }
 
-        public void Write(CborWriter writer, ProtocolParamUpdate value)
-        {
-            var fields = new (bool Present, ulong Key, Action Write)[]
+        internal static ProtocolParamUpdate ReadField(CborReader reader, ProtocolParamUpdate u, ulong key) =>
+            key switch
+            {
+                0 => u with { MinFeeA = reader.ReadUInt64() },
+                1 => u with { MinFeeB = reader.ReadUInt64() },
+                2 => u with { MaxBlockBodySize = U32(reader) },
+                3 => u with { MaxTxSize = U32(reader) },
+                4 => u with { MaxBlockHeaderSize = U16(reader) },
+                5 => u with { KeyDeposit = reader.ReadUInt64() },
+                6 => u with { PoolDeposit = reader.ReadUInt64() },
+                7 => u with { MaxEpoch = U32(reader) },
+                8 => u with { NOpt = U16(reader) },
+                9 => u with { PoolPledgeInfluence = GovernanceCbor.ReadNonnegativeInterval(reader) },
+                10 => u with { ExpansionRate = GovernanceCbor.ReadUnitInterval(reader) },
+                11 => u with { TreasuryGrowthRate = GovernanceCbor.ReadUnitInterval(reader) },
+                >= 12 and <= 15 => throw new FormatException($"Key {key} is not a Conway protocol parameter update field."),
+                16 => u with { MinPoolCost = reader.ReadUInt64() },
+                17 => u with { AdaPerUtxoByte = reader.ReadUInt64() },
+                18 => u with { CostModels = CostModelsCodec.Instance.Read(reader) },
+                19 => u with { ExecutionCosts = ReadPrices(reader) },
+                20 => u with { MaxTxExUnits = ReadExUnits(reader) },
+                21 => u with { MaxBlockExUnits = ReadExUnits(reader) },
+                22 => u with { MaxValueSize = U32(reader) },
+                23 => u with { CollateralPercentage = U16(reader) },
+                24 => u with { MaxCollateralInputs = U16(reader) },
+                25 => u with { PoolVotingThresholds = ReadPoolThresholds(reader) },
+                26 => u with { DRepVotingThresholds = ReadDRepThresholds(reader) },
+                27 => u with { MinCommitteeSize = U16(reader) },
+                28 => u with { CommitteeTermLimit = U32(reader) },
+                29 => u with { GovernanceActionValidityPeriod = U32(reader) },
+                30 => u with { GovernanceActionDeposit = reader.ReadUInt64() },
+                31 => u with { DRepDeposit = reader.ReadUInt64() },
+                32 => u with { DRepInactivityPeriod = U32(reader) },
+                33 => u with { RefScriptCoinsPerByte = GovernanceCbor.ReadNonnegativeInterval(reader) },
+                _ => throw new FormatException("Unknown protocol parameter update key: " + key)
+            };
+
+        internal static (bool Present, ulong Key, Action Write)[] Fields(CborWriter writer, ProtocolParamUpdate value) =>
+            new (bool Present, ulong Key, Action Write)[]
             {
                 (value.MinFeeA.HasValue, 0, () => writer.WriteUInt64(value.MinFeeA!.Value)),
                 (value.MinFeeB.HasValue, 1, () => writer.WriteUInt64(value.MinFeeB!.Value)),
@@ -390,6 +392,10 @@ namespace CardanoSharp.Wallet.Cbor
                 (value.DRepInactivityPeriod.HasValue, 32, () => writer.WriteUInt64(value.DRepInactivityPeriod!.Value)),
                 (value.RefScriptCoinsPerByte != null, 33, () => GovernanceCbor.Write(writer, value.RefScriptCoinsPerByte!))
             };
+
+        public void Write(CborWriter writer, ProtocolParamUpdate value)
+        {
+            var fields = Fields(writer, value);
             writer.WriteStartMap(fields.Count(x => x.Present));
             foreach (var field in fields.Where(x => x.Present))
             {

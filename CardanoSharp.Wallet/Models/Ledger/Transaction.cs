@@ -75,6 +75,19 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public static KeepRaw<Transaction> FromBytes(byte[] bytes, ICborCodec<Transaction>? codec = null) =>
             CborEncoding.FromBytes(bytes, codec ?? TransactionCodec.Instance);
 
+        public static KeepRaw<Transaction> FromBytes(byte[] bytes, LedgerEra era)
+        {
+            var tx = FromBytes(bytes, TransactionCodec.ForEra(era));
+            tx.Value.Body.Value.CheckEra(era);
+            return tx;
+        }
+
+        public byte[] ToBytes(LedgerEra era)
+        {
+            Body.Value.CheckEra(era);
+            return ToBytes();
+        }
+
         public byte[] ToBytes(ICborCodec<Transaction>? codec = null) =>
             new KeepRaw<Transaction>(this, codec ?? TransactionCodec.Instance).ToBytes();
 

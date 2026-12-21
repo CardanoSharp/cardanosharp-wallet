@@ -7,10 +7,18 @@ namespace CardanoSharp.Wallet.Cbor
     {
         public static TransactionCodec Instance { get; } = new TransactionCodec();
 
+        private readonly TransactionBodyCodec bodyReader;
+        private static readonly TransactionCodec Historical = new(TransactionBodyCodec.Historical);
+        private static readonly TransactionCodec Conway = new(TransactionBodyCodec.Conway);
+
+        public TransactionCodec() : this(TransactionBodyCodec.Instance) { }
+        private TransactionCodec(TransactionBodyCodec bodyReader) => this.bodyReader = bodyReader;
+        internal static TransactionCodec ForEra(LedgerEra era) => era == LedgerEra.Conway ? Conway : Historical;
+
         public Transaction Read(CborReader reader)
         {
             reader.ReadStartArray();
-            var body = CborEncoding.Read(reader, TransactionBodyCodec.Instance);
+            var body = CborEncoding.Read(reader, bodyReader);
             var witnessSet = CborEncoding.Read(reader, TransactionWitnessSetCodec.Instance);
             var isValid = reader.PeekState() == CborReaderState.Boolean ? reader.ReadBoolean() : true;
             KeepRaw<AuxiliaryData>? auxiliaryData = null;
