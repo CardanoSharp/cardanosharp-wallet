@@ -31,9 +31,12 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 (units == null ? 0 : fees.Execution.ExecutionFee(units)));
         }
 
-        public static ulong MinimumFee(this Transaction transaction, FeeParameters fees, IEnumerable<Utxo> resolved)
+        public static ulong MinimumFee(this Transaction transaction, FeeParameters fees, IEnumerable<Utxo> resolved) =>
+            transaction.MinimumFee(fees, Index(resolved));
+
+        internal static ulong MinimumFee(this Transaction transaction, FeeParameters fees,
+            IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved)
         {
-            var outputs = Index(resolved);
             var body = transaction.Body.Value;
             var inputs = new HashSet<TransactionInput>(body.Inputs.Select(x => x.Value));
             if (body.ReferenceInputs != null) inputs.UnionWith(body.ReferenceInputs.Select(x => x.Value));
@@ -41,7 +44,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             int bytes = 0;
             foreach (var input in inputs)
             {
-                if (!outputs.TryGetValue(input, out var output))
+                if (!resolved.TryGetValue(input, out var output))
                     throw new ArgumentException($"Missing resolved output {input.TransactionId}#{input.Index}.", nameof(resolved));
                 bytes = checked(bytes + (output.ScriptRef?.Script.HashedBytes().Length ?? 0));
             }
