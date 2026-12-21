@@ -161,23 +161,37 @@ namespace CardanoSharp.Wallet.Models.Ledger
 
         private Transaction? Balance(ProtocolParameters p, IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved,
             TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available, MultiAsset? assets,
-            ulong fee, bool pure = false)
+            ulong fee)
         {
-            if (preferPure && assets != null && !pure)
+            var bundles = SplitChange(assets, available - fee, p);
+            Transaction? TryAllocation(bool pure)
             {
-                var separate = Balance(p, resolved, draft, witnesses, available, assets, fee, true);
-                if (separate != null) return separate;
+                var result = Allocate(p, resolved, draft, witnesses, available, bundles, fee, pure, true);
+                if (result != null || bundles.Count <= (pure ? 0 : 1)) return result;
+                return Allocate(p, resolved, draft, witnesses, available, bundles, fee, pure, false);
             }
+
+            if (assets == null) return TryAllocation(false);
+            return TryAllocation(preferPure) ?? TryAllocation(!preferPure);
+        }
+
+        private Transaction? Allocate(ProtocolParameters p, IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved,
+            TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available,
+            IReadOnlyList<MultiAsset> bundles, ulong fee, bool pure, bool useReserve)
+        {
             var body = draft.ToBuilder();
-            var bundles = SplitChange(assets, available, p.MaxValueSize);
             for (var i = 0; i < bundles.Count - (pure ? 0 : 1); i++)
             {
                 var part = ChangeOutput(0, bundles[i]).WithMinCoin(p.CoinsPerUtxoByte);
-                // CSL reserves a base address and the remaining coin width before assigning the final surplus.
-                var estimate = new TransactionOutput(new Bytes(new byte[57]), new Value(available, bundles[i]),
-                    changeHash, changeDatum, changeScript);
-                var reserve = checked((160UL + (ulong)estimate.ToRaw().ToBytes().Length) * p.CoinsPerUtxoByte);
-                if (reserve > part.Coin) part = ChangeOutput(reserve, bundles[i]);
+                if (useReserve)
+                {
+                    // Preserve CSL's base-address allocation when it fits the actual budget and value limit.
+                    var estimate = new TransactionOutput(new Bytes(new byte[57]), new Value(available, bundles[i]),
+                        changeHash, changeDatum, changeScript);
+                    var reserve = checked((160UL + (ulong)estimate.ToRaw().ToBytes().Length) * p.CoinsPerUtxoByte);
+                    if (reserve > part.Coin && Fits(reserve, bundles[i], p.MaxValueSize))
+                        part = ChangeOutput(reserve, bundles[i]);
+                }
                 if (part.Coin > available) return null;
                 part.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
                 body.Outputs.Add(part.ToRaw());
@@ -195,7 +209,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 var minimum = sized.MinimumFee(p.Fees, resolved);
                 if (fee >= minimum)
                 {
-                    if (pure && (coin == minimumChange || sized.FeeSize() > p.MaxTxSize)) return null;
+                    if (last != null && !Fits(coin, last, p.MaxValueSize)) return null;
+                    if (pure && ((preferPure && coin == minimumChange) || sized.FeeSize() > p.MaxTxSize)) return null;
                     output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
                     return Unsigned(sized, p);
                 }
@@ -213,30 +228,38 @@ namespace CardanoSharp.Wallet.Models.Ledger
             return Unsigned(withoutChange, p);
         }
 
-        private static List<MultiAsset> SplitChange(MultiAsset? assets, ulong coin, uint limit)
+        private static bool Fits(ulong coin, MultiAsset assets, uint limit)
+        {
+            var writer = new System.Formats.Cbor.CborWriter();
+            ValueCodec.Instance.Write(writer, new Value(coin, assets));
+            return writer.Encode().Length <= limit;
+        }
+
+        private List<MultiAsset> SplitChange(MultiAsset? assets, ulong upperBound, ProtocolParameters p)
         {
             var result = new List<MultiAsset>();
             if (assets == null) return result;
             var group = new Dictionary<Bytes, Dictionary<Bytes, ulong>>();
             MultiAsset Bundle() => new(group.ToDictionary(x => x.Key, x => new Assets(x.Value)));
-            bool Fits()
+            bool CanPack()
             {
-                var writer = new System.Formats.Cbor.CborWriter();
-                ValueCodec.Instance.Write(writer, new Value(coin, Bundle()));
-                return writer.Encode().Length <= limit;
+                var bundle = Bundle();
+                if (Fits(upperBound, bundle, p.MaxValueSize)) return true;
+                var minimum = ChangeOutput(0, bundle).WithMinCoin(p.CoinsPerUtxoByte);
+                return Fits(minimum.Coin, bundle, p.MaxValueSize);
             }
             foreach (var policy in assets.Entries)
             foreach (var token in policy.Value.Entries)
             {
                 if (!group.TryGetValue(policy.Key, out var names)) group[policy.Key] = names = new();
                 names.Add(token.Key, token.Value);
-                if (Fits()) continue;
+                if (CanPack()) continue;
                 names.Remove(token.Key);
                 if (names.Count == 0) group.Remove(policy.Key);
                 if (group.Count != 0) result.Add(Bundle());
                 group.Clear();
                 group[policy.Key] = new Dictionary<Bytes, ulong> { [token.Key] = token.Value };
-                if (!Fits()) throw new InvalidOperationException("Asset exceeds maximum change value size.");
+                if (!CanPack()) throw new InvalidOperationException("Asset exceeds maximum change value size.");
             }
             result.Add(Bundle());
             return result;

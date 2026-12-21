@@ -79,14 +79,16 @@ namespace CardanoSharp.Wallet.Models.Ledger
 
         internal TransactionBody Body => builder.Build().Value;
 
+        private static ulong AssetQuantity(Value value, (Bytes Policy, Bytes Name) key) =>
+            value.MultiAsset?.Entries.TryGetValue(key.Policy, out var names) == true &&
+            names.Entries.TryGetValue(key.Name, out var quantity) ? quantity : 0;
+
         private void RandomSelect(TransactionBody draft, bool improve)
         {
             foreach (var asset in OrderedTargets())
             {
-                ulong Quantity(Value v) => v.MultiAsset?.Entries.TryGetValue(asset.Key.Policy, out var names) == true &&
-                    names.Entries.TryGetValue(asset.Key.Name, out var n) ? n : 0;
                 held.TryGetValue(asset.Key, out var initial);
-                SelectBy(Quantity, initial, false);
+                SelectBy(v => AssetQuantity(v, asset.Key), initial, false);
             }
             SelectBy(v => v.Coin, Coin, improve);
 
@@ -139,9 +141,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             foreach (var pair in OrderedTargets())
             {
                 if (held.TryGetValue(pair.Key, out var prior) && prior >= pair.Value) continue;
-                ulong Quantity(Utxo u) =>
-                    u.Output.Amount.MultiAsset?.Entries.TryGetValue(pair.Key.Policy, out var assets) == true &&
-                    assets.Entries.TryGetValue(pair.Key.Name, out var quantity) ? quantity : 0;
+                ulong Quantity(Utxo u) => AssetQuantity(u.Output.Amount, pair.Key);
                 foreach (var u in remaining.Where(u => Quantity(u) > 0).OrderBy(Quantity).Reverse())
                 {
                     if (held.TryGetValue(pair.Key, out var count) && count >= pair.Value) break;
