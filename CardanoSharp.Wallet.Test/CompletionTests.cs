@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CardanoSharp.Wallet.Test;
 
-public class CompletionTests
+public partial class CompletionTests
 {
     private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "Complete", name);
     private static readonly JObject Data = JObject.Parse(File.ReadAllText(Fixture("vectors.json")));
@@ -242,8 +242,8 @@ public class CompletionTests
         var tokens = new MultiAsset(new Dictionary<Bytes, Assets> { [new Bytes(new byte[28])] = assets });
         var multi = new TransactionOutput(Change, new Value(5_000_000, tokens));
         CompletionContext Resolve(TransactionOutput output) => new(Parameters, new[] { new Utxo(Input, output) });
-        Assert.Throws<NotSupportedException>(() => Payment().Complete(Resolve(multi)));
-        Assert.Throws<NotSupportedException>(() => Payment().AddOutput(multi).Complete(Context));
+        Assert.Equal(tokens, Payment().Complete(Resolve(multi)).Body.Value.Outputs.Single().Value.Amount.MultiAsset);
+        Assert.Throws<InvalidOperationException>(() => Payment().AddOutput(multi).Complete(Context));
         var script = new Bytes(new byte[] { 0x70 }.Concat(new byte[28]).ToArray());
         Assert.Throws<ArgumentException>(() => Payment().Complete(Resolve(new TransactionOutput(script, 5_000_000))));
         var reward = new Bytes(new byte[] { 0xe0 }.Concat(new byte[28]).ToArray());
