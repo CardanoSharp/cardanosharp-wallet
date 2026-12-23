@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.Value.")]
     public interface ITransactionOutputValueBuilder: IABuilder<TransactionOutputValue>
     {
         ITransactionOutputValueBuilder WithCoin(uint coin);
@@ -10,6 +11,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionOutputValueBuilder WithMultiAsset(Dictionary<byte[], NativeAsset> multiAsset);
     }
 
+    [System.Obsolete("Use Models.Ledger.Value.")]
     public class TransactionOutputValueBuilder: ABuilder<TransactionOutputValue>, ITransactionOutputValueBuilder
     {
         public TransactionOutputValueBuilder()

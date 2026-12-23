@@ -10,6 +10,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
 {
     public sealed record TransactionInput
     {
+        public static KeepRaw<TransactionInput> FromBytes(byte[] bytes) =>
+            KeepRaw<TransactionInput>.FromBytes(bytes, TransactionBodyCodec.InputCodec.Instance);
+
         public Bytes TransactionId { get; }
         public uint Index { get; }
         public TransactionInput(Bytes transactionId, uint index)
@@ -22,6 +25,9 @@ namespace CardanoSharp.Wallet.Models.Ledger
 
     public sealed record TransactionOutput
     {
+        public static KeepRaw<TransactionOutput> FromBytes(byte[] bytes) =>
+            KeepRaw<TransactionOutput>.FromBytes(bytes, TransactionBodyCodec.OutputCodec.Instance);
+
         public Bytes Address { get; }
         public Value Amount { get; }
         public Bytes? DatumHash { get; }

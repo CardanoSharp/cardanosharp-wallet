@@ -2,11 +2,13 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.AuxiliaryData.")]
     public interface IAuxiliaryDataBuilder: IABuilder<AuxiliaryData>
     {
         IAuxiliaryDataBuilder AddMetadata(int index, object metadata);
     }
 
+    [System.Obsolete("Use Models.Ledger.AuxiliaryData.")]
     public class AuxiliaryDataBuilder: ABuilder<AuxiliaryData>, IAuxiliaryDataBuilder
     {
         private AuxiliaryDataBuilder()

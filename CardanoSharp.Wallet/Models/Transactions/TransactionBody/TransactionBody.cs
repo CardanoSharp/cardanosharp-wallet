@@ -13,7 +13,9 @@ namespace CardanoSharp.Wallet.Models.Transactions
 
         public virtual IList<TransactionInput> TransactionInputs { get; set; }
         public virtual IList<TransactionOutput> TransactionOutputs { get; set; }
-        public ulong Fee { get; set; }
+        private ulong? fee;
+        internal bool HasFee => fee.HasValue;
+        public ulong Fee { get => fee ?? 0; set => fee = value; }
         public uint? Ttl { get; set; }
         public Certificate Certificate { get; set; }
         public Dictionary<byte[], uint> Withdrawls { get; set; }

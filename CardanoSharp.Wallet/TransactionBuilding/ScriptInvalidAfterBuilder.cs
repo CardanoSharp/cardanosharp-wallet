@@ -2,11 +2,13 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TimelockExpiry.")]
     public interface IScriptInvalidAfterBuilder: IABuilder<ScriptInvalidAfter>
     {
         IScriptInvalidAfterBuilder WithAfter(uint after);
     }
 
+    [System.Obsolete("Use Models.Ledger.TimelockExpiry.")]
     public class ScriptInvalidAfterBuilder: ABuilder<ScriptInvalidAfter>, IScriptInvalidAfterBuilder
     {
         public ScriptInvalidAfterBuilder()

@@ -122,7 +122,8 @@ namespace CardanoSharp.Wallet.Test
         [InlineData("addr_fake1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwqfjkjv7", false)]
         public void HasValidNetworkTest(string addr, bool isValidNetwork)
         {
-            Assert.True(new Address(addr).HasValidNetwork() == isValidNetwork);
+            if (isValidNetwork) Assert.True(new Address(addr).HasValidNetwork());
+            else Assert.Throws<FormatException>(() => new Address(addr));
         }
 
         [Theory]

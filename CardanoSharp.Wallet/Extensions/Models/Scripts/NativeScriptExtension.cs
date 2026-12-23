@@ -1,20 +1,14 @@
-﻿using CardanoSharp.Wallet.Common;
-using CardanoSharp.Wallet.Models.Transactions.TransactionWitness;
+﻿using CardanoSharp.Wallet.Models.Transactions.TransactionWitness;
 using PeterO.Cbor2;
-using CardanoSharp.Wallet.Utilities;
 using System;
 
 namespace CardanoSharp.Wallet.Extensions.Models
 {
     public static class NativeScriptExtension
     {
-        public static byte[] GetPolicyId(this NativeScript nativeScript)
-        {
-            BigEndianBuffer buffer = new BigEndianBuffer();
-            buffer.Write(new byte[] { 0x00 });
-            buffer.Write(nativeScript.GetCBOR2().EncodeToBytes());
-            return HashUtility.Blake2b224(buffer.ToArray());
-        }
+        [Obsolete("Use the typed script's Hash().")]
+        public static byte[] GetPolicyId(this NativeScript nativeScript) =>
+            TransactionBuilding.TransactionAssembly.Native(nativeScript).Hash().ToArray();
 
         public static CBORObject GetCBOR2(this NativeScript nativeScript)
         {

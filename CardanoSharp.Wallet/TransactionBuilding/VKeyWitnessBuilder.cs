@@ -3,6 +3,7 @@ using CardanoSharp.Wallet.Models.Transactions;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.VKeyWitness.")]
     public interface IVKeyWitnessBuilder: IABuilder<VKeyWitness>
     {
         IVKeyWitnessBuilder WithVKey(PublicKey vKey);
@@ -12,6 +13,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         IVKeyWitnessBuilder WithSignature(byte[] signature);
     }
 
+    [System.Obsolete("Use Models.Ledger.VKeyWitness.")]
     public class VKeyWitnessBuilder: ABuilder<VKeyWitness>, IVKeyWitnessBuilder
     {
         public VKeyWitnessBuilder()

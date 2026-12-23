@@ -2,11 +2,13 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.ScriptPubkey.")]
     public interface IScriptPubKeyBuilder: IABuilder<ScriptPubKey>
     {
         IScriptPubKeyBuilder WithKeyHash(byte[] keyHash);
     }
 
+    [System.Obsolete("Use Models.Ledger.ScriptPubkey.")]
     public class ScriptPubKeyBuilder: ABuilder<ScriptPubKey>, IScriptPubKeyBuilder
     {
         public ScriptPubKeyBuilder()

@@ -3,6 +3,7 @@ using System;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.Certificate.")]
     public interface ICertificateBuilder : IABuilder<Certificate>
     {
         ICertificateBuilder SetStakeRegistration(byte[] stakeRegistration);
@@ -12,6 +13,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ICertificateBuilder SetStakeDelegation(byte[] stakeCredential, byte[] poolHash);
     }
 
+    [System.Obsolete("Use Models.Ledger.Certificate.")]
     public class CertificateBuilder : ABuilder<Certificate>, ICertificateBuilder
     {
         private CertificateBuilder()

@@ -64,9 +64,10 @@ namespace CardanoSharp.Wallet.Extensions.Models
             return datumOption;
         }
 
+        [System.Obsolete("Use PlutusData.Hash().")]
         public static byte[] HashDatum(this DatumOption datumOption)
         {
-            return HashUtility.Blake2b256(datumOption.Data!.Serialize());
+            return TransactionBuilding.TransactionAssembly.Data(datumOption.Data!).Hash().ToArray();
         }
 
         public static byte[] Serialize(this DatumOption datumOption)

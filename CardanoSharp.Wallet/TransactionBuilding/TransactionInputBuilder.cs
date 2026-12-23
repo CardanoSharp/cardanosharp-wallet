@@ -2,6 +2,7 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TransactionInput.")]
     public interface ITransactionInputBuilder : IABuilder<TransactionInput>
     {
         ITransactionInputBuilder WithTransactionId(byte[] transactionId);
@@ -9,6 +10,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionInputBuilder WithTransactionIndex(uint transactionIndex);
     }
 
+    [System.Obsolete("Use Models.Ledger.TransactionInput.")]
     public class TransactionInputBuilder: ABuilder<TransactionInput>, ITransactionInputBuilder
     {
         public TransactionInputBuilder()

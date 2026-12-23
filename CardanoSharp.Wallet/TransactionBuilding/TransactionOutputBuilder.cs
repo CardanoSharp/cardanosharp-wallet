@@ -4,6 +4,7 @@ using CardanoSharp.Wallet.Models.Transactions.TransactionWitness.PlutusScripts;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TransactionOutput.")]
     public interface ITransactionOutputBuilder: IABuilder<TransactionOutput>
     {
         ITransactionOutputBuilder SetAddress(byte[] address);
@@ -14,6 +15,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionOutputBuilder SetOutputPurpose(OutputPurpose outputPurpose);
     }
 
+    [System.Obsolete("Use Models.Ledger.TransactionOutput.")]
     public class TransactionOutputBuilder: ABuilder<TransactionOutput>, ITransactionOutputBuilder
     {
         public TransactionOutputBuilder()

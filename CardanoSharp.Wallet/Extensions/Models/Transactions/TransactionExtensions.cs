@@ -1,5 +1,8 @@
 ﻿using System;
+using CardanoSharp.Wallet.Cbor;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 using System.Collections.Generic;
+using System.Linq;
 using CardanoSharp.Wallet.Common;
 using CardanoSharp.Wallet.Extensions.Models.Transactions.TransactionWitnesses;
 using CardanoSharp.Wallet.Models.Transactions;
@@ -94,6 +97,19 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return transaction;
         }
 
+        [Obsolete("Use Complete(ctx) on the unsigned builder.")]
+        public static Ledger.Transaction CalculateAndSetFee(this TransactionBuilding.ITransactionBuilder builder,
+            Ledger.CompletionContext context) => builder.Complete(context);
+
+        [Obsolete("Use Transaction.MinimumFee with the fee parameters and resolved inputs.")]
+        public static ulong CalculateFee(this Ledger.Transaction transaction, Ledger.CompletionContext context)
+        {
+            if (context == null) throw new ArgumentNullException(nameof(context));
+            var resolved = context.Wallet == null ? context.Resolved : context.Resolved.Concat(context.Wallet);
+            return Ledger.TransactionFees.MinimumFee(transaction, context.Parameters.Fees, resolved);
+        }
+
+        [Obsolete("Legacy mutable estimate only. Use Complete(ctx) or Transaction.MinimumFee.")]
         public static uint CalculateFee(
             this Transaction transaction,
             uint? a = null,
@@ -107,6 +123,7 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return baseFee + scriptFee;
         }
 
+        [Obsolete("Legacy mutable estimate only. Use Complete(ctx) or Transaction.MinimumFee.")]
         public static uint CalculateBaseFee(
             this Transaction transaction,
             uint? a = null,
@@ -122,6 +139,7 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return ((uint)transaction.Serialize().Length * a.Value) + b.Value;
         }
 
+        [Obsolete("Legacy mutable estimate only. Use Complete(ctx) or Transaction.MinimumFee.")]
         public static uint CalculateScriptFee(
             this Transaction transaction,
             double? priceMem = null,
@@ -155,14 +173,15 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return (uint)Math.Ceiling(scriptFee);
         }
 
-        /// <summary>
-        /// This method will create mock witnesses, calculate fee, set the fee, and remove mocks
-        /// </summary>
-        /// <param name="transaction">This is the transaction we are calculating the fee for</param>
-        /// <param name="a">This comes from the protocol parameters. Parameter MinFeeA</param>
-        /// <param name="b">This comes from the protocol parameters. Parameter MinFeeB</param>
-        /// <param name="numberOfVKeyWitnessesToMock">To correctly calculate the fee, we need to have the signatures of all required private keys. You can mock if you cannot currently sign with all. This will ensure the fee is correctly calculated while you gather the signatures</param>
-        /// <returns></returns>
+        [Obsolete("Use Complete(ctx) on an unsigned builder.")]
+        public static Ledger.Transaction CalculateAndSetFee(this Transaction transaction,
+            Ledger.CompletionContext context, byte[] changeAddress)
+        {
+            if (transaction == null) throw new ArgumentNullException(nameof(transaction));
+            return TransactionBuilding.TransactionBuilder.GetBuilder(transaction).SetChangeAddress(changeAddress).Complete(context);
+        }
+
+        [Obsolete("Supply a CompletionContext and change address. Use the returned transaction.")]
         public static uint CalculateAndSetFee(
             this Transaction transaction,
             uint? a = null,
@@ -170,27 +189,7 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             int numberOfVKeyWitnessesToMock = 0,
             double? priceMem = null,
             double? priceStep = null
-        )
-        {
-            var originalWitnessSet = transaction.TransactionWitnessSet;
-            transaction.TransactionWitnessSet ??= new TransactionWitnessSet();
-            try
-            {
-                if (numberOfVKeyWitnessesToMock > 0)
-                    transaction.TransactionWitnessSet.VKeyWitnesses.CreateMocks(
-                        numberOfVKeyWitnessesToMock
-                    );
-
-                var fee = CalculateFee(transaction, a, b, priceMem, priceStep);
-                transaction.TransactionBody.Fee = fee;
-                return fee;
-            }
-            finally
-            {
-                transaction.TransactionWitnessSet.RemoveMocks();
-                transaction.TransactionWitnessSet = originalWitnessSet;
-            }
-        }
+        ) => throw new InvalidOperationException("Fee and change require a CompletionContext and change address.");
 
         // This function sets ExUnits from the Ogmios / Blockfrost evaluation functions
         public static void SetExUnits(
@@ -227,9 +226,14 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return transaction.GetCBOR().EncodeToBytes();
         }
 
-        public static Transaction DeserializeTransaction(this byte[] bytes)
-        {
-            return CBORObject.DecodeFromBytes(bytes).GetTransaction();
-        }
+        [Obsolete("Use Models.Ledger.Transaction.FromBytes(bytes). Keep the wrapper for original bytes.")]
+        public static KeepRaw<Ledger.Transaction> DeserializeTransaction(this byte[] bytes) =>
+            Ledger.Transaction.FromBytes(bytes);
+
+        [Obsolete("Use ToBytes() on the imported envelope.")]
+        public static byte[] Serialize(this KeepRaw<Ledger.Transaction> transaction) => transaction.ToBytes();
+
+        [Obsolete("Use Transaction.ToBytes().")]
+        public static byte[] Serialize(this Ledger.Transaction transaction) => transaction.ToBytes();
     }
 }

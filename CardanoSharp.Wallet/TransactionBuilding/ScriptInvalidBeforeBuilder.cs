@@ -2,11 +2,13 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TimelockStart.")]
     public interface IScriptInvalidBeforeBuilder: IABuilder<ScriptInvalidBefore>
     {
         IScriptInvalidBeforeBuilder WithBefore(uint before);
     }
 
+    [System.Obsolete("Use Models.Ledger.TimelockStart.")]
     public class ScriptInvalidBeforeBuilder: ABuilder<ScriptInvalidBefore>, IScriptInvalidBeforeBuilder
     {
         public ScriptInvalidBeforeBuilder()

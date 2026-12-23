@@ -110,25 +110,24 @@ namespace CardanoSharp.Wallet.Test
                 assetAmount
             );
 
-            var expectedTrans = TransactionBuilder.Create
-                .SetBody(
-                    TransactionBodyBuilder.Create
-                        .AddInput(input1TxHash, 1)
-                        .AddOutput(payment1Addr, 7000000)
-                        .AddOutput(payment2Addr, 1674895157)
-                        .SetFee(171397)
-                        .SetTtl(57910820)
-                        .SetMint(mintAsset)
-                        .SetCertificate(
-                            CertificateBuilder.Create
-                                .SetStakeRegistration(stakeHash)
-                                .SetStakeDeregistration(stakeHash)
-                                .SetStakeDelegation(stakeHash, stakeHash)
-                        )
-                )
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var expectedTrans = new Transaction
+            {
+                TransactionBody = TransactionBodyBuilder.Create
+                    .AddInput(input1TxHash, 1)
+                    .AddOutput(payment1Addr, 7000000)
+                    .AddOutput(payment2Addr, 1674895157)
+                    .SetFee(171397)
+                    .SetTtl(57910820)
+                    .SetMint(mintAsset)
+                    .SetCertificate(
+                        CertificateBuilder.Create
+                            .SetStakeRegistration(stakeHash)
+                            .SetStakeDeregistration(stakeHash)
+                            .SetStakeDelegation(stakeHash, stakeHash)
+                    ).Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             var expected = expectedTrans.GetCBOR().EncodeToBytes().ToStringHex();
 
@@ -217,28 +216,27 @@ namespace CardanoSharp.Wallet.Test
                 assetAmount
             );
 
-            var expected = TransactionBuilder.Create
-                .SetBody(
-                    TransactionBodyBuilder.Create
-                        .AddInput(input1TxHash, 1)
-                        .AddOutput(payment1Addr, 7000000)
-                        .AddOutput(payment2Addr, 1674895157)
-                        .SetFee(171397)
-                        .SetTtl(57910820)
-                        .SetMint(mintAsset)
-                        .SetCertificate(
-                            CertificateBuilder.Create
-                                .SetStakeRegistration(stakeHash)
-                                .SetStakeDeregistration(stakeHash)
-                                .SetStakeDelegation(stakeHash, stakeHash)
-                        )
-                )
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var expected = new Transaction
+            {
+                TransactionBody = TransactionBodyBuilder.Create
+                    .AddInput(input1TxHash, 1)
+                    .AddOutput(payment1Addr, 7000000)
+                    .AddOutput(payment2Addr, 1674895157)
+                    .SetFee(171397)
+                    .SetTtl(57910820)
+                    .SetMint(mintAsset)
+                    .SetCertificate(
+                        CertificateBuilder.Create
+                            .SetStakeRegistration(stakeHash)
+                            .SetStakeDeregistration(stakeHash)
+                            .SetStakeDelegation(stakeHash, stakeHash)
+                    ).Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             var txBytes = expected.Serialize();
-            var actualDeserialisedTx = txBytes.DeserializeTransaction();
+            var actualDeserialisedTx = CBORObject.DecodeFromBytes(txBytes).GetTransaction();
 
             // Assert the TransactionBody values are expected
             // Assert the TransactionBodyInputs values are expected
@@ -456,23 +454,22 @@ namespace CardanoSharp.Wallet.Test
                 .AddToken(getGenesisPolicyId(), "00010203".HexToByteArray(), 60)
                 .AddToken(getGenesisPolicyId(), "00010204".HexToByteArray(), 240);
 
-            var expectedTrans = TransactionBuilder.Create
-                .SetBody(
-                    TransactionBodyBuilder.Create
-                        .AddInput(input1TxHash, 1)
-                        .AddOutput(payment1Addr, 1, tokenBundle1)
-                        .SetFee(171397)
-                        .SetTtl(57910820)
-                        .SetCertificate(
-                            CertificateBuilder.Create
-                                .SetStakeRegistration(stakeHash)
-                                .SetStakeDeregistration(stakeHash)
-                                .SetStakeDelegation(stakeHash, stakeHash)
-                        )
-                )
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var expectedTrans = new Transaction
+            {
+                TransactionBody = TransactionBodyBuilder.Create
+                    .AddInput(input1TxHash, 1)
+                    .AddOutput(payment1Addr, 1, tokenBundle1)
+                    .SetFee(171397)
+                    .SetTtl(57910820)
+                    .SetCertificate(
+                        CertificateBuilder.Create
+                            .SetStakeRegistration(stakeHash)
+                            .SetStakeDeregistration(stakeHash)
+                            .SetStakeDelegation(stakeHash, stakeHash)
+                    ).Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             var expected = expectedTrans.GetCBOR().EncodeToBytes().ToStringHex();
 
@@ -528,23 +525,22 @@ namespace CardanoSharp.Wallet.Test
                 .AddToken(getGenesisPolicyId(), "00010203".HexToByteArray(), 60)
                 .AddToken(getGenesisPolicyId(), "00010204".HexToByteArray(), 240);
 
-            var expected = TransactionBuilder.Create
-                .SetBody(
-                    TransactionBodyBuilder.Create
-                        .AddInput(input1TxHash, 1)
-                        .AddOutput(payment1Addr, 1, tokenBundle1)
-                        .SetFee(171397)
-                        .SetTtl(57910820)
-                        .SetCertificate(
-                            CertificateBuilder.Create
-                                .SetStakeRegistration(stakeHash)
-                                .SetStakeDeregistration(stakeHash)
-                                .SetStakeDelegation(stakeHash, stakeHash)
-                        )
-                )
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var expected = new Transaction
+            {
+                TransactionBody = TransactionBodyBuilder.Create
+                    .AddInput(input1TxHash, 1)
+                    .AddOutput(payment1Addr, 1, tokenBundle1)
+                    .SetFee(171397)
+                    .SetTtl(57910820)
+                    .SetCertificate(
+                        CertificateBuilder.Create
+                            .SetStakeRegistration(stakeHash)
+                            .SetStakeDeregistration(stakeHash)
+                            .SetStakeDelegation(stakeHash, stakeHash)
+                    ).Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             // Assert the TransactionBody values are expected
             // Assert the TransactionBodyInputs values are expected
@@ -753,15 +749,14 @@ namespace CardanoSharp.Wallet.Test
                 "84a3008182582098035740ab68cad12cb4d8281d10ce1112ef0933dc84920b8937c3e80d78d12000018282581d60d0c43926a989c88d5049e61bdebf2a887aca10fa284b9067373ea28f0082581d603b75186909c120a97f6f0ee6822701f075e5136f3b9a08604a63dce7000200a0f5f6".HexToByteArray();
 
             // Arrange
-            var tx = TransactionBuilder.Create
-                .SetBody(
-                    TransactionBodyBuilder.Create
-                        .AddInput(utxo, 0)
-                        .AddOutput(payment1Addr, amount)
-                        .AddOutput(payment2Addr, amount)
-                        .SetFee(fee)
-                )
-                .Build();
+            var tx = new Transaction
+            {
+                TransactionBody = TransactionBodyBuilder.Create
+                    .AddInput(utxo, 0)
+                    .AddOutput(payment1Addr, amount)
+                    .AddOutput(payment2Addr, amount)
+                    .SetFee(fee).Build()
+            };
 
             // Act
             var actual = CBORObject.DecodeFromBytes(tx.Serialize());
@@ -917,10 +912,11 @@ namespace CardanoSharp.Wallet.Test
                 paymentPrv
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(bodyBuilder)
-                .SetWitnesses(witnesses)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = bodyBuilder.Build(),
+                TransactionWitnessSet = witnesses.Build()
+            };
 
             //act
             var serializedTx = transaction.Serialize();
@@ -1232,10 +1228,11 @@ namespace CardanoSharp.Wallet.Test
                 )
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build()
+            };
 
             //act
             var serialized = transaction.Serialize();
@@ -1280,11 +1277,12 @@ namespace CardanoSharp.Wallet.Test
                 new { name = "simple message" }
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             //act
             var serialized = transaction.Serialize();
@@ -1318,11 +1316,12 @@ namespace CardanoSharp.Wallet.Test
                 new { name = "simple message" }
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             //act
             var fee = transaction.CalculateBaseFee();
@@ -1339,7 +1338,7 @@ namespace CardanoSharp.Wallet.Test
 
             //serialize/deserialize transaction to ensure object was built without mocks and has correct fee
             var serializedTx = transaction.Serialize();
-            var deserializedTx = serializedTx.DeserializeTransaction();
+            var deserializedTx = CBORObject.DecodeFromBytes(serializedTx).GetTransaction();
             Assert.Equal(fee, deserializedTx.TransactionBody.Fee);
             Assert.Null(deserializedTx.TransactionWitnessSet);
         }
@@ -1366,11 +1365,12 @@ namespace CardanoSharp.Wallet.Test
                 new { name = "simple message" }
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             //act
             //the functionality that is here would automatically be done if you use
@@ -1393,7 +1393,7 @@ namespace CardanoSharp.Wallet.Test
 
             //serialize/deserialize transaction to ensure object was built without mocks and has correct fee
             var serializedTx = transaction.Serialize();
-            var deserializedTx = serializedTx.DeserializeTransaction();
+            var deserializedTx = CBORObject.DecodeFromBytes(serializedTx).GetTransaction();
             Assert.Equal(fee, deserializedTx.TransactionBody.Fee);
             Assert.Null(deserializedTx.TransactionWitnessSet);
         }
@@ -1457,11 +1457,12 @@ namespace CardanoSharp.Wallet.Test
                 new { message = "sharp minting test" }
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             var signedTxStr = transaction.Serialize().ToStringHex();
 
@@ -1531,11 +1532,12 @@ namespace CardanoSharp.Wallet.Test
                 new { message = "sharp burning test" }
             );
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
 
             var signedTxStr = transaction.Serialize().ToStringHex();
 
@@ -1594,8 +1596,8 @@ namespace CardanoSharp.Wallet.Test
                 .AddOutput(baseAddr, 1, mintAsset, outputPurpose: OutputPurpose.Mint)
                 .SetMint(mintAsset)
                 .SetTtl(1000)
-                .SetMetadataHash(auxData)
                 .SetFee(0);
+            transactionBody.Build().MetadataHash = HashUtility.Blake2b256(auxData.Build().Serialize()).ToStringHex();
 
             var witnesses = TransactionWitnessSetBuilder.Create
                 .AddVKeyWitness(paymentPub, paymentPrv)
@@ -1605,16 +1607,18 @@ namespace CardanoSharp.Wallet.Test
                 )
                 .SetNativeScript(scriptAllBuilder);
 
-            var transaction = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .Build();
+            var transaction = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build()
+            };
 
-            var transaction2 = TransactionBuilder.Create
-                .SetBody(transactionBody)
-                .SetWitnesses(witnesses)
-                .SetAuxData(auxData)
-                .Build();
+            var transaction2 = new Transaction
+            {
+                TransactionBody = transactionBody.Build(),
+                TransactionWitnessSet = witnesses.Build(),
+                AuxiliaryData = auxData.Build()
+            };
             transaction2.AuxiliaryData = null;
 
             string metadata_hash = transactionBody.Build().MetadataHash;
@@ -1622,12 +1626,8 @@ namespace CardanoSharp.Wallet.Test
             // Serialize and Deserialize Transaction to ensure the metadata hash is properly kept
             var signedTxStr = transaction.Serialize().ToStringHex();
             var signedTx2Str = transaction2.Serialize().ToStringHex();
-            Transaction transactionDeserialized = signedTxStr
-                .HexToByteArray()
-                .DeserializeTransaction();
-            Transaction transaction2Deserialized = signedTx2Str
-                .HexToByteArray()
-                .DeserializeTransaction();
+            Transaction transactionDeserialized = CBORObject.DecodeFromBytes(signedTxStr.HexToByteArray()).GetTransaction();
+            Transaction transaction2Deserialized = CBORObject.DecodeFromBytes(signedTx2Str.HexToByteArray()).GetTransaction();
 
             // Asset the metadata hash before and after are equal
             Assert.Equal(

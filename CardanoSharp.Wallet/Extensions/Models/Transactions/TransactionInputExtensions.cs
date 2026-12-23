@@ -1,3 +1,5 @@
+using CardanoSharp.Wallet.Cbor;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 ﻿using CardanoSharp.Wallet.Models.Transactions;
 using PeterO.Cbor2;
 using System;
@@ -51,9 +53,11 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return transactionInput.GetCBOR().EncodeToBytes();
         }
 
-        public static TransactionInput DeserializeTransactionInput(this byte[] bytes)
-        {
-            return CBORObject.DecodeFromBytes(bytes).GetTransactionInput();
-        }
+        [System.Obsolete("Use Models.Ledger.TransactionInput.FromBytes(bytes).")]
+        public static KeepRaw<Ledger.TransactionInput> DeserializeTransactionInput(this byte[] bytes) =>
+            Ledger.TransactionInput.FromBytes(bytes);
+
+        [System.Obsolete("Use ToBytes() on the imported value.")]
+        public static byte[] Serialize(this KeepRaw<Ledger.TransactionInput> value) => value.ToBytes();
     }
 }
