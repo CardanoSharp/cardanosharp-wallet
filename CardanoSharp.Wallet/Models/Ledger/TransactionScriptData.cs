@@ -10,8 +10,14 @@ namespace CardanoSharp.Wallet.Models.Ledger
         public static Bytes? CalculateScriptDataHash(this Transaction transaction, CompletionContext context)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
-            return Calculate(transaction.Body.Value, transaction.WitnessSet.Value, context.Parameters.CostModels,
-                TransactionFees.Index(context.Resolved));
+            var resolved = TransactionFees.Index(context.Resolved);
+            if (context.Wallet != null)
+            {
+                var spent = new HashSet<TransactionInput>(transaction.Body.Value.Inputs.Select(i => i.Value));
+                foreach (var utxo in context.Wallet)
+                    if (spent.Contains(utxo.Input)) resolved[utxo.Input] = utxo.Output;
+            }
+            return Calculate(transaction.Body.Value, transaction.WitnessSet.Value, context.Parameters.CostModels, resolved);
         }
 
         internal static Bytes? Calculate(TransactionBody body, TransactionWitnessSet witnesses, CostModels models,

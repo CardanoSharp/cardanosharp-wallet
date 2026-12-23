@@ -30,6 +30,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var reserved = new HashSet<TransactionInput>(draft.Inputs.Select(i => i.Value));
             foreach (var input in draft.Collateral ?? Array.Empty<KeepRaw<TransactionInput>>())
                 reserved.Add(input.Value);
+            foreach (var input in draft.ReferenceInputs ?? Array.Empty<KeepRaw<TransactionInput>>())
+                reserved.Add(input.Value);
             remaining = wallet.Where(u => !reserved.Contains(u.Input)).ToList();
             foreach (var input in draft.Inputs)
             {

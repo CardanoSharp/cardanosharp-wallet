@@ -147,4 +147,23 @@ public partial class CompletionTests
         Assert.All(tx.Body.Value.Outputs, o => Assert.Equal(hash, o.Value.DatumHash));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WalletSelectionPreservesReferenceInputsAndScriptData(bool includeReferenceInWallet)
+    {
+        var reference = Context.Resolved.Single();
+        var spend = new Utxo(new TransactionInput(Repeat(3, 32), 0), new TransactionOutput(AddressAt(2), 5_000_000));
+        var wallet = includeReferenceInWallet ? new[] { reference, spend } : new[] { spend };
+        var ctx = new CompletionContext(Parameters, Context.Resolved, wallet);
+        var witnesses = TransactionWitnessSet.FromBytes(Convert.FromHexString("a10481182a")).Value;
+        var tx = new TransactionBuilder().AddReferenceInput(reference.Input).SetScriptWitnesses(witnesses)
+            .SetChangeAddress(Change).AddOutput(new TransactionOutput(Change, 2_000_000)).Complete(ctx);
+        Assert.Equal(spend.Input, tx.Body.Value.Inputs.Single().Value);
+        Assert.Equal(reference.Input, tx.Body.Value.ReferenceInputs.Single().Value);
+        Assert.Equal(witnesses.ScriptDataHash(null, Array.Empty<Language>()), tx.Body.Value.ScriptDataHash);
+        Assert.Equal(tx.Body.Value.ScriptDataHash, tx.CalculateScriptDataHash(ctx));
+        var signed = tx.Sign(PrivateKey.FromHex((string)Data["signingKey"]));
+        Assert.Equal(signed.MinimumFee(Parameters.Fees, ctx.Resolved.Concat(wallet)), tx.Body.Value.Fee);
+    }
 }
