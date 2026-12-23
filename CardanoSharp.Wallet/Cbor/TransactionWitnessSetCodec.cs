@@ -75,8 +75,8 @@ namespace CardanoSharp.Wallet.Cbor
                 var ofLanguage = scripts.Where(x => x.Language == language).ToList();
                 if (ofLanguage.Count > 0) fields.Add((key, () => WriteSet(writer, ofLanguage, x => writer.WriteByteString(x.Bytes.ToArray()))));
             }
-            if (value.PlutusDataOriginal.HasValue) fields.Add((4, () => writer.WriteEncodedValue(value.PlutusDataOriginal.Value.ToArray())));
-            else if (value.PlutusData?.Count > 0) fields.Add((4, () => WriteDatums(writer, value.PlutusData)));
+            if (value.PlutusDataOriginal.HasValue || value.PlutusData?.Count > 0)
+                fields.Add((4, () => WriteDatums(writer, value)));
             if (value.Redeemers != null && (value.Redeemers.Count > 0 || value.Redeemers.Original.HasValue)) fields.Add((5, () => RedeemersCodec.Instance.Write(writer, value.Redeemers)));
             writer.WriteStartMap(fields.Count);
             foreach (var field in fields)
@@ -106,10 +106,15 @@ namespace CardanoSharp.Wallet.Cbor
             writer.WriteEndArray();
         }
 
-        private static void WriteDatums(CborWriter writer, IReadOnlyList<PlutusData> datums)
+        internal static void WriteDatums(CborWriter writer, TransactionWitnessSet value)
         {
+            if (value.PlutusDataOriginal.HasValue)
+            {
+                writer.WriteEncodedValue(value.PlutusDataOriginal.Value.ToArray());
+                return;
+            }
             writer.WriteTag((CborTag)258);
-            PlutusDataCodec.Instance.Write(writer, PlutusData.List(datums.ToArray()));
+            PlutusDataCodec.Instance.Write(writer, PlutusData.List(value.PlutusData!.ToArray()));
         }
 
         private static VKeyWitness ReadVKeyWitness(CborReader reader)
