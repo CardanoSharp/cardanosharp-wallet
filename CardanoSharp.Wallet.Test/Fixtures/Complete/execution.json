@@ -9,13 +9,19 @@
     "pallas": "2b111ca808d259510856d180272a7641d60e9cd2"
   },
   "sourceSha256": {
+    "packages/mesh-transaction/src/tx-builder/builder.ts": "92dfdd7e52389df3487ffeab6162de10f03e56b8c3759559e4eb7ee74d6b702b",
+    "packages/mesh-transaction/test/tx-builder/builder.test.ts": "245e077b783bfc2039be661def6442f364fd7319784b5cd7c06f07e4a3dcd4c5",
+    "packages/mesh-transaction/test/tx-builder/selection.test.ts": "8294af4021539907143ebd119386b3cb01e565c148c50089f6648f32721025c4",
+    "packages/mesh-transaction/test/test-util.ts": "787f37126c77c6355b739b7ea24168059167c4c994579e86536cb3daa9fe3b31",
+    "packages/mesh-transaction/src/tx-builder/balance.ts": "eb7fddcbe984f252da4ed8d675f7374a3e4fd74cbff6d5b209afb400451afdda",
     "packages/mesh-transaction/test/tx-builder/parts/certificates.test.ts": "494db140cb5f0430d9203f8c0bc0a0105118c43f50c4e0cda1c9097f5ee396c5",
     "rust/src/tests/fakes.rs": "d5b4af768d2f4ec49c88fc93c5bda02bd7dc934793785ec64e98c446ae955e94",
     "rust/src/tests/builders/tx_builder.rs": "a752993036e0067cacb05f77542c604caa1baed8d3e423c70278da25e67d906e",
     "rust/src/builders/tx_builder.rs": "d5cd21a15b59b055e936ecefd780ff52fe84f523f074ae4f483d630195a67533"
   },
   "sha256": {
-    "regenerate.cjs": "1aa31d05d64ca58d7793c85c636294abaf2bbe4d3a91de78f8cbd31fdca2db85",
+    "regenerate.cjs": "3e717cfede11e5f886c09bbfdf674779b3770281dd82fdfa45fc3c07cc1b2245",
+    "scripts.json": "ebc25fc76e60ac49f940ffd3232302adab728ae0822b83e745bcff7b427bd78b",
     "vectors.json": "fb90fb648b104b6a80b3cd7dd4cb9f0d4a6748fc30dd5bec131dcaee53ef3f09",
     "selection.json": "13c6d0915197277eff9fc86664da632bd5ba951213c79411c07d5c846eaea869",
     "deposits.json": "e2d723a9675e466ac18e98738737d9ecac721cca4c3b45c1d0949f95b413d3e8",
