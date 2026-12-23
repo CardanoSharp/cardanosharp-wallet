@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CardanoSharp.Wallet.Cbor;
 using CardanoSharp.Wallet.Enums;
 using CardanoSharp.Wallet.Extensions.Models;
@@ -80,8 +82,13 @@ namespace CardanoSharp.Wallet.Models.Ledger
             return this;
         }
 
-        public Transaction Complete(CompletionContext context)
+        public Transaction Complete(CompletionContext context) =>
+            context?.Evaluator == null ? CompleteAsync(context!).GetAwaiter().GetResult()
+                : Task.Run(() => CompleteAsync(context)).GetAwaiter().GetResult();
+
+        public async Task<Transaction> CompleteAsync(CompletionContext context, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (change.Length == 0) throw new InvalidOperationException("Supply a change address.");
             var changeNetwork = DestinationNetwork(change);
@@ -90,6 +97,8 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var certificates = certificateRequests.Select(request => balances.Apply(request(balances))).ToArray();
             var draft = new TransactionBody(inputs, outputs, 0, ttl)
             {
+                Mint = mint.Count == 0 ? null : new Mint(mint),
+                Withdrawals = withdrawals.Count == 0 ? null : withdrawals,
                 ReferenceInputs = references.Count == 0 ? null : references,
                 Certificates = certificates.Length == 0 ? null : certificates,
                 Collateral = collateral.Count == 0 ? null : collateral,
@@ -113,15 +122,47 @@ namespace CardanoSharp.Wallet.Models.Ledger
                     throw new InvalidOperationException("Output network conflicts with the transaction network.");
                 output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
             }
-            var wallet = (context.Wallet ?? Array.Empty<Utxo>()).Where(walletFilter);
+            if (context.Evaluator == null && operations.Any(op => op.Units == null))
+                throw new InvalidOperationException("MISSING_EVALUATOR");
+            var reserved = new HashSet<TransactionInput>(inputs.Concat(references).Concat(collateral).Select(i => i.Value));
+            var wallet = (context.Wallet ?? Array.Empty<Utxo>())
+                .Where(u => !reserved.Contains(u.Input) && (operations.Count == 0 || IsPaymentKey(u.Output)))
+                .Where(walletFilter).ToArray();
             var selection = new WalletSelection(draft, resolved, wallet, strategy, balances.Refunds, balances.Deposits);
+            var budgets = new Dictionary<Operation, ExUnits>();
+            for (var round = 0; round < 5; round++)
+            {
+                var tx = CompleteRound(selection, resolved, wallet, p, outputNetwork, changeNetwork, budgets);
+                if (context.Evaluator == null || operations.Count == 0) return tx;
+                var current = tx.Body.Value;
+                var needed = current.Inputs.Concat(current.ReferenceInputs ?? Array.Empty<KeepRaw<TransactionInput>>())
+                    .Concat(current.Collateral ?? Array.Empty<KeepRaw<TransactionInput>>())
+                    .Select(i => i.Value).Distinct().Select(i => new Utxo(i, resolved[i])).ToArray();
+                var result = await context.Evaluator.EvaluateAsync(tx, needed, cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (ApplyEvaluation(current, result, budgets)) return tx;
+            }
+            throw new InvalidOperationException("EVALUATION_NOT_CONVERGED");
+        }
+
+        private Transaction CompleteRound(WalletSelection selection, Dictionary<TransactionInput, TransactionOutput> resolved,
+            Utxo[] wallet, ProtocolParameters p, int? outputNetwork, int changeNetwork, Dictionary<Operation, ExUnits> budgets)
+        {
+            TransactionBody draft;
             Transaction? transaction;
+            var collateralFee = exact ?? Math.Max(floor, p.Fees.Fixed);
+            TransactionWitnessSet bound;
+            var attempts = 0;
             while (true)
             {
                 draft = selection.Body;
-                if (scriptWitnesses.Redeemers != null || scriptWitnesses.PlutusData?.Count > 0)
-                    draft = draft with { ScriptDataHash = TransactionScriptData.Calculate(draft, scriptWitnesses, p.CostModels, resolved) };
-                var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize);
+                if (draft.Collateral != null || operations.Count != 0 || collateralAddress != null || collateralTotal.HasValue)
+                    draft = WithCollateral(draft, p, resolved, collateralFee, wallet, outputNetwork ?? changeNetwork);
+                bound = Bind(draft, resolved, budgets, p.MaxTxExUnits);
+                if (overrideHash) draft = draft with { ScriptDataHash = scriptHash };
+                else if (bound.Redeemers != null || bound.PlutusData?.Count > 0)
+                    draft = draft with { ScriptDataHash = TransactionScriptData.Calculate(draft, bound, p.CostModels, resolved) };
+                var witnesses = EstimateWitnesses(draft, resolved, p.MaxTxSize, bound);
                 var minimum = exact ?? floor;
                 while (true)
                 {
@@ -137,13 +178,19 @@ namespace CardanoSharp.Wallet.Models.Ledger
                     continue;
                 }
                 transaction = Balance(p, resolved, draft, witnesses, selection.Coin - selection.Target, selection.Surplus(), minimum);
-                if (transaction != null) break;
+                if (transaction != null)
+                {
+                    if (draft.Collateral == null || collateralFee == transaction.Body.Value.Fee) break;
+                    if (++attempts > 16) throw new InvalidOperationException("Collateral fee did not settle.");
+                    collateralFee = transaction.Body.Value.Fee;
+                    continue;
+                }
                 if (!selection.RetryChange()) throw new InvalidOperationException("Insufficient ADA for change and fee.");
             }
             var hasChange = transaction.Body.Value.Outputs.Count > draft.Outputs.Count;
             if (hasChange && outputNetwork.HasValue && outputNetwork != changeNetwork)
                 throw new InvalidOperationException("Change network conflicts with the transaction network.");
-            return transaction;
+            return transaction with { WitnessSet = bound.ToRaw() };
         }
 
         private static int DestinationNetwork(Bytes bytes)
@@ -213,7 +260,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                     if (pure && ((preferPure && surplus == 0) || sized.FeeSize() > p.MaxTxSize)) return null;
                     foreach (var output in body.Outputs.Skip(draft.Outputs.Count))
                         output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
-                    return Unsigned(sized, p);
+                    return CheckSize(sized, p);
                 }
                 if (exact.HasValue && (pure || (useReserve && parts.Count > 1))) return null;
                 if (exact.HasValue) throw new InvalidOperationException("Fee is below the minimum.");
@@ -226,7 +273,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var required = Math.Max(floor, withoutChange.MinimumFee(p.Fees, resolved));
             if (available < required || (exact.HasValue && available != exact) ||
                 (preserveDust && available > (exact ?? required))) return null;
-            return Unsigned(withoutChange, p);
+            return CheckSize(withoutChange, p);
         }
 
         private (ulong Unallocated, ulong NextWidth) AddChange(TransactionBodyBuilder body,
@@ -306,15 +353,15 @@ namespace CardanoSharp.Wallet.Models.Ledger
             _ => 0
         };
 
-        private Transaction Unsigned(Transaction sized, ProtocolParameters parameters)
+        private static Transaction CheckSize(Transaction sized, ProtocolParameters parameters)
         {
             if (sized.FeeSize() > parameters.MaxTxSize)
                 throw new InvalidOperationException("Signed transaction exceeds maximum transaction size.");
-            return sized with { WitnessSet = scriptWitnesses.ToRaw() };
+            return sized;
         }
 
         private KeepRaw<TransactionWitnessSet> EstimateWitnesses(TransactionBody body,
-            IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved, uint maxSize)
+            IReadOnlyDictionary<TransactionInput, TransactionOutput> resolved, uint maxSize, TransactionWitnessSet bound)
         {
             var keys = new HashSet<Bytes>(body.RequiredSigners ?? Array.Empty<Bytes>());
             foreach (var cert in body.Certificates ?? Array.Empty<KeepRaw<Certificate>>())
@@ -330,7 +377,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 else if (address.AddressType is AddressType.Base or AddressType.BaseWithScriptDelegation
                     or AddressType.BaseWithPtrDelegation or AddressType.Enterprise)
                     keys.Add(new Bytes(address.GetPublicKeyHash()));
-                else if (scriptWitnesses.Redeemers != null &&
+                else if (bound.Redeemers != null &&
                     address.AddressType is AddressType.Script or AddressType.ScriptWithScriptDelegation
                         or AddressType.ScriptWithPtrDelegation or AddressType.EnterpriseScript &&
                     body.Collateral?.Any(x => x.Value == input) != true)
@@ -344,7 +391,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             var count = keys.Count + extra;
             var signature = new Bytes(new byte[64]);
             var chainCode = new Bytes(new byte[32]);
-            return (scriptWitnesses with
+            return (bound with
             {
                 VKeyWitnesses = count == 0 ? null : Enumerable.Range(0, count)
                     .Select(i => new VKeyWitness(FakeKey(i), signature)).ToArray(),

@@ -164,16 +164,68 @@ save('deposits.json',{
   pool:certificates(cert.new_pool_registration(c.PoolRegistration.new(poolParams))),
   known, knownPool
 });
+function collateralCase(mode, pct = 150) {
+  const b = c.TransactionBuilder.new(config);
+  const pool = c.TransactionUnspentOutputs.new();
+  const inputs = c.TxInputsBuilder.new();
+  const fake = x => Buffer.from([x,239,181,120,142,135,19,200,68,223,211,43,46,145,222,30,
+    48,159,239,255,213,85,248,39,204,158,225,100,1,2,3,4]);
+  if (mode === 'flow') {
+    minimum.wallet.forEach(hex => pool.add(c.TransactionUnspentOutput.from_bytes(Buffer.from(hex,'hex'))));
+    const u = pool.get(1);
+    inputs.add_regular_input(u.output().address(), u.input(), u.output().amount());
+    b.set_collateral(inputs);
+    b.add_output(c.TransactionBody.from_hex(minimum.body).outputs().get(0));
+    b.add_inputs_from_and_change_with_collateral_return(pool, c.CoinSelectionStrategyCIP2.LargestFirstMultiAsset,
+      c.ChangeConfig.new(c.Address.from_hex(minimum.change)), n(pct));
+  } else {
+    const amount = value(2000000);
+    if (mode === 'assets') {
+      const policy = c.NativeScript.new_script_pubkey(c.ScriptPubkey.new(c.Ed25519KeyHash.from_bytes(fake(234).subarray(0,28))));
+      const ma = c.MultiAsset.new();
+      ma.set_asset(policy.hash(), c.AssetName.new(fake(235)), n(123));
+      amount.set_multiasset(ma);
+    }
+    const u = utxo(0,amount,address(0));
+    pool.add(u);
+    inputs.add_regular_input(address(0),u.input(),amount);
+    b.set_collateral(inputs);
+    b.set_fee(n(123456));
+    b.set_total_collateral_and_return(n(mode === 'assets' ? 345678 : 2000000), address(1));
+    b.add_regular_input(address(2),input,value(10000000));
+    b.add_output(c.TransactionOutput.new(address(1),value(9876544)));
+  }
+  const tx = mode === 'flow' ? b.build_tx() : c.Transaction.new(b.build(),c.TransactionWitnessSet.new());
+  return { wallet: Array.from({length:pool.len()},(_,i)=>Buffer.from(pool.get(i).to_bytes()).toString('hex')),
+    tx: tx.to_hex(), sha256: sha(tx.to_bytes()), body: tx.body().to_hex(),
+    id: c.FixedTransaction.from_bytes(tx.to_bytes()).transaction_hash().to_hex() };
+}
+let short;
+try { collateralCase('flow',15000); } catch(e) { short = String(e); }
+if (!short) throw Error('expected insufficient collateral');
+const models = c.Costmdls.new();
+models.insert(c.Language.new_plutus_v3(), c.CostModel.from_json(
+  JSON.stringify(require('../Fees/blockfrost.json').cost_models_raw.PlutusV3.map(String))));
+const spends = c.Redeemers.new();
+for (const i of [0,1]) spends.add(c.Redeemer.new(c.RedeemerTag.new_spend(), n(i),
+  c.PlutusData.from_hex(i ? 'd8799f02ff' : 'd8799f01ff'), c.ExUnits.new(n(5000),n(7000))));
+const scriptHash = c.hash_script_data(spends,models).to_hex();
+save('scripts.json', {hash:scriptHash, redeemers:spends.to_hex(), flow:collateralCase('flow'),assets:collateralCase('assets'),zero:collateralCase('zero'),short});
 const { pins } = require('../Fees/execution.json');
 save('execution.json', {
   version, wasmSha256: sha(fs.readFileSync(path.join(pkg, 'cardano_serialization_lib_bg.wasm'))),
   pins,
   sourceSha256: {
+    'packages/mesh-transaction/src/tx-builder/builder.ts': '92dfdd7e52389df3487ffeab6162de10f03e56b8c3759559e4eb7ee74d6b702b',
+    'packages/mesh-transaction/test/tx-builder/builder.test.ts': '245e077b783bfc2039be661def6442f364fd7319784b5cd7c06f07e4a3dcd4c5',
+    'packages/mesh-transaction/test/tx-builder/selection.test.ts': '8294af4021539907143ebd119386b3cb01e565c148c50089f6648f32721025c4',
+    'packages/mesh-transaction/test/test-util.ts': '787f37126c77c6355b739b7ea24168059167c4c994579e86536cb3daa9fe3b31',
+    'packages/mesh-transaction/src/tx-builder/balance.ts': 'eb7fddcbe984f252da4ed8d675f7374a3e4fd74cbff6d5b209afb400451afdda',
     'packages/mesh-transaction/test/tx-builder/parts/certificates.test.ts': '494db140cb5f0430d9203f8c0bc0a0105118c43f50c4e0cda1c9097f5ee396c5',
     'rust/src/tests/fakes.rs': 'd5b4af768d2f4ec49c88fc93c5bda02bd7dc934793785ec64e98c446ae955e94',
     'rust/src/tests/builders/tx_builder.rs': 'a752993036e0067cacb05f77542c604caa1baed8d3e423c70278da25e67d906e',
     'rust/src/builders/tx_builder.rs': 'd5cd21a15b59b055e936ecefd780ff52fe84f523f074ae4f483d630195a67533'
   },
-  sha256: Object.fromEntries(['regenerate.cjs', 'vectors.json', 'selection.json', 'deposits.json', '../Fees/vectors.json', '../Certificates/execution.json', '../Fees/blockfrost.json', '../Signing/vectors.json']
+  sha256: Object.fromEntries(['regenerate.cjs', 'scripts.json', 'vectors.json', 'selection.json', 'deposits.json', '../Fees/vectors.json', '../Certificates/execution.json', '../Fees/blockfrost.json', '../Signing/vectors.json']
     .map(file => [file, sha(fs.readFileSync(file))]))
 });

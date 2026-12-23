@@ -27,18 +27,24 @@ namespace CardanoSharp.Wallet.Models.Ledger
             Target = deposits;
             this.resolved = resolved;
             builder = draft.ToBuilder();
-            var reserved = new HashSet<TransactionInput>(draft.Inputs.Select(i => i.Value));
-            foreach (var input in draft.Collateral ?? Array.Empty<KeepRaw<TransactionInput>>())
-                reserved.Add(input.Value);
-            foreach (var input in draft.ReferenceInputs ?? Array.Empty<KeepRaw<TransactionInput>>())
-                reserved.Add(input.Value);
-            remaining = wallet.Where(u => !reserved.Contains(u.Input)).ToList();
+            remaining = wallet.ToList();
             foreach (var input in draft.Inputs)
             {
                 if (!resolved.TryGetValue(input.Value, out var output))
                     throw new ArgumentException($"Missing resolved output {input.Value.TransactionId}#{input.Value.Index}.", nameof(resolved));
                 Credit(output.Amount);
             }
+            if (draft.Withdrawals != null)
+                foreach (var amount in draft.Withdrawals.Values) Coin = checked(Coin + amount);
+            if (draft.Mint != null)
+                foreach (var policy in draft.Mint.Entries)
+                foreach (var asset in policy.Value.Entries)
+                {
+                    var totals = asset.Value > 0 ? held : required;
+                    var key = (policy.Key, asset.Key);
+                    totals.TryGetValue(key, out var prior);
+                    totals[key] = checked(prior + (ulong)Math.Abs((decimal)asset.Value));
+                }
             foreach (var output in draft.Outputs)
             {
                 Target = checked(Target + output.Value.Coin);
@@ -50,6 +56,18 @@ namespace CardanoSharp.Wallet.Models.Ledger
                 RandomSelect(draft, strategy == CoinSelectionStrategyCIP2.RandomImprove);
             else
                 SelectAssets();
+        }
+
+        internal static Value Sum(IEnumerable<Value> values)
+        {
+            var assets = new Dictionary<(Bytes Policy, Bytes Name), ulong>();
+            ulong coin = 0;
+            foreach (var value in values)
+            {
+                coin = checked(coin + value.Coin);
+                AddAssets(assets, value);
+            }
+            return new Value(coin, Bundle(assets));
         }
 
         private static void AddAssets(Dictionary<(Bytes, Bytes), ulong> totals, Value amount)
@@ -90,15 +108,21 @@ namespace CardanoSharp.Wallet.Models.Ledger
             foreach (var asset in OrderedTargets())
             {
                 held.TryGetValue(asset.Key, out var initial);
-                SelectBy(v => AssetQuantity(v, asset.Key), initial, false);
+                SelectBy(v => AssetQuantity(v, asset.Key), initial, false, asset.Value);
             }
             SelectBy(v => v.Coin, Coin, improve);
 
-            void SelectBy(Func<Value, ulong> quantity, ulong available, bool optimize)
+            void SelectBy(Func<Value, ulong> quantity, ulong available, bool optimize, ulong? assetTarget = null)
             {
                 var candidates = remaining.Where(u => quantity(u.Output.Amount) > 0).ToList();
                 var groups = new List<(ulong Needed, List<Utxo> Inputs)>();
-                foreach (var needed in draft.Outputs.Select(o => quantity(o.Value.Amount)).OrderByDescending(n => n))
+                var targets = draft.Outputs.Select(o => quantity(o.Value.Amount)).ToList();
+                if (assetTarget.HasValue)
+                {
+                    var burn = assetTarget.Value - targets.Aggregate(0UL, (sum, n) => checked(sum + n));
+                    if (burn != 0) targets.Add(burn);
+                }
+                foreach (var needed in targets.OrderByDescending(n => n))
                 {
                     var selected = new List<Utxo>();
                     while (available < needed)
@@ -171,6 +195,11 @@ namespace CardanoSharp.Wallet.Models.Ledger
         {
             var change = new Dictionary<(Bytes Policy, Bytes Name), ulong>(held);
             foreach (var asset in required) change[asset.Key] -= asset.Value;
+            return Bundle(change);
+        }
+
+        private static MultiAsset? Bundle(Dictionary<(Bytes Policy, Bytes Name), ulong> change)
+        {
             var policies = change.Where(x => x.Value > 0).GroupBy(x => x.Key.Policy)
                 .ToDictionary(g => g.Key, g => new Assets(g.ToDictionary(x => x.Key.Name, x => x.Value)));
             return policies.Count == 0 ? null : new MultiAsset(policies);
