@@ -13,11 +13,11 @@ public partial class CompletionTests
         [Repeat(policy, 28)] = new(new Dictionary<Bytes, ulong> { [default] = 1 })
     });
 
-    private static ProtocolParameters BoundaryParameters(ulong perByte = 0)
+    private static ProtocolParameters BoundaryParameters(ulong perByte = 0, uint maxValueSize = 38)
     {
         var p = Parameters;
         return new ProtocolParameters(p.Version, p.Fees with { PerByte = perByte, Fixed = 1 },
-            p.CostModels, 1, 8000, 38, p.MaxTxExUnits, 150, 3, 1, 1, 1, 1);
+            p.CostModels, 1, 8000, maxValueSize, p.MaxTxExUnits, 150, 3, 1, 1, 1, 1);
     }
 
     [Theory]
@@ -98,5 +98,92 @@ public partial class CompletionTests
             Assert.Equal(dest, output.Value.Address);
             output.ValidateOutput(1, 38, 8000);
         });
+    }
+
+    [Theory]
+    [InlineData(2, 250, false)]
+    [InlineData(2, 250, true)]
+    [InlineData(2, 255, false)]
+    [InlineData(3, 250, true)]
+    public void SplitSharesSurplusBeforeSelectingMoreInputs(int count, int coin, bool spare)
+    {
+        var dest = Repeat(0x60, 29);
+        var funding = new TransactionInput(Repeat(9, 32), 0);
+        var tokens = Enumerable.Range(1, count).Select(i => new Utxo(
+            new TransactionInput(Repeat((byte)i, 32), 0),
+            new TransactionOutput(dest, new Value((ulong)coin, Token((byte)i))))).ToArray();
+        var wallet = new[] { new Utxo(new TransactionInput(Repeat(10, 32), 0), new TransactionOutput(Change, 1000)) };
+        var ctx = new CompletionContext(BoundaryParameters(maxValueSize: 37),
+            tokens.Append(new Utxo(funding, new TransactionOutput(Change, 301))), spare ? wallet : null);
+        TransactionBuilder Make()
+        {
+            var builder = Payment().SetChangeAddress(dest).AddOutput(new TransactionOutput(Change, 300));
+            foreach (var token in tokens.Skip(1)) builder.AddInput(token.Input);
+            return builder.AddInput(funding);
+        }
+        var control = Make();
+        foreach (var token in tokens) control.AddOutput(token.Output);
+        Assert.Equal(1UL, control.Complete(ctx).Body.Value.Fee);
+
+        var body = Make().Complete(ctx).Body.Value;
+        Assert.Equal(count + 1, body.Inputs.Count);
+        Assert.Equal(1UL, body.Fee);
+        var change = body.Outputs.Skip(1).ToArray();
+        Assert.Equal(tokens.Select(t => t.Output.Amount.MultiAsset), change.Select(o => o.Value.Amount.MultiAsset));
+        Assert.Equal((ulong)(coin * count), change.Aggregate(0UL, (sum, o) => sum + o.Value.Coin));
+        Assert.All(change, output =>
+        {
+            Assert.Equal(dest, output.Value.Address);
+            output.ValidateOutput(1, 37, 8000);
+        });
+    }
+
+    [Fact]
+    public void SplitCannotReturnMoreThanTheCombinedCapacityAtAnExactFee()
+    {
+        var dest = Repeat(0x60, 29);
+        var second = new TransactionInput(Repeat(2, 32), 0);
+        var third = new TransactionInput(Repeat(3, 32), 0);
+        var ctx = new CompletionContext(BoundaryParameters(maxValueSize: 37), new[]
+        {
+            new Utxo(Input, new TransactionOutput(dest, new Value(255, Token(1)))),
+            new Utxo(second, new TransactionOutput(dest, new Value(255, Token(2)))),
+            new Utxo(third, new TransactionOutput(Change, 302))
+        });
+        var builder = Payment().AddInput(second).AddInput(third).SetChangeAddress(dest)
+            .AddOutput(new TransactionOutput(Change, 300));
+        Assert.Throws<System.InvalidOperationException>(() => builder.SetFee(1).Complete(ctx));
+        var body = builder.SetFee(2).Complete(ctx).Body.Value;
+        Assert.Equal(2UL, body.Fee);
+        Assert.Equal(3, body.Outputs.Count);
+        Assert.All(body.Outputs.Skip(1), output => Assert.Equal(255UL, output.Value.Coin));
+    }
+
+    [Fact]
+    public void RedistributedChangeUsesTheSignedSizeFee()
+    {
+        var dest = Repeat(0x60, 29);
+        var second = new TransactionInput(Repeat(2, 32), 0);
+        var third = new TransactionInput(Repeat(3, 32), 0);
+        var a = new TransactionOutput(dest, new Value(250, Token(1)));
+        var b = new TransactionOutput(dest, new Value(250, Token(2)));
+        var p = BoundaryParameters(perByte: 1, maxValueSize: 37);
+        CompletionContext Funds(ulong fee) => new(p, new[]
+        {
+            new Utxo(Input, a), new Utxo(second, b), new Utxo(third, new TransactionOutput(dest, 300 + fee))
+        });
+        TransactionBuilder Make() => Payment().AddInput(second).AddInput(third).SetChangeAddress(dest)
+            .AddOutput(new TransactionOutput(Change, 300));
+        var key = CardanoSharp.Wallet.Models.Keys.PrivateKey.FromHex((string)Data["signingKey"]);
+        var control = Make().SetFee(1000).AddOutput(a).AddOutput(b).Complete(Funds(1000)).Sign(key);
+        var expected = control.MinimumFee(p.Fees, Funds(1000).Resolved);
+        var ctx = Funds(expected);
+        var signed = Make().Complete(ctx).Sign(key);
+        var body = signed.Body.Value;
+        Assert.Equal(expected, body.Fee);
+        Assert.Equal(signed.MinimumFee(p.Fees, ctx.Resolved), body.Fee);
+        Assert.Equal(3, body.Outputs.Count);
+        Assert.Equal(500UL, body.Outputs[1].Value.Coin + body.Outputs[2].Value.Coin);
+        Assert.All(body.Outputs, output => output.ValidateOutput(1, 37, 8000));
     }
 }

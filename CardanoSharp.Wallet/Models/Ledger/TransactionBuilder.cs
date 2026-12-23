@@ -179,7 +179,7 @@ namespace CardanoSharp.Wallet.Models.Ledger
             TransactionBody draft, KeepRaw<TransactionWitnessSet> witnesses, ulong available,
             IReadOnlyList<MultiAsset> bundles, ulong fee, bool pure, bool useReserve)
         {
-            var body = draft.ToBuilder();
+            var parts = new List<TransactionOutput>();
             for (var i = 0; i < bundles.Count - (pure ? 0 : 1); i++)
             {
                 var part = ChangeOutput(0, bundles[i]).WithMinCoin(p.CoinsPerUtxoByte);
@@ -193,31 +193,32 @@ namespace CardanoSharp.Wallet.Models.Ledger
                         part = ChangeOutput(reserve, bundles[i]);
                 }
                 if (part.Coin > available) return null;
-                part.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
-                body.Outputs.Add(part.ToRaw());
+                parts.Add(part);
                 available -= part.Coin;
             }
             var last = pure ? null : bundles.LastOrDefault();
-            var minimumChange = ChangeOutput(0, last).WithMinCoin(p.CoinsPerUtxoByte).Coin;
+            parts.Add(ChangeOutput(0, last).WithMinCoin(p.CoinsPerUtxoByte));
+            var minimumChange = parts[parts.Count - 1].Coin;
             while (fee <= available && available - fee >= minimumChange && (last != null || available > fee))
             {
-                var coin = available - fee;
-                var output = ChangeOutput(coin, last);
+                var body = draft.ToBuilder();
                 body.Fee = fee;
-                body.Outputs.Add(output.ToRaw());
+                var surplus = available - fee - minimumChange;
+                var (unallocated, nextWidth) = AddChange(body, parts, surplus, p.MaxValueSize);
                 var sized = new Transaction(body.Build(), witnesses);
                 var minimum = sized.MinimumFee(p.Fees, resolved);
                 if (fee >= minimum)
                 {
-                    if (last != null && !Fits(coin, last, p.MaxValueSize)) return null;
-                    if (pure && ((preferPure && coin == minimumChange) || sized.FeeSize() > p.MaxTxSize)) return null;
-                    output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
+                    if (unallocated != 0) return null;
+                    if (pure && ((preferPure && surplus == 0) || sized.FeeSize() > p.MaxTxSize)) return null;
+                    foreach (var output in body.Outputs.Skip(draft.Outputs.Count))
+                        output.ValidateOutput(p.CoinsPerUtxoByte, p.MaxValueSize, p.MaxTxSize);
                     return Unsigned(sized, p);
                 }
-                if (coin == 0 || (pure && exact.HasValue)) return null;
+                if (exact.HasValue && (pure || (useReserve && parts.Count > 1))) return null;
                 if (exact.HasValue) throw new InvalidOperationException("Fee is below the minimum.");
-                body.Outputs.RemoveAt(body.Outputs.Count - 1);
-                fee = Math.Min(minimum, available - LargestCoinWithShorterEncoding(coin));
+                if (nextWidth == 0) break;
+                fee = Math.Min(minimum, fee + nextWidth);
             }
 
             if (pure || last != null) return null;
@@ -226,6 +227,37 @@ namespace CardanoSharp.Wallet.Models.Ledger
             if (available < required || (exact.HasValue && available != exact) ||
                 (preserveDust && available > (exact ?? required))) return null;
             return Unsigned(withoutChange, p);
+        }
+
+        private (ulong Unallocated, ulong NextWidth) AddChange(TransactionBodyBuilder body,
+            IReadOnlyList<TransactionOutput> parts, ulong surplus, uint maxValueSize)
+        {
+            var changeOutputs = new TransactionOutput[parts.Count];
+            ulong untilShorter = 0;
+            // Fill the last output first, carrying only what exceeds its CBOR width into earlier bundles.
+            for (var i = parts.Count - 1; i >= 0; i--)
+            {
+                var part = parts[i];
+                var assets = part.Amount.NonEmptyMultiAsset;
+                var desired = checked(part.Coin + surplus);
+                var coin = assets == null ? desired : MaxFittingCoin(desired, assets, maxValueSize);
+                changeOutputs[i] = coin == part.Coin ? part : ChangeOutput(coin, assets);
+                surplus = desired - coin;
+                if (coin > part.Coin)
+                    untilShorter = coin - Math.Max(part.Coin, LargestCoinWithShorterEncoding(coin));
+            }
+            foreach (var output in changeOutputs) body.Outputs.Add(output.ToRaw());
+            return (surplus, surplus + untilShorter);
+        }
+
+        private static ulong MaxFittingCoin(ulong coin, MultiAsset assets, uint limit)
+        {
+            while (!Fits(coin, assets, limit))
+            {
+                if (coin == 0) throw new InvalidOperationException("Asset exceeds maximum change value size.");
+                coin = LargestCoinWithShorterEncoding(coin);
+            }
+            return coin;
         }
 
         private static bool Fits(ulong coin, MultiAsset assets, uint limit)
