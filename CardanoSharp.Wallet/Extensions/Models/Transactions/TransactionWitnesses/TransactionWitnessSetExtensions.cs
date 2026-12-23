@@ -1,3 +1,5 @@
+using CardanoSharp.Wallet.Cbor;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 ﻿using CardanoSharp.Wallet.Models.Transactions;
 using PeterO.Cbor2;
 using System;
@@ -183,10 +185,12 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions.TransactionWitnesse
             return transactionWitnessSet.GetCBOR(transactionBody, auxiliaryData).EncodeToBytes();
         }
 
-        public static TransactionWitnessSet DeserializeTransactionWitnessSet(this byte[] bytes)
-        {
-            return CBORObject.DecodeFromBytes(bytes).GetTransactionWitnessSet();
-        }
+        [System.Obsolete("Use Models.Ledger.TransactionWitnessSet.FromBytes(bytes).")]
+        public static KeepRaw<Ledger.TransactionWitnessSet> DeserializeTransactionWitnessSet(this byte[] bytes) =>
+            Ledger.TransactionWitnessSet.FromBytes(bytes);
+
+        [System.Obsolete("Use ToBytes() on the imported value.")]
+        public static byte[] Serialize(this KeepRaw<Ledger.TransactionWitnessSet> value) => value.ToBytes();
 
         public static void RemoveMocks(this TransactionWitnessSet transactionWitnessSet)
         {

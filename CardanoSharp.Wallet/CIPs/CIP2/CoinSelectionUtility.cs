@@ -1,26 +1,21 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using CardanoSharp.Wallet.CIPs.CIP2.ChangeCreationStrategies;
-using CardanoSharp.Wallet.CIPs.CIP2.Models;
-using CardanoSharp.Wallet.Models;
+using System;
 using CardanoSharp.Wallet.TransactionBuilding;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 
 namespace CardanoSharp.Wallet.CIPs.CIP2
 {
     public static class CoinSelectionUtility
     {
-        public static CoinSelection UseLargestFirst(this TransactionBodyBuilder tbb, List<Utxo> utxos, string changeAddress, ITokenBundleBuilder mint = null, int limit = 20, ulong feeBuffer = 0)
-        {
-            var cs = new CoinSelectionService(new LargestFirstStrategy(), new BasicChangeSelectionStrategy());
-            var tb = tbb.Build();
-            return cs.GetCoinSelection(tb.TransactionOutputs.ToList(), utxos, changeAddress, mint, limit, feeBuffer);
-        }
+        [Obsolete("Use SetCoinSelectionStrategy(LargestFirstMultiAsset) and Complete(ctx).")]
+        public static Ledger.Transaction UseLargestFirst(this ITransactionBodyBuilder body,
+            Ledger.CompletionContext context, byte[] changeAddress) =>
+            TransactionBuilder.Create.SetBody(body).SetChangeAddress(changeAddress)
+                .SetCoinSelectionStrategy(Ledger.CoinSelectionStrategyCIP2.LargestFirstMultiAsset).Complete(context);
 
-        public static CoinSelection UseRandomImprove(this TransactionBodyBuilder tbb, List<Utxo> utxos, string changeAddress, ITokenBundleBuilder mint = null, int limit = 20, ulong feeBuffer = 0)
-        {
-            var cs = new CoinSelectionService(new RandomImproveStrategy(), new BasicChangeSelectionStrategy());
-            var tb = tbb.Build();
-            return cs.GetCoinSelection(tb.TransactionOutputs.ToList(), utxos, changeAddress, mint, limit, feeBuffer);
-        }
+        [Obsolete("Use SetCoinSelectionStrategy(RandomImproveMultiAsset) and Complete(ctx).")]
+        public static Ledger.Transaction UseRandomImprove(this ITransactionBodyBuilder body,
+            Ledger.CompletionContext context, byte[] changeAddress) =>
+            TransactionBuilder.Create.SetBody(body).SetChangeAddress(changeAddress)
+                .SetCoinSelectionStrategy(Ledger.CoinSelectionStrategyCIP2.RandomImproveMultiAsset).Complete(context);
     }
 }

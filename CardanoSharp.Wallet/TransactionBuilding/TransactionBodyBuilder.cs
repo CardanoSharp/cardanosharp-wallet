@@ -1,17 +1,14 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using CardanoSharp.Wallet.Enums;
-using CardanoSharp.Wallet.Extensions;
-using CardanoSharp.Wallet.Extensions.Models;
-using CardanoSharp.Wallet.Extensions.Models.Transactions;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 using CardanoSharp.Wallet.Models.Addresses;
 using CardanoSharp.Wallet.Models.Transactions;
 using CardanoSharp.Wallet.Models.Transactions.TransactionWitness.PlutusScripts;
-using CardanoSharp.Wallet.Utilities;
 
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TransactionBody or TransactionBuilder.Complete(ctx).")]
     public interface ITransactionBodyBuilder: IABuilder<TransactionBody>
     {
         ITransactionBodyBuilder AddInput(TransactionInput transactionInput);
@@ -32,7 +29,9 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionBodyBuilder SetMetadataHash(IAuxiliaryDataBuilder auxiliaryDataBuilder);
         ITransactionBodyBuilder SetMint(ITokenBundleBuilder token);
         ITransactionBodyBuilder SetScriptDataHash(byte[] scriptDataHash);
+        [System.Obsolete("Use Complete(ctx) or supply the explicit hash bytes.")]
         ITransactionBodyBuilder SetScriptDataHash(List<Redeemer> redeemers, List<IPlutusData> datums);
+        [System.Obsolete("Use Complete(ctx) or supply the explicit hash bytes.")]
         ITransactionBodyBuilder SetScriptDataHash(List<Redeemer> redeemers, List<IPlutusData> datums, byte[] languageViews);
         ITransactionBodyBuilder AddCollateralInput(TransactionInput transactionInput);
         ITransactionBodyBuilder AddCollateralInput(byte[] transactionId, uint transactionIndex);
@@ -46,9 +45,13 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionBodyBuilder AddReferenceInput(TransactionInput transactionInput);
         ITransactionBodyBuilder AddReferenceInput(byte[] transactionId, uint transactionIndex);
         ITransactionBodyBuilder AddReferenceInput(string transactionIdStr, uint transactionIndex);
+        [System.Obsolete("Supply a CompletionContext and change address to Complete(ctx).")]
         ITransactionBodyBuilder RemoveFeeFromChange(ulong? fee = null);
+        [System.Obsolete("Use Models.Ledger.TransactionBuilder.Complete(ctx).")]
+        Ledger.Transaction RemoveFeeFromChange(Ledger.CompletionContext context, byte[] changeAddress);
     }
 
+    [System.Obsolete("Use Models.Ledger.TransactionBody or TransactionBuilder.Complete(ctx).")]
     public class TransactionBodyBuilder : ABuilder<TransactionBody>, ITransactionBodyBuilder
     {
         private TransactionBodyBuilder()
@@ -95,7 +98,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
 
         public ITransactionBodyBuilder AddInput(string transactionIdStr, uint transactionIndex)
         {
-            byte[] transactionId = transactionIdStr.HexToByteArray();
+            byte[] transactionId = Encoding.StrictEncoding.ParseHex(transactionIdStr, "Transaction ID");
             _model.TransactionInputs.Add(new TransactionInput()
             {
                 TransactionId = transactionId,
@@ -168,8 +171,10 @@ namespace CardanoSharp.Wallet.TransactionBuilding
             return this;
         }
 
-        public ITransactionBodyBuilder SetMetadataHash(IAuxiliaryDataBuilder auxiliaryDataBuilder) {
-            _model.MetadataHash = HashUtility.Blake2b256(auxiliaryDataBuilder.Build().GetCBOR().EncodeToBytes()).ToStringHex();
+        public ITransactionBodyBuilder SetMetadataHash(IAuxiliaryDataBuilder auxiliaryDataBuilder)
+        {
+            var metadata = TransactionAssembly.Metadata(auxiliaryDataBuilder.Build());
+            _model.MetadataHash = Ledger.AuxiliaryDataBytes.GetHash(metadata.ToRaw()).ToString();
             return this;
         }
 
@@ -185,15 +190,16 @@ namespace CardanoSharp.Wallet.TransactionBuilding
             return this;
         }
 
+        [System.Obsolete("Use Complete(ctx) or supply the explicit hash bytes.")]
         public ITransactionBodyBuilder SetScriptDataHash(List<Redeemer> redeemers, List<IPlutusData> datums) 
         {
-            return SetScriptDataHash(redeemers, datums, CostModelUtility.PlutusV2CostModel.Serialize());
+            throw new System.InvalidOperationException("Script data hashing requires a CompletionContext. Use Complete(ctx) or set explicit hash bytes.");
         }
 
+        [System.Obsolete("Use Complete(ctx) or supply the explicit hash bytes.")]
         public ITransactionBodyBuilder SetScriptDataHash(List<Redeemer> redeemers, List<IPlutusData> datums, byte[] languageViews) 
         {
-            _model.ScriptDataHash = ScriptUtility.GenerateScriptDataHash(redeemers, datums, languageViews);
-            return this;
+            throw new System.InvalidOperationException("Use Complete(ctx) with resolved scripts or set explicit hash bytes.");
         }
 
         public ITransactionBodyBuilder AddCollateralInput(TransactionInput transactionInput)
@@ -229,7 +235,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
                 _model.Collateral = new List<TransactionInput>();
             }
 
-            byte[] transactionId = transactionIdStr.HexToByteArray();
+            byte[] transactionId = Encoding.StrictEncoding.ParseHex(transactionIdStr, "Transaction ID");
             _model.Collateral.Add(new TransactionInput()
             {
                 TransactionId = transactionId,
@@ -322,7 +328,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
                 _model.ReferenceInputs = new List<TransactionInput>();
             }
 
-            byte[] transactionId = transactionIdStr.HexToByteArray();
+            byte[] transactionId = Encoding.StrictEncoding.ParseHex(transactionIdStr, "Transaction ID");
             _model.ReferenceInputs.Add(new TransactionInput()
             {
                 TransactionId = transactionId,
@@ -332,47 +338,12 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         }
 
         // Helper Functions
-        public ITransactionBodyBuilder RemoveFeeFromChange(ulong? fee = null)
-        {
-            if (fee is null)
-                fee = _model.Fee;
-            
-            //get count of change outputs to deduct fee from evenly
-            //note we are selecting only ones that dont have assets
-            //  this is to respect minimum ada required for token bundles
-            IEnumerable<TransactionOutput> changeOutputs;
-            if(_model.TransactionOutputs
-               .Any(x => x.OutputPurpose == OutputPurpose.Change
-                           && (x.Value.MultiAsset is null 
-                               || (x.Value.MultiAsset is not null 
-                                   && !x.Value.MultiAsset.Any()))))
-            {
-                changeOutputs = _model.TransactionOutputs
-                    .Where(x => x.OutputPurpose == OutputPurpose.Change
-                                && (x.Value.MultiAsset is null
-                                    || (x.Value.MultiAsset is not null
-                                        && !x.Value.MultiAsset.Any())));
-            }
-            else
-            {
-                changeOutputs = _model.TransactionOutputs
-                    .Where(x => x.OutputPurpose == OutputPurpose.Change);
-            }
-            
-            ulong feePerChangeOutput = fee.Value / (ulong)changeOutputs.Count();
-            ulong feeRemaining = fee.Value % (ulong)changeOutputs.Count();
-            bool needToApplyRemaining = true;
-            foreach (var o in changeOutputs)
-            {
-                if (needToApplyRemaining)
-                {
-                    o.Value.Coin = o.Value.Coin - feePerChangeOutput - feeRemaining;
-                    needToApplyRemaining = false;
-                }else 
-                    o.Value.Coin = o.Value.Coin - feePerChangeOutput;
-            }
+        [System.Obsolete("Supply a CompletionContext and change address to Complete(ctx).")]
+        public ITransactionBodyBuilder RemoveFeeFromChange(ulong? fee = null) =>
+            throw new System.InvalidOperationException("Fee and change require a CompletionContext and change address.");
 
-            return this;
-        }
+        [System.Obsolete("Use Models.Ledger.TransactionBuilder.Complete(ctx).")]
+        public Ledger.Transaction RemoveFeeFromChange(Ledger.CompletionContext context, byte[] changeAddress) =>
+            TransactionBuilder.Create.SetBody(this).SetChangeAddress(changeAddress).Complete(context);
     }
 }

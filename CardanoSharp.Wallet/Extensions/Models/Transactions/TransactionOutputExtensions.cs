@@ -1,3 +1,5 @@
+using CardanoSharp.Wallet.Cbor;
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 ﻿using System;
 using System.Collections.Generic;
 using CardanoSharp.Wallet.Models.Addresses;
@@ -153,10 +155,12 @@ namespace CardanoSharp.Wallet.Extensions.Models.Transactions
             return transactionOutput.GetCBOR().EncodeToBytes();
         }
 
-        public static TransactionOutput DeserializeTransactionOutput(this byte[] bytes)
-        {
-            return CBORObject.DecodeFromBytes(bytes).GetTransactionOutput();
-        }
+        [System.Obsolete("Use Models.Ledger.TransactionOutput.FromBytes(bytes).")]
+        public static KeepRaw<Ledger.TransactionOutput> DeserializeTransactionOutput(this byte[] bytes) =>
+            Ledger.TransactionOutput.FromBytes(bytes);
+
+        [System.Obsolete("Use ToBytes() on the imported value.")]
+        public static byte[] Serialize(this KeepRaw<Ledger.TransactionOutput> value) => value.ToBytes();
 
         public static ulong CalculateMinUtxoLovelace(
             this TransactionOutput output,

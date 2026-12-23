@@ -1,8 +1,7 @@
+using Ledger = CardanoSharp.Wallet.Models.Ledger;
 using System;
-using CardanoSharp.Wallet.Common;
 using CardanoSharp.Wallet.Models.Transactions.TransactionWitness;
 using CardanoSharp.Wallet.Models.Transactions.TransactionWitness.PlutusScripts;
-using CardanoSharp.Wallet.Utilities;
 using PeterO.Cbor2;
 
 namespace CardanoSharp.Wallet.Extensions.Models
@@ -10,16 +9,9 @@ namespace CardanoSharp.Wallet.Extensions.Models
     public static class PlutusV2ScriptExtension
     {
         //https://cardano.stackexchange.com/questions/4573/how-to-generate-the-address-of-a-plutus-script-using-cardano-serialization-lib/8820#8820
-        public static byte[] GetPolicyId(this PlutusV2Script plutusV2Script)
-        {
-            // var unwrappedScript = CBORObject.DecodeFromBytes(plutusV2Script.script);
-            // var decodedScript = ((string)unwrappedScript.DecodeValueByCborType()).HexToByteArray();
-
-            BigEndianBuffer buffer = new BigEndianBuffer();
-            buffer.Write(new byte[] { 0x02 });
-            buffer.Write(plutusV2Script.script);
-            return HashUtility.Blake2b224(buffer.ToArray());
-        }
+        [Obsolete("Use the typed script's Hash().")]
+        public static byte[] GetPolicyId(this PlutusV2Script plutusV2Script) =>
+            Ledger.PlutusScript.FromRawBytes(Ledger.Language.PlutusV2, plutusV2Script.script).Hash().ToArray();
 
         public static CBORObject GetCBOR(this PlutusV2Script plutusV2Script)
         {

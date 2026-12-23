@@ -16,10 +16,10 @@ public class OptionalTtlRegressionTests
         var bytes = WithoutTtl.HexToByteArray();
         var transaction = bytes.DeserializeTransaction();
 
-        Assert.Null(transaction.TransactionBody.Ttl);
-        Assert.Equal(170000UL, transaction.TransactionBody.Fee);
-        Assert.Single(transaction.TransactionBody.TransactionInputs);
-        Assert.Equal(2000000UL, Assert.Single(transaction.TransactionBody.TransactionOutputs).Value.Coin);
+        Assert.Null(transaction.Value.Body.Value.Ttl);
+        Assert.Equal(170000UL, transaction.Value.Body.Value.Fee);
+        Assert.Single(transaction.Value.Body.Value.Inputs);
+        Assert.Equal(2000000UL, Assert.Single(transaction.Value.Body.Value.Outputs).Value.Coin);
         Assert.Equal(bytes, transaction.Serialize());
     }
 
@@ -34,8 +34,8 @@ public class OptionalTtlRegressionTests
 
         var transaction = cbor.EncodeToBytes().DeserializeTransaction();
 
-        Assert.Equal(expected, transaction.TransactionBody.Ttl);
-        Assert.Equal(expected, transaction.Serialize().DeserializeTransaction().TransactionBody.Ttl);
+        Assert.Equal(expected, transaction.Value.Body.Value.Ttl);
+        Assert.Equal(expected, transaction.Serialize().DeserializeTransaction().Value.Body.Value.Ttl);
     }
 
     [Theory]
@@ -46,8 +46,6 @@ public class OptionalTtlRegressionTests
         var cbor = CBORObject.DecodeFromBytes(WithoutTtl.HexToByteArray());
         cbor[0].Add(3, CBORObject.DecodeFromBytes(encodedTtl.HexToByteArray()));
 
-        var error = Assert.Throws<ArgumentException>(() => cbor.EncodeToBytes().DeserializeTransaction());
-
-        Assert.Contains("TTL", error.Message);
+        Assert.Throws<FormatException>(() => cbor.EncodeToBytes().DeserializeTransaction());
     }
 }

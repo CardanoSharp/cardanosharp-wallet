@@ -5,6 +5,7 @@ using CardanoSharp.Wallet.Models.Transactions.TransactionWitness;
 using CardanoSharp.Wallet.Extensions;
 using CardanoSharp.Wallet.Extensions.Models.Transactions;
 using Xunit;
+using CardanoSharp.Wallet.Extensions.Models.Transactions.TransactionWitnesses;
 
 namespace CardanoSharp.Wallet.Test;
 
@@ -16,27 +17,28 @@ public class FeeWitnessRegressionTests
     [InlineData(0, 159253u)]
     [InlineData(1, 163785u)]
     [InlineData(2, 168229u)]
-    public void CalculateAndSetFee_WithoutWitnessSetCountsMocksAndRestoresAbsence(int mockCount, uint expectedFee)
+    public void LegacyFeeEstimateCountsExplicitMocks(int mockCount, uint expectedFee)
     {
-        var transaction = UnsignedTransaction.HexToByteArray().DeserializeTransaction();
+        var transaction = PeterO.Cbor2.CBORObject.DecodeFromBytes(UnsignedTransaction.HexToByteArray()).GetTransaction();
         Assert.Null(transaction.TransactionWitnessSet);
 
-        var fee = transaction.CalculateAndSetFee(a: 44, b: 155381, numberOfVKeyWitnessesToMock: mockCount);
-
-        Assert.Equal(expectedFee, fee);
-        Assert.Equal((ulong)expectedFee, transaction.TransactionBody.Fee);
-        Assert.Null(transaction.TransactionWitnessSet);
+        transaction.TransactionWitnessSet = new TransactionWitnessSet();
+        transaction.TransactionWitnessSet.VKeyWitnesses.CreateMocks(mockCount);
+        Assert.Equal(expectedFee, transaction.CalculateFee(a: 44, b: 155381));
+        transaction.TransactionWitnessSet.RemoveMocks();
+        Assert.Empty(transaction.TransactionWitnessSet.VKeyWitnesses);
     }
 
     [Fact]
-    public void CalculateAndSetFee_PreservesExistingListWitnessesAndRemovesOnlyMocks()
+    public void CalculateAndSetFee_RejectsLegacyEstimateBeforeChangingWitnesses()
     {
-        var transaction = UnsignedTransaction.HexToByteArray().DeserializeTransaction();
+        var transaction = PeterO.Cbor2.CBORObject.DecodeFromBytes(UnsignedTransaction.HexToByteArray()).GetTransaction();
         var witness = new VKeyWitness { VKey = new PublicKey(new byte[32], null), Signature = new byte[64] };
         var witnesses = new TransactionWitnessSet { VKeyWitnesses = new List<VKeyWitness> { witness } };
         transaction.TransactionWitnessSet = witnesses;
 
-        transaction.CalculateAndSetFee(a: 44, b: 155381, numberOfVKeyWitnessesToMock: 2);
+        Assert.Throws<System.InvalidOperationException>(() =>
+            transaction.CalculateAndSetFee(a: 44, b: 155381, numberOfVKeyWitnessesToMock: 2));
 
         Assert.Same(witnesses, transaction.TransactionWitnessSet);
         Assert.Same(witness, Assert.Single(witnesses.VKeyWitnesses));
@@ -50,7 +52,7 @@ public class FeeWitnessRegressionTests
         var witnesses = hasWitnessSet ? new TransactionWitnessSet() : null;
         var transaction = new Transaction { TransactionWitnessSet = witnesses };
 
-        Assert.Throws<System.NullReferenceException>(() =>
+        Assert.Throws<System.InvalidOperationException>(() =>
             transaction.CalculateAndSetFee(numberOfVKeyWitnessesToMock: 2));
 
         Assert.Same(witnesses, transaction.TransactionWitnessSet);

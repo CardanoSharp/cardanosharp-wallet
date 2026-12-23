@@ -1,6 +1,4 @@
-﻿using CardanoSharp.Wallet.Common;
-using CardanoSharp.Wallet.Models.Transactions.TransactionWitness.NativeScripts;
-using CardanoSharp.Wallet.Utilities;
+﻿using CardanoSharp.Wallet.Models.Transactions.TransactionWitness.NativeScripts;
 using PeterO.Cbor2;
 using System;
 
@@ -8,13 +6,9 @@ namespace CardanoSharp.Wallet.Extensions.Models
 {
     public static class ScriptAllExtension
     {
-        public static byte[] GetPolicyId(this ScriptAll scriptAll)
-        {
-            BigEndianBuffer buffer = new BigEndianBuffer();
-            buffer.Write(new byte[] { 0x00 });
-            buffer.Write(scriptAll.GetCBOR().EncodeToBytes());
-            return HashUtility.Blake2b224(buffer.ToArray());
-        }
+        [Obsolete("Use the typed script's Hash().")]
+        public static byte[] GetPolicyId(this ScriptAll scriptAll) =>
+            TransactionBuilding.TransactionAssembly.Native(new Wallet.Models.Transactions.TransactionWitness.NativeScript { ScriptAll = scriptAll }).Hash().ToArray();
 
         public static CBORObject GetCBOR(this ScriptAll scriptAll)
         {

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.ScriptNOfK.")]
     public interface IScriptNofKBuilder: IABuilder<ScriptNofK>
     {
         IScriptNofKBuilder SetN(uint n);
@@ -11,6 +12,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         IScriptNofKBuilder WithNativeScripts(List<NativeScript> nativeScripts);
     }
 
+    [System.Obsolete("Use Models.Ledger.ScriptNOfK.")]
     public class ScriptNofKBuilder : ABuilder<ScriptNofK>, IScriptNofKBuilder
     {
         public ScriptNofKBuilder()

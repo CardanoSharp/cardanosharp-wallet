@@ -4,12 +4,14 @@ using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.ScriptAll.")]
     public interface IScriptAllBuilder: IABuilder<ScriptAll>
     {
         IScriptAllBuilder SetScript(INativeScriptBuilder nativeScriptBuilder);
         IScriptAllBuilder WithNativeScripts(List<NativeScript> nativeScripts);
     }
 
+    [System.Obsolete("Use Models.Ledger.ScriptAll.")]
     public class ScriptAllBuilder: ABuilder<ScriptAll>, IScriptAllBuilder
     {
         public ScriptAllBuilder()

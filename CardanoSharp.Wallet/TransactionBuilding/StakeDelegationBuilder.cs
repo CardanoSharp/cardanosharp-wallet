@@ -2,6 +2,7 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.Certificate.StakeDelegation.")]
     public interface IStakeDelegationBuilder: IABuilder<StakeDelegation>
     {
         IStakeDelegationBuilder WithStakeCredential(byte[] stakeCredential);
@@ -9,6 +10,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         IStakeDelegationBuilder WithPoolHash(byte[] poolHash);
     }
 
+    [System.Obsolete("Use Models.Ledger.Certificate.StakeDelegation.")]
     public class StakeDelegationBuilder: ABuilder<StakeDelegation>, IStakeDelegationBuilder
     {
         public StakeDelegationBuilder()

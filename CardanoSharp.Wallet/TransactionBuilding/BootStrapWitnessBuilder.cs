@@ -2,6 +2,7 @@
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.Transaction.SignBootstrap.")]
     public interface IBootStrapWitnessBuilder: IABuilder<BootStrapWitness>
     {
         IBootStrapWitnessBuilder WithSignature(byte[] signature);
@@ -11,6 +12,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         IBootStrapWitnessBuilder WithAttributes(byte[] attributes);
     }
 
+    [System.Obsolete("Use Models.Ledger.Transaction.SignBootstrap.")]
     public class BootStrapWitnessBuilder: ABuilder<BootStrapWitness>, IBootStrapWitnessBuilder
     {
         public BootStrapWitnessBuilder()

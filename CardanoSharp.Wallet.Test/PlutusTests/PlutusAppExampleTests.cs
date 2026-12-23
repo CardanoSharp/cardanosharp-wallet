@@ -163,10 +163,14 @@ public class PlutusScriptTests
             new PrivateKey(skeyBytes, null)
         );
 
-        var transaction = TransactionBuilder.Create.SetBody(transactionBody).SetWitnesses(witness);
+        var transaction = new CardanoSharp.Wallet.Models.Transactions.Transaction
+        {
+            TransactionBody = transactionBody.Build(),
+            TransactionWitnessSet = witness.Build()
+        };
 
         //act
-        var cborTransaction = transaction.Build().Serialize().ToStringHex();
+        var cborTransaction = transaction.Serialize().ToStringHex();
 
         var testExpected = CBORObject.DecodeFromBytes(expectedSignedTxCbor.HexToByteArray());
         var testActual = CBORObject.DecodeFromBytes(cborTransaction.HexToByteArray());
@@ -260,11 +264,11 @@ public class PlutusScriptTests
             .AddOutput(new Address(dummyAddress2), (ulong)lovelace1, mint)
             .SetFee(351982)
             .SetMint(mint)
-            .SetScriptDataHash(
+            .SetScriptDataHash(ScriptUtility.GenerateScriptDataHash(
                 new List<Redeemer> { spendRedeemerBuilder.Build(), mintRedeemerBuilder.Build() },
                 null,
                 CostModelUtility.PlutusV2CostModel.Serialize()
-            )
+            ))
             .AddCollateralInput(collateralTxHash.HexToByteArray(), collateralTxIndex)
             .SetTotalCollateral((ulong)collateral)
             .SetCollateralOutput(new Address(utxoAddress), (ulong)returnedCollateral)
@@ -286,10 +290,14 @@ public class PlutusScriptTests
             .AddRedeemer(spendRedeemerBuilder)
             .AddRedeemer(mintRedeemerBuilder);
 
-        var transaction = TransactionBuilder.Create.SetBody(transactionBody).SetWitnesses(witness);
+        var transaction = new CardanoSharp.Wallet.Models.Transactions.Transaction
+        {
+            TransactionBody = transactionBody.Build(),
+            TransactionWitnessSet = witness.Build()
+        };
 
         //act
-        var cborTransaction = transaction.Build().Serialize().ToStringHex();
+        var cborTransaction = transaction.Serialize().ToStringHex();
 
         var testExpected = CBORObject.DecodeFromBytes(expectedSignedTxCbor.HexToByteArray());
         var testActual = CBORObject.DecodeFromBytes(cborTransaction.HexToByteArray());

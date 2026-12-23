@@ -1,6 +1,5 @@
 ﻿using CardanoSharp.Wallet.Extensions;
 using CardanoSharp.Wallet.Extensions.Models.Transactions;
-using CardanoSharp.Wallet.Utilities;
 using Xunit;
 
 namespace CardanoSharp.Wallet.Test;
@@ -16,11 +15,11 @@ public class RequiredSignersRegressionTests
         var bytes = ReportedTransaction.HexToByteArray();
         var transaction = bytes.DeserializeTransaction();
 
-        Assert.Collection(transaction.TransactionBody.RequiredSigners,
-            signer => Assert.Equal("25ab8e56be62c4bf8a22db139f2c6a90793d21c17b99b9aaebf5f5f2".HexToByteArray(), signer),
-            signer => Assert.Equal("20763045c339d6f996e02a0a81ca5f41aa3898e964fd3206caf12f75".HexToByteArray(), signer));
+        Assert.Collection(transaction.Value.Body.Value.RequiredSigners,
+            signer => Assert.Equal("25ab8e56be62c4bf8a22db139f2c6a90793d21c17b99b9aaebf5f5f2".HexToByteArray(), signer.ToArray()),
+            signer => Assert.Equal("20763045c339d6f996e02a0a81ca5f41aa3898e964fd3206caf12f75".HexToByteArray(), signer.ToArray()));
         Assert.Equal(bytes, transaction.Serialize());
         Assert.Equal("fc65b8e2bb040d8eb9b15aed7e11b07605f26212fdf7f2903c5970a2c17b9c0a",
-            HashUtility.Blake2b256(transaction.TransactionBody.Serialize(null)).ToStringHex());
+            transaction.Value.Id.ToString());
     }
 }

@@ -5,11 +5,13 @@ using System.Linq;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.MultiAsset or Mint.")]
     public interface ITokenBundleBuilder: IABuilder<Dictionary<byte[], NativeAsset>>
     {
         ITokenBundleBuilder AddToken(byte[] policyId, byte[] asset, long amount);
     }
 
+    [System.Obsolete("Use Models.Ledger.MultiAsset or Mint.")]
     public class TokenBundleBuilder: ABuilder<Dictionary<byte[], NativeAsset>>, ITokenBundleBuilder
     {
         private TokenBundleBuilder()

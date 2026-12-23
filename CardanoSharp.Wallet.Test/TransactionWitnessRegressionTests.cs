@@ -22,10 +22,11 @@ public class TransactionWitnessRegressionTests
         var encoded = witnesses.Serialize(null, null);
         Assert.Equal(expectedCbor, encoded.ToStringHex());
         var decoded = encoded.DeserializeTransactionWitnessSet();
-        Assert.Equal(new byte[] { 2, 3 }, Assert.Single(decoded.PlutusV2Scripts).script);
-        Assert.Equal(includeV1 ? 1 : 0, decoded.PlutusV1Scripts.Count);
+        Assert.Equal(encoded, decoded.Serialize());
+        var scripts = decoded.Value.PlutusScripts;
+        Assert.Equal(includeV1 ? 2 : 1, scripts.Count);
+        Assert.Equal(new byte[] { 2, 3 }, scripts.Single(s => s.Language == Models.Ledger.Language.PlutusV2).Bytes.ToArray());
         if (includeV1)
-            Assert.Equal(new byte[] { 1 }, decoded.PlutusV1Scripts.Single().script);
-
+            Assert.Equal(new byte[] { 1 }, scripts.Single(s => s.Language == Models.Ledger.Language.PlutusV1).Bytes.ToArray());
     }
 }

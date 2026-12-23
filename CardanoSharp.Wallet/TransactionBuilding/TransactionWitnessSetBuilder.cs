@@ -9,6 +9,7 @@ using CardanoSharp.Wallet.Extensions.Models.Transactions.TransactionWitnesses;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.TransactionWitnessSet.")]
     public interface ITransactionWitnessSetBuilder : IABuilder<TransactionWitnessSet>
     {
         ITransactionWitnessSetBuilder AddVKeyWitness(PublicKey vKey, PrivateKey sKey);
@@ -16,7 +17,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         ITransactionWitnessSetBuilder ClearMocks();
         ITransactionWitnessSetBuilder AddNativeScript(INativeScriptBuilder nativeScriptBuilder);
 
-        [Obsolete("Will be deprecated. Please use SetScriptAllNativeScript() instead")]
+        [Obsolete("Use Models.Ledger.ScriptAll.")]
         ITransactionWitnessSetBuilder SetNativeScript(IScriptAllBuilder scriptAllBuilder);
         ITransactionWitnessSetBuilder SetScriptAllNativeScript(IScriptAllBuilder scriptAllBuilder);
         ITransactionWitnessSetBuilder SetScriptAnyNativeScript(IScriptAnyBuilder scriptAnyBuilder);
@@ -35,6 +36,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         );
     }
 
+    [System.Obsolete("Use Models.Ledger.TransactionWitnessSet.")]
     public class TransactionWitnessSetBuilder
         : ABuilder<TransactionWitnessSet>,
             ITransactionWitnessSetBuilder
@@ -107,7 +109,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
             return this;
         }
 
-        [Obsolete("Will be deprecated. Please use SetScriptAllNativeScript() instead")]
+        [Obsolete("Use Models.Ledger.ScriptAll.")]
         public ITransactionWitnessSetBuilder SetNativeScript(IScriptAllBuilder scriptAllBuilder)
         {
             _model.NativeScripts = new List<NativeScript>()

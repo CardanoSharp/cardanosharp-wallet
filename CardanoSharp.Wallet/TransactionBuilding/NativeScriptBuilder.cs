@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.NativeScript.")]
     public interface INativeScriptBuilder: IABuilder<NativeScript>
     {
         INativeScriptBuilder SetKeyHash(byte[] keyHash);
@@ -16,6 +17,7 @@ namespace CardanoSharp.Wallet.TransactionBuilding
         INativeScriptBuilder SetInvalidBefore(uint before);
     }
 
+    [System.Obsolete("Use Models.Ledger.NativeScript.")]
     public class NativeScriptBuilder: ABuilder<NativeScript>, INativeScriptBuilder
     {
         private NativeScriptBuilder()

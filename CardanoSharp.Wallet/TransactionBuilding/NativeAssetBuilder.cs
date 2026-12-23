@@ -3,11 +3,13 @@ using System.Collections.Generic;
 
 namespace CardanoSharp.Wallet.TransactionBuilding
 {
+    [System.Obsolete("Use Models.Ledger.Assets.")]
     public interface INativeAssetBuilder: IABuilder<NativeAsset>
     {
         INativeAssetBuilder WithToken(Dictionary<byte[], long> token);
     }
 
+    [System.Obsolete("Use Models.Ledger.Assets.")]
     public class NativeAssetBuilder: ABuilder<NativeAsset>, INativeAssetBuilder
     {
         public NativeAssetBuilder()
